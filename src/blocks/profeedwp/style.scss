@@ -1,0 +1,77 @@
+// Frontend styles for ProFeedWP block
+@import 'shared';
+@import 'themes/index';
+
+// Frontend-specific styles
+.profeedwp-feed {
+  .profeedwp-feed-container {
+    position: relative;
+  }
+  
+  .profeedwp-feed-loading {
+    text-align: center;
+    padding: 40px 20px;
+    
+    .profeedwp-feed-spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #0073aa;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+    
+    p {
+      margin: 0;
+      color: #666;
+      font-size: 16px;
+    }
+  }
+  
+  .profeedwp-feed-error {
+    text-align: center;
+    padding: 40px 20px;
+    color: #333;
+    background: #f8f9fa;
+    border: none;
+    border-radius: 8px;
+    
+    p {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 500;
+    }
+  }
+  
+  .profeedwp-feed-posts {
+    display: none; // Initially hidden, shown by JavaScript
+  }
+  
+  // Frontend-specific hover effects are now defined in individual theme files
+}
+
+// Loading animation
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+// Responsive adjustments
+@media (max-width: 767px) {
+  .profeedwp-feed {
+    .profeedwp-feed-posts {
+      gap: 15px;
+    }
+    
+    .profeedwp-feed-post {
+      .profeedwp-feed-post-content {
+        padding: 15px;
+        
+        .profeedwp-feed-post-text {
+          font-size: 13px;
+        }
+      }
+    }
+  }
+} 

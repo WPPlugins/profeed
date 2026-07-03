@@ -1,0 +1,157 @@
+// LinkedIn theme - Mimics LinkedIn post card aesthetics
+.profeedwp-feed.profeedwp-feed--linkedin {
+  // Colors aligned with LinkedIn
+  --lf-primary-color: #0a66c2;
+  --lf-primary-dark: #004182;
+  --lf-secondary-color: #5e6d79;
+  --lf-text-color: #1d2226;
+  --lf-text-light: #5e6d79;
+  --lf-background-color: #ffffff;
+  --lf-background-light: #f3f2ef;
+  --lf-border-color: #e6e9ec;
+  --lf-border-width: 1px;
+  --lf-border-radius: 8px;
+  --lf-shadow-light: none;
+  --lf-shadow-hover: none;
+
+  .profeedwp-feed-posts {
+    gap: var(--lf-grid-gap, 16px);
+  }
+
+  .profeedwp-feed-post-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+
+    &:hover {
+      text-decoration: none;
+    }
+  }
+
+  .profeedwp-feed-post {
+    background: #ffffff;
+    border: var(--lf-border-width) solid var(--lf-border-color);
+    border-radius: var(--lf-border-radius);
+    overflow: hidden;
+    box-shadow: var(--lf-shadow-light);
+    transition: transform var(--lf-transition-speed, 0.2s) ease,
+                box-shadow var(--lf-transition-speed, 0.2s) ease,
+                border-color var(--lf-transition-speed, 0.2s) ease;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      opacity: 0;
+      transition: opacity var(--lf-transition-speed, 0.2s) ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+  }
+
+  .profeedwp-feed-post-link:hover .profeedwp-feed-post {
+    transform: none;
+    box-shadow: none;
+    border-color: #d5dadd;
+  }
+
+  .profeedwp-feed-post-image {
+    position: relative;
+    background: #f8f9fa;
+
+    img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+      border-bottom: 1px solid var(--lf-border-color);
+    }
+  }
+
+  .profeedwp-feed-post-content {
+    padding: var(--lf-spacing-md, 16px);
+    position: relative;
+    z-index: 2;
+  }
+
+  // Header row (avatar + title style feel)
+  .profeedwp-feed-post-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+
+    .profeedwp-feed-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #e9eef3;
+      flex: 0 0 36px;
+    }
+
+    .profeedwp-feed-title-lines {
+      display: grid;
+      gap: 4px;
+
+      .line-1 {
+        width: 120px;
+        height: 10px;
+        background: #eef3f8;
+        border-radius: 4px;
+      }
+      .line-2 {
+        width: 80px;
+        height: 8px;
+        background: #f1f4f6;
+        border-radius: 4px;
+      }
+    }
+  }
+
+  .profeedwp-feed-post-text {
+    color: var(--lf-text-color);
+    font-size: var(--lf-font-size-base, 0.95rem);
+    line-height: var(--lf-line-height-large, 1.6);
+    margin: 0 0 8px 0;
+
+    .profeedwp-first-paragraph {
+      font-weight: 600;
+      color: var(--lf-text-color);
+      margin-bottom: 6px;
+    }
+  }
+
+  .profeedwp-feed-post-date {
+    color: var(--lf-text-light);
+    font-size: 0.8em;
+    margin-top: 0;
+  }
+
+  // Video indicator styling similar to LinkedIn overlay
+  .profeedwp-feed-post-video-overlay {
+    background-color: rgba(0, 0, 0, 0.6) !important;
+    color: #fff !important;
+  }
+
+  // No-image state treatment
+  .profeedwp-feed-post--no-image {
+    .profeedwp-feed-post-content {
+      padding-top: calc(var(--lf-spacing-md, 16px) + 4px);
+    }
+  }
+
+  // Aspect ratio cards: ensure decent min-height like LinkedIn cards
+  &[style*="--lf-aspect-ratio"] .profeedwp-feed-post {
+    min-height: var(--lf-card-min-height, 300px);
+  }
+
+  // In list layout, disable fixed min-height
+  &.profeedwp-feed-list .profeedwp-feed-post {
+    min-height: auto;
+    height: auto;
+    aspect-ratio: unset;
+  }
+}
+
+

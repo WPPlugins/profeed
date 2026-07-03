@@ -1,0 +1,125 @@
+/* Barebone theme - Designed for developers to easily customize */
+/* This theme provides minimal styling with clearly documented CSS variables */
+/* Perfect for custom implementations and developer-friendly modifications */
+
+.profeedwp-feed.profeedwp-feed--barebone {
+  /* Colors - easily customizable */
+  --lf-primary-color: #007cba;         /* Main accent color */
+  --lf-secondary-color: #999999;       /* Secondary text/elements */
+  --lf-text-color: #333333;            /* Main text color */
+  --lf-text-light: #666666;            /* Light text color (dates, meta) */
+  --lf-background-color: #ffffff;      /* Card background */
+  --lf-background-light: #f9f9f9;      /* Light background (loading states) */
+  
+  /* Borders & Visual Effects */
+  --lf-border-color: #dddddd;          /* Border color */
+  --lf-border-width: 1px;              /* Border thickness */
+  --lf-border-radius: 4px;             /* Corner rounding */
+  --lf-shadow-light: none;             /* Light shadow (set to 'none' for no shadow) */
+  --lf-shadow-hover: none;             /* Hover shadow (set to 'none' for no shadow) */
+  
+  /* Spacing - adjust padding and margins */
+  --lf-spacing-xs: 0.25rem;            /* Extra small spacing */
+  --lf-spacing-sm: 0.5rem;             /* Small spacing */
+  --lf-spacing-md: 1rem;               /* Medium spacing (default) */
+  --lf-spacing-lg: 1.5rem;             /* Large spacing */
+  --lf-spacing-xl: 2rem;               /* Extra large spacing */
+  
+  /* Typography - font sizes */
+  --lf-font-size-text-with-image: 0.9rem;    /* Post text with image */
+  --lf-font-size-text-no-image: 1rem;        /* Post text without image */
+  --lf-font-size-date-with-image: 0.75rem;   /* Date font size */
+  --lf-font-size-header: 1.25rem;            /* Header font size */
+  
+  /* Line heights */
+  --lf-line-height-base: 1.4;          /* Base line height */
+  --lf-line-height-large: 1.6;         /* Large line height */
+  
+  /* Images - responsive heights */
+  --lf-image-height-mobile: 160px;     /* Image height on mobile */
+  --lf-image-height-desktop: 180px;    /* Image height on desktop */
+  --lf-image-width: 100%;              /* Image width */
+  --lf-image-border-radius: 0;         /* Image corner rounding */
+  
+  /* Animation & Transitions */
+  --lf-transition-speed: 0.15s;        /* Base transition speed */
+  --lf-transition-speed-slow: 0.3s;    /* Slow transition speed */
+  
+  /* Card Heights - for consistent sizing */
+  --lf-card-min-height: 240px;         /* Minimum card height */
+  --lf-card-min-height-no-image: 120px; /* Minimum height for text-only cards */
+
+  // Override aspect ratio height rules for barebone theme - maintain consistent heights
+  &[style*="--lf-aspect-ratio"] .profeedwp-feed-post {
+    height: 100%;
+    min-height: var(--lf-card-min-height, 300px);
+  }
+
+  &.profeedwp-feed-list .profeedwp-feed-post {
+    height: auto;
+    min-height: auto;
+    aspect-ratio: unset;
+  }
+
+  &.profeedwp-feed-list {
+    &.profeedwp-feed-list--media-left,
+    &.profeedwp-feed-list--media-left-cover {
+      .profeedwp-feed-post {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .profeedwp-feed-post-image {
+        display: block;
+        flex-shrink: 1;
+        max-width: none;
+        width: 100%;
+
+        img {
+          height: var(--lf-image-height-mobile);
+          object-fit: cover;
+          width: 100%;
+
+          @media (min-width: 768px) {
+            height: var(--lf-image-height-desktop);
+          }
+        }
+      }
+
+      .profeedwp-feed-post-content {
+        width: auto;
+      }
+    }
+  }
+}
+
+/* Barebone theme - no hover effects defined, completely static */
+
+/*
+DEVELOPER NOTES:
+================
+
+To customize this theme, you can override any of the CSS variables above in your own CSS:
+
+Example 1 - Change colors:
+.profeedwp-feed.profeedwp-feed--barebone {
+  --lf-primary-color: #ff6b6b;
+  --lf-background-color: #f8f9fa;
+  --lf-border-radius: 12px;
+}
+
+Example 2 - Remove all styling:
+.profeedwp-feed.profeedwp-feed--barebone {
+  --lf-border-width: 0;
+  --lf-shadow-light: none;
+  --lf-shadow-hover: none;
+  --lf-border-radius: 0;
+}
+
+Example 3 - Custom card layout:
+.profeedwp-feed.profeedwp-feed--barebone .profeedwp-feed-post {
+  Your custom styles here
+}
+
+All major visual elements use these CSS variables, making customization straightforward.
+*/ 

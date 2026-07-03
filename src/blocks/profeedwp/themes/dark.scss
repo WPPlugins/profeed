@@ -1,0 +1,43 @@
+// Dark theme for LinkedIn Feed
+.profeedwp-feed.profeedwp-feed--dark {
+  --lf-primary-color: #1da1f2;
+  --lf-secondary-color: #8899a6;
+  --lf-text-color: #ffffff;
+  --lf-text-light: #8899a6;
+  --lf-background-color: #15202b;
+  --lf-background-light: #192734;
+  --lf-border-color: #38444d;
+  --lf-shadow-light: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --lf-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.4);
+  
+  /* Dark theme hover - subtle glow effect */
+  .profeedwp-feed-post-link:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(29, 161, 242, 0.2), 0 2px 8px rgba(0, 0, 0, 0.4);
+    
+    .profeedwp-feed-post {
+      background: var(--lf-hover-background-color, var(--lf-background-color));
+      color: var(--lf-hover-text-color, var(--lf-text-color));
+      
+      .profeedwp-feed-post-text {
+        color: var(--lf-hover-text-color, var(--lf-text-color));
+      }
+      
+      .profeedwp-feed-post-date {
+        color: var(--lf-hover-text-color, var(--lf-text-color, var(--lf-text-light)));
+      }
+    }
+  }
+
+  // Override aspect ratio height rules for dark theme - maintain consistent heights
+  &[style*="--lf-aspect-ratio"] .profeedwp-feed-post {
+    height: 100%;
+    min-height: var(--lf-card-min-height, 300px);
+  }
+
+  &.profeedwp-feed-list .profeedwp-feed-post {
+    height: auto;
+    min-height: auto;
+    aspect-ratio: unset;
+  }
+} 

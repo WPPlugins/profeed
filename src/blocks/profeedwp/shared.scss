@@ -1,0 +1,793 @@
+// Shared styles for ProFeedWP block (used by both frontend and editor)
+
+// CSS Custom Properties
+.profeedwp-feed {
+  // CSS Variables for theming
+  --lf-primary-color: #0077b5;
+  --lf-secondary-color: #666;
+  --lf-text-color: #333;
+  --lf-text-light: #6c757d;
+  --lf-background-color: #fff;
+  --lf-background-light: #f8f9fa;
+  --lf-border-color: #e9ecef;
+  --lf-border-width: 1px;
+  --lf-border-width-thick: 2px;
+  --lf-border-width-thin: 0.5px;
+  --lf-border-radius: 12px;
+  --lf-border-radius-small: 8px;
+  --lf-shadow-light: 0 2px 8px rgba(0, 0, 0, 0.1);
+  --lf-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --lf-spacing-xs: 0.5rem;
+  --lf-spacing-sm: 0.75rem;
+  --lf-spacing-md: 1rem;
+  --lf-spacing-lg: 1.5rem;
+  --lf-spacing-xl: 2rem;
+  
+  // Typography variables
+  --lf-font-size-small: 0.8rem;
+  --lf-font-size-base: 0.95rem;
+  --lf-font-size-large: 1.1rem;
+  --lf-font-size-xl: 1.25rem;
+  
+  // First paragraph emphasis styling
+  --lf-first-paragraph-font-weight: 600;
+  --lf-first-paragraph-font-size: 1.05em;
+  --lf-first-paragraph-margin: var(--lf-spacing-sm);
+  
+  // Font sizes for different states
+  --lf-font-size-text-with-image: 0.95rem;
+  --lf-font-size-text-no-image: 1.1rem;
+  --lf-font-size-date-with-image: 0.8rem;
+  --lf-font-size-date-no-image: 0.9rem;
+  --lf-font-size-header: 1.25rem;
+  
+  // Line heights
+  --lf-line-height-base: 1.5;
+  --lf-line-height-large: 1.6;
+  
+  // Image size variables - responsive
+  --lf-image-height-mobile: 180px;
+  --lf-image-height-desktop: 220px;
+  --lf-image-width: 100%;
+  --lf-image-border-radius: 0;
+  
+  // Transitions
+  --lf-transition-speed: 0.2s;
+  --lf-transition-speed-slow: 0.3s;
+  
+  // Grid variables
+  --columns-sm: 1;
+  --columns: 3;
+  --columns-lg: 4;
+  
+  // Card height variables for consistent sizing
+  --lf-card-min-height: 300px;
+  --lf-card-min-height-no-image: 200px;
+}
+
+// Grid Layouts - Initial setup (will be overridden by main styles below)
+.profeedwp-feed-posts {
+  display: grid;
+  gap: var(--lf-grid-gap, 20px);
+}
+
+// Meta row (date + engagement)
+.profeedwp-feed-post-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 0.8em;
+  color: var(--lf-text-light, #6c757d);
+
+  .profeedwp-feed-post-date {
+    line-height: 1;
+  }
+
+  .profeedwp-feed-post-likes,
+  .profeedwp-feed-post-comments {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    line-height: 1;
+  }
+
+  .profeedwp-count {
+    margin-left: 2px;
+    font-size: 0.9em;
+    line-height: 1;
+  }
+}
+
+// Common link wrapper styles for all layouts
+.profeedwp-feed-post-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition: transform var(--lf-transition-speed) ease, box-shadow var(--lf-transition-speed) ease;
+  position: relative;
+  
+  &:hover {
+    text-decoration: none;
+    color: inherit;
+    /* Theme-specific hover effects are defined in individual theme files */
+  }
+  
+  &:focus {
+    outline: 2px solid #0077b5;
+    outline-offset: 2px;
+  }
+}
+
+// Common post card styles for all layouts
+.profeedwp-feed-post {
+  background: var(--lf-background-color);
+  border-radius: var(--lf-border-radius);
+  border: var(--lf-border-width) solid var(--lf-border-color);
+  overflow: hidden;
+  box-shadow: var(--lf-shadow-light);
+  transition: box-shadow var(--lf-transition-speed) ease, border-color var(--lf-transition-speed) ease;
+  position: relative;
+  max-width: 100%;
+  
+  // Ensure consistent height across all layouts (except masonry)
+  min-height: var(--lf-card-min-height);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  
+  // Allow natural heights in masonry layout
+  .profeedwp-feed-masonry & {
+    height: auto;
+    min-height: auto;
+  }
+  
+  // Allow natural heights in list layout
+  .profeedwp-feed-list & {
+    height: auto;
+    min-height: auto;
+  }
+  
+  // Override height behavior when parent has aspect ratio for non-gallery themes
+  .profeedwp-feed:not(.profeedwp-feed--gallery)[style*="--lf-aspect-ratio"] & {
+    height: auto;
+    min-height: auto;
+  }
+  
+  // Overlay effects are now defined in individual theme files as needed
+  
+  // Styles for posts without images
+  &.profeedwp-feed-post--no-image {
+    background: var(--lf-background-no-image, var(--lf-background-color));
+    min-height: var(--lf-card-min-height-no-image);
+    
+    .profeedwp-feed-post-content {
+      padding: var(--lf-spacing-lg);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    
+    .profeedwp-feed-post-text {
+      font-size: var(--lf-font-size-text-no-image);
+      line-height: var(--lf-line-height-large);
+      margin-bottom: var(--lf-spacing-md);
+      flex: 1;
+      
+      // First paragraph emphasis
+      .profeedwp-first-paragraph {
+        font-weight: var(--lf-first-paragraph-font-weight);
+        font-size: var(--lf-first-paragraph-font-size);
+        margin-bottom: var(--lf-first-paragraph-margin);
+        display: inline-block;
+      }
+    }
+    
+    .profeedwp-feed-post-date {
+      margin-top: auto;
+      // Date font size is inherited from base .profeedwp-feed-post-date rule for consistency
+    }
+  }
+  
+  .profeedwp-feed-post-image {
+    position: relative;
+    overflow: hidden;
+    /* Border styling moved to individual themes as needed */
+    
+    // Apply aspect ratio if set (except in masonry layout)
+    aspect-ratio: var(--lf-aspect-ratio, unset);
+    
+    // Remove aspect ratio constraints in masonry for natural heights
+    .profeedwp-feed-masonry & {
+      aspect-ratio: unset;
+    }
+    
+    img {
+      width: 100%;
+      object-fit: cover;
+      border-radius: var(--lf-image-border-radius);
+      
+      // Use responsive heights
+      height: var(--lf-image-height-mobile);
+      
+      @media (min-width: 768px) {
+        height: var(--lf-image-height-desktop);
+      }
+      
+      // Use natural image height in masonry for varying card heights
+      .profeedwp-feed-masonry & {
+        height: auto;
+      }
+    }
+
+    .profeedwp-feed-post-media-carousel {
+      display: block;
+      height: 100%;
+      overflow: hidden;
+      padding: 0;
+      position: relative;
+      width: 100%;
+      z-index: 1;
+    }
+
+    .profeedwp-feed-post-media-track {
+      display: flex;
+      height: 100%;
+      padding: 0;
+      position: relative;
+      width: 100%;
+      will-change: transform;
+    }
+
+    .profeedwp-feed-post-media-item {
+      align-items: stretch;
+      display: flex;
+      flex: 0 0 100%;
+      min-width: 0;
+      position: relative;
+      width: 100%;
+
+      img {
+        display: block;
+        flex: 0 0 100%;
+        height: var(--lf-image-height-mobile);
+        max-width: none;
+        object-fit: cover;
+        width: 100%;
+
+        @media (min-width: 768px) {
+          height: var(--lf-image-height-desktop);
+        }
+
+        .profeedwp-feed-masonry & {
+          height: auto;
+        }
+      }
+    }
+
+    &.profeedwp-feed-post-image--carousel {
+      cursor: default;
+      user-select: none;
+
+      .profeedwp-feed-post-media-carousel {
+        user-select: none;
+      }
+
+      .profeedwp-feed-post-media-track {
+        user-select: none;
+      }
+
+      .profeedwp-feed-post-media-item {
+        height: 100%;
+        touch-action: pan-y;
+
+        img {
+          height: 100%;
+          pointer-events: none;
+          user-select: none;
+          -webkit-user-drag: none;
+        }
+      }
+    }
+
+    .profeedwp-feed-post-media-arrow {
+      align-items: center;
+      background: rgb(0 0 0 / 22%);
+      border-radius: 999px;
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      height: 22px;
+      justify-content: center;
+      margin-top: -11px;
+      position: absolute;
+      top: 50%;
+      touch-action: manipulation;
+      transition: background-color 0.18s ease, opacity 0.18s ease;
+      width: 22px;
+      z-index: 3;
+
+      &::before {
+        border-right: 1.5px solid currentColor;
+        border-top: 1.5px solid currentColor;
+        content: "";
+        display: block;
+        height: 5px;
+        width: 5px;
+      }
+
+      &:hover,
+      &:focus-visible {
+        background: rgb(0 0 0 / 62%);
+      }
+
+      &:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+
+      &[aria-disabled="true"] {
+        cursor: default;
+        opacity: 0.35;
+      }
+    }
+
+    .profeedwp-feed-post-media-arrow--previous {
+      left: 10px;
+
+      &::before {
+        transform: translateX(1px) rotate(-135deg);
+      }
+    }
+
+    .profeedwp-feed-post-media-arrow--next {
+      right: 10px;
+
+      &::before {
+        transform: translateX(-1px) rotate(45deg);
+      }
+    }
+
+    .profeedwp-feed-post-media-count {
+      background: rgb(0 0 0 / 28%);
+      border-radius: 999px;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 500;
+      line-height: 1;
+      padding: 5px 8px;
+      pointer-events: none;
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      z-index: 2;
+    }
+
+    // When aspect ratio is set on container, image should fill it
+    .profeedwp-feed[style*="--lf-aspect-ratio"] & {
+      img {
+        height: 100%;
+      }
+    }
+    
+    // For list layout, constrain image width when aspect ratio is set
+    .profeedwp-feed-list[style*="--lf-aspect-ratio"] & {
+      flex-shrink: 0;
+      width: 200px; // Set reasonable width for list layout
+      
+      @media (max-width: 768px) {
+        width: 150px;
+      }
+    }
+  }
+  
+  .profeedwp-feed-post-content {
+    padding: var(--lf-spacing-md);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .profeedwp-feed-post-text {
+    font-size: var(--lf-font-size-text-with-image, var(--lf-font-size-base));
+    line-height: var(--lf-line-height-base);
+    color: var(--lf-text-color);
+    margin-bottom: var(--lf-spacing-sm);
+    flex: 1;
+    
+    // Handle line breaks in LinkedIn text
+    white-space: pre-line;
+    
+    // First paragraph emphasis
+    .profeedwp-first-paragraph {
+      font-weight: var(--lf-first-paragraph-font-weight);
+      font-size: var(--lf-first-paragraph-font-size);
+      margin-bottom: var(--lf-first-paragraph-margin);
+      display: inline-block;
+    }
+  }
+  
+  .profeedwp-feed-post-date {
+    font-size: 0.8em;
+    color: var(--lf-text-color, var(--lf-text-light));
+    margin-top: auto;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0;
+  }
+}
+
+// Loading animation
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+// Responsive adjustments
+@media (max-width: 767px) {
+  .profeedwp-feed-posts {
+    gap: var(--lf-grid-gap, 20px);
+  }
+  
+  .profeedwp-feed-post {
+    .profeedwp-feed-post-content {
+      padding: 15px;
+      
+      .profeedwp-feed-post-text {
+        font-size: 13px;
+      }
+    }
+  }
+}
+
+.profeedwp-feed {
+  .profeedwp-feed-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--lf-spacing-lg);
+    
+    h3 {
+      margin: 0;
+      font-size: var(--lf-font-size-header);
+      font-weight: 600;
+      color: var(--lf-text-color);
+    }
+  }
+  
+  .profeedwp-feed-loading,
+  .profeedwp-feed-error,
+  .profeedwp-feed-empty {
+    text-align: center;
+    padding: var(--lf-spacing-xl);
+    background: var(--lf-background-light);
+    border-radius: var(--lf-border-radius-small);
+    border: var(--lf-border-width) solid var(--lf-border-color);
+    
+    p {
+      margin: 0;
+      color: var(--lf-text-light);
+      font-size: var(--lf-font-size-base);
+    }
+  }
+  
+  .profeedwp-feed-error {
+    background: var(--lf-background-light);
+    color: var(--lf-text-color);
+    border: none;
+    
+    p {
+      color: var(--lf-text-color);
+      font-size: 1.1rem;
+      font-weight: 500;
+    }
+  }
+  
+  // Layout-specific styles
+  .profeedwp-feed-posts {
+    display: grid;
+    gap: var(--lf-grid-gap, 20px);
+    
+    &.profeedwp-feed-grid {
+      display: grid !important;
+      grid-template-columns: repeat(var(--columns-sm), 1fr) !important;
+      
+      @media (min-width: 768px) {
+        grid-template-columns: repeat(var(--columns), 1fr) !important;
+      }
+      
+      @media (min-width: 1024px) {
+        grid-template-columns: repeat(var(--columns-lg), 1fr) !important;
+      }
+      
+      // Ensure child elements don't override grid behavior
+      .profeedwp-feed-post-link {
+        width: auto !important;
+        max-width: none !important;
+        flex: none !important;
+        display: block !important;
+      }
+    }
+    
+    &.profeedwp-feed-list {
+      display: grid !important;
+      grid-template-columns: 1fr;
+      
+      .profeedwp-feed-post-link {
+        display: block !important;
+      }
+
+      // Modifier: media on the right for list layout
+      &.profeedwp-feed-list--media-left {
+        .profeedwp-feed-post {
+          display: flex;
+          flex-direction: column;
+
+          @media (min-width: 768px) {
+            flex-direction: row;
+          }
+        }
+
+        .profeedwp-feed-post-image {
+          @media (min-width: 768px) {
+            width: 40%;
+            max-width: 360px;
+            flex-shrink: 0;
+          }
+
+          img {
+            height: 100%;
+            @media (min-width: 768px) {
+              height: auto;
+              width: 100%;
+              object-fit: cover;
+            }
+          }
+        }
+
+        .profeedwp-feed-post-content {
+          @media (min-width: 768px) {
+            width: 60%;
+          }
+        }
+
+        // Variant: make media fully cover the left side
+        &.profeedwp-feed-list--media-left-cover {
+          .profeedwp-feed-post {
+            @media (min-width: 768px) {
+              align-items: stretch;
+            }
+          }
+
+          .profeedwp-feed-post-image {
+            @media (min-width: 768px) {
+              width: 45%;
+              max-width: none;
+              display: flex;
+            }
+
+            img {
+              @media (min-width: 768px) {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+              }
+            }
+          }
+
+          .profeedwp-feed-post-content {
+            @media (min-width: 768px) {
+              width: 55%;
+            }
+          }
+        }
+      }
+    }
+    
+    &.profeedwp-feed-carousel {
+      display: flex !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: var(--lf-spacing-md);
+      gap: var(--lf-grid-gap, 20px);
+      cursor: var(--carousel-cursor, auto);
+      scroll-behavior: smooth;
+      
+      // When using Swiper, completely override the flex display and gap
+      &.swiper {
+        display: block !important;
+        gap: 0 !important;
+        overflow: hidden; // Can be overridden by JS
+        scroll-snap-type: none !important;
+
+        // Ensure slide child links do not cap slide width in Swiper mode
+        > .profeedwp-feed-post-link {
+          width: 100% !important;
+          max-width: none !important;
+          min-width: 0 !important;
+          flex: 1 1 auto !important;
+        }
+      }
+      
+      // Scrollbar styling
+      &::-webkit-scrollbar {
+        height: 8px;
+      }
+      
+      &::-webkit-scrollbar-track {
+        background: var(--lf-background-light);
+        border-radius: 4px;
+      }
+      
+      &::-webkit-scrollbar-thumb {
+        background: var(--lf-border-color);
+        border-radius: 4px;
+        
+        &:hover {
+          background: var(--lf-secondary-color);
+        }
+      }
+      
+      > .profeedwp-feed-post-link {
+        display: block !important;
+        flex: 0 0 auto !important;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        
+        // Calculate card width based on columns for consistent sizing
+        width: calc((100vw - (var(--lf-spacing-lg) * (var(--columns-sm) + 1))) / var(--columns-sm)) !important;
+        min-width: 280px !important;
+        
+        @media (min-width: 768px) {
+          width: calc((100vw - (var(--lf-spacing-lg) * (var(--columns) + 1))) / var(--columns)) !important;
+        }
+        
+        @media (min-width: 1024px) {
+          width: calc((100vw - (var(--lf-spacing-lg) * (var(--columns-lg) + 1))) / var(--columns-lg)) !important;
+        }
+      }
+    }
+    
+    &.profeedwp-feed-masonry {
+      display: block !important;
+      column-count: var(--columns-sm);
+      column-gap: var(--lf-grid-gap, 20px);
+      column-fill: balance;
+      
+      @media (min-width: 768px) {
+        column-count: var(--columns);
+      }
+      
+      @media (min-width: 1024px) {
+        column-count: var(--columns-lg);
+      }
+      
+      .profeedwp-feed-post-link {
+        display: inline-block !important;
+        width: 100% !important;
+        max-width: none !important;
+        flex: none !important;
+        margin-bottom: var(--lf-grid-gap, 20px);
+        break-inside: avoid;
+        page-break-inside: avoid;
+        
+        // Prevent items from being split across columns
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+      
+      .profeedwp-feed-post {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 0;
+      }
+    }
+  }
+} 
+
+// Helper class to hide scrollbars when desired
+.profeedwp-carousel--no-scrollbar {
+  scrollbar-width: none !important; // Firefox
+}
+.profeedwp-carousel--no-scrollbar::-webkit-scrollbar {
+  display: none !important; // WebKit
+}
+
+// While dragging, disable link clicks and text selection to improve UX
+.profeedwp-feed-posts.is-dragging {
+  user-select: none !important;
+}
+.profeedwp-feed-posts.is-dragging .profeedwp-feed-post-link {
+  pointer-events: none !important;
+}
+
+// Swiper integration for carousel
+.profeedwp-feed-carousel.swiper {
+  padding-bottom: var(--lf-spacing-md);
+  // Allow a subtle peek area on the right if padding is set via JS
+  padding-right: var(--lf-peek, 0);
+  
+  // Always hide native scrollbars for Swiper carousels
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  
+  // Override any flex display and gap from parent CSS
+  display: block !important;
+  gap: 0 !important;
+  
+  // Default: hide overflow (can be overridden)
+  overflow: hidden;
+  
+  &::-webkit-scrollbar {
+    display: none !important;
+  }
+  
+  > .swiper-wrapper {
+    align-items: stretch;
+    display: flex !important;
+    // Ensure no CSS gaps interfere with Swiper's spaceBetween
+    gap: 0 !important;
+    padding: 0 !important;
+    // Let Swiper handle margins for spacing
+  }
+  
+  > .swiper-wrapper > .swiper-slide {
+    height: auto;
+    display: flex;
+    flex-shrink: 0;
+    // Let Swiper handle all spacing - don't interfere with margins
+    padding: 0 !important;
+    
+    // FLEXIBLE card widths that grow to fill space with FIXED spacing
+    // Cards grow larger when there's more space, spacing stays constant
+    
+    // Calculate width: (container - total_gaps) / desired_columns
+    // Mobile: fit columnsSm cards with fixed gaps
+    width: calc((100% - (var(--columns-sm, 1) - 1) * var(--lf-grid-gap, 20px)) / var(--columns-sm, 1));
+    min-width: 200px;
+    
+    // Tablet: fit columns cards
+    @media (min-width: 768px) {
+      width: calc((100% - (var(--columns, 2) - 1) * var(--lf-grid-gap, 20px)) / var(--columns, 2));
+      min-width: 250px;
+    }
+    
+    // Desktop: fit columnsLg cards  
+    @media (min-width: 1024px) {
+      width: calc((100% - (var(--columns-lg, 3) - 1) * var(--lf-grid-gap, 20px)) / var(--columns-lg, 3));
+      min-width: 280px;
+    }
+    
+    > .profeedwp-feed-post-link {
+      width: 100%;
+      height: 100%;
+      // Ensure the link fills the slide completely
+      display: block;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+  }
+  
+  .swiper-scrollbar {
+    background: var(--lf-background-light);
+    height: 8px;
+    border-radius: 4px;
+    margin-top: 10px;
+    
+    .swiper-scrollbar-drag {
+      background: var(--lf-border-color);
+      border-radius: 4px;
+      
+      &:hover {
+        background: var(--lf-secondary-color);
+      }
+    }
+  }
+}

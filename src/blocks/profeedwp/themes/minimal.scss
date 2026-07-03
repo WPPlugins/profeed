@@ -1,0 +1,50 @@
+// Minimal theme for LinkedIn Feed
+.profeedwp-feed.profeedwp-feed--minimal {
+  --lf-primary-color: #6c757d;
+  --lf-secondary-color: #adb5bd;
+  --lf-text-color: #2c3e50;
+  --lf-text-light: #6c757d;
+  --lf-background-color: #ffffff;
+  --lf-background-light: #f8f9fa;
+  --lf-border-color: #e9ecef;
+  --lf-border-width: 0;
+  --lf-border-radius: 0;
+  --lf-shadow-light: 0 2px 18px rgba(0, 0, 0, 0.08);
+  --lf-shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.12);
+  
+  // Make images larger to cover more of the card height - responsive
+  --lf-image-height-mobile: 200px;
+  --lf-image-height-desktop: 250px;
+  
+  /* Minimal theme hover - very subtle opacity effect */
+  .profeedwp-feed-post-link:hover {
+    transform: none;
+    box-shadow: var(--lf-shadow-light);
+    
+    .profeedwp-feed-post {
+      opacity: 0.9;
+      background: var(--lf-hover-background-color, var(--lf-background-color));
+      color: var(--lf-hover-text-color, var(--lf-text-color));
+      
+      .profeedwp-feed-post-text {
+        color: var(--lf-hover-text-color, var(--lf-text-color));
+      }
+      
+      .profeedwp-feed-post-date {
+        color: var(--lf-hover-text-color, var(--lf-text-color, var(--lf-text-light)));
+      }
+    }
+  }
+
+  // Override aspect ratio height rules for minimal theme - maintain consistent heights
+  &[style*="--lf-aspect-ratio"] .profeedwp-feed-post {
+    height: 100%;
+    min-height: var(--lf-card-min-height, 300px);
+  }
+
+  &.profeedwp-feed-list .profeedwp-feed-post {
+    height: auto;
+    min-height: auto;
+    aspect-ratio: unset;
+  }
+} 

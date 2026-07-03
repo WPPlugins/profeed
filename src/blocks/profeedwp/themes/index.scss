@@ -1,0 +1,88 @@
+// LinkedIn Feed Themes
+// Import all theme variations
+
+@import 'default';
+@import 'dark';
+@import 'minimal';
+@import 'corporate';
+@import 'barebone';
+@import 'vibrant';
+@import 'gallery';
+@import 'modern';
+@import 'linkedin';
+@import 'social';
+
+// Keep the shared media-item frame intact after theme-specific image rules.
+// Some themes intentionally style .profeedwp-feed-post-image img; this restores
+// cover sizing for generated media items, including LinkedIn video thumbnails.
+.profeedwp-feed {
+  .profeedwp-feed-post-image {
+    .profeedwp-feed-post-media-item {
+      align-items: stretch;
+      display: flex;
+      overflow: hidden;
+      width: 100%;
+
+      img {
+        display: block;
+        flex: 0 0 100%;
+        height: var(--lf-image-height-mobile);
+        max-width: none;
+        object-fit: cover;
+        object-position: center center;
+        width: 100%;
+
+        @media (min-width: 768px) {
+          height: var(--lf-image-height-desktop);
+        }
+      }
+    }
+
+    &.profeedwp-feed-post-image--carousel {
+      .profeedwp-feed-post-media-item,
+      .profeedwp-feed-post-media-item img {
+        height: 100%;
+      }
+    }
+  }
+
+  &[style*="--lf-aspect-ratio"] {
+    .profeedwp-feed-post-image {
+      .profeedwp-feed-post-media-item,
+      .profeedwp-feed-post-media-item img {
+        height: 100%;
+      }
+    }
+  }
+
+  .profeedwp-feed-masonry {
+    .profeedwp-feed-post-image .profeedwp-feed-post-media-item img {
+      height: auto;
+    }
+  }
+}
+
+// Usage examples:
+// 
+// Default theme (no class needed):
+// <div class="profeedwp-feed">...</div>
+//
+// Dark theme:
+// <div class="profeedwp-feed profeedwp-feed--dark">...</div>
+//
+// Minimal theme:
+// <div class="profeedwp-feed profeedwp-feed--minimal">...</div>
+//
+// Corporate theme:
+// <div class="profeedwp-feed profeedwp-feed--corporate">...</div>
+//
+// Barebone theme (developer-friendly):
+// <div class="profeedwp-feed profeedwp-feed--barebone">...</div>
+//
+// You can also create custom themes by overriding CSS variables:
+// .profeedwp-feed.profeedwp-feed--custom {
+//   --lf-primary-color: #your-color;
+//   --lf-background-color: #your-bg;
+//   --lf-border-radius: 16px;
+//   --lf-shadow-light: 0 4px 12px rgba(0, 0, 0, 0.2);
+// } 

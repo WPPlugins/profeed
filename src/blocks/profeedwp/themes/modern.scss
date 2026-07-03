@@ -1,0 +1,247 @@
+/* Modern theme - Clean images with always-visible title overlay */
+.profeedwp-feed.profeedwp-feed--modern {
+  
+  .profeedwp-feed-posts {
+    gap: var(--lf-grid-gap, 20px);
+  }
+  
+  .profeedwp-feed-post-link {
+    display: block;
+    border-radius: var(--lf-border-radius, 12px);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      z-index: 10;
+    }
+  }
+  
+  .profeedwp-feed-post {
+    position: relative;
+    aspect-ratio: var(--lf-aspect-ratio, 1);
+    border-radius: var(--lf-border-radius, 12px);
+    cursor: pointer;
+    overflow: hidden;
+    
+    // Remove default backgrounds and borders for clean look
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+
+  // In list layout, disable fixed heights and aspect ratio
+  &.profeedwp-feed-list .profeedwp-feed-post {
+    aspect-ratio: unset;
+    height: auto;
+    min-height: auto;
+  }
+  
+  .profeedwp-feed-post-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    overflow: hidden;
+    border-radius: var(--lf-border-radius, 12px);
+    
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: var(--lf-border-radius, 12px);
+    }
+  }
+  
+  .profeedwp-feed-post-content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    padding: 20px;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.8) 0%,
+      rgba(0, 0, 0, 0.6) 40%,
+      rgba(0, 0, 0, 0.3) 70%,
+      rgba(0, 0, 0, 0) 100%
+    );
+    color: white;
+    border-radius: 0 0 var(--lf-border-radius, 12px) var(--lf-border-radius, 12px);
+    
+    // Always visible - no transform animations
+    transform: none;
+    transition: none;
+    
+    // Responsive content sizing for different aspect ratios
+    .profeedwp-feed[style*="--lf-aspect-ratio: 16/9"] &,
+    .profeedwp-feed[style*="--lf-aspect-ratio: 2/1"] & {
+      padding: 16px 20px;
+    }
+    
+    .profeedwp-feed[style*="--lf-aspect-ratio: 3/2"] & {
+      padding: 18px 20px;
+    }
+  }
+  
+  .profeedwp-feed-post-text {
+    color: white;
+    margin: 0;
+    
+    // Only show the first paragraph (title)
+    .profeedwp-first-paragraph {
+      font-weight: 600;
+      font-size: 18px;
+      line-height: 1.3;
+      margin: 0;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      
+      // Responsive font sizes
+      .profeedwp-feed[style*="--lf-aspect-ratio: 16/9"] &,
+      .profeedwp-feed[style*="--lf-aspect-ratio: 2/1"] & {
+        font-size: 16px;
+      }
+      
+      .profeedwp-feed[style*="--lf-aspect-ratio: 3/2"] & {
+        font-size: 17px;
+      }
+    }
+    
+    // Hide all paragraphs except the first one
+    p:not(.profeedwp-first-paragraph) {
+      display: none;
+    }
+  }
+  
+  // Date visibility now controlled by the block's Show Date toggle
+
+  // Meta row color overrides for always-on image overlay
+  .profeedwp-feed-post-meta {
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.8em;
+    gap: 6px;
+    margin-top: 10px;
+    .profeedwp-count { color: inherit; }
+  }
+
+  // Ensure date uses a light color on dark overlay
+  .profeedwp-feed-post-date {
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.8em;
+  }
+
+  // Slightly smaller numeric counts next to emoji
+  .profeedwp-count {
+    font-size: 1em; // inherit relative to meta
+  }
+  
+  // Subtle hover effect for the title
+  .profeedwp-feed-post-link:hover {
+    .profeedwp-feed-post-text .profeedwp-first-paragraph {
+      transform: translateY(-2px);
+      transition: transform 0.2s ease;
+    }
+  }
+  
+  // Video overlay adjustments for modern theme
+  .profeedwp-feed-post-video-overlay {
+    background-color: rgba(255, 255, 255, 0.9) !important;
+    color: #333 !important;
+    
+    svg {
+      color: #333 !important;
+    }
+  }
+  
+  // Handle posts without images (fallback)
+  .profeedwp-feed-post--no-image {
+    background: var(--lf-background-color, #f8f9fa);
+    color: var(--lf-text-color, #333);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 32px;
+    aspect-ratio: var(--lf-aspect-ratio, 1);
+    
+    .profeedwp-feed-post-content {
+      position: static;
+      background: none;
+      color: inherit;
+      padding: 0;
+    }
+    
+    .profeedwp-feed-post-text {
+      color: inherit;
+      
+      .profeedwp-first-paragraph {
+        font-size: 20px;
+        color: var(--lf-primary-color, #0077b5);
+        text-shadow: none;
+      }
+    }
+  }
+  
+  // Responsive adjustments
+  @media (max-width: 768px) {
+    .profeedwp-feed-post-content {
+      padding: 16px;
+      
+      .profeedwp-feed[style*="--lf-aspect-ratio: 16/9"] &,
+      .profeedwp-feed[style*="--lf-aspect-ratio: 2/1"] & {
+        padding: 14px 16px;
+      }
+      
+      .profeedwp-feed[style*="--lf-aspect-ratio: 3/2"] & {
+        padding: 15px 16px;
+      }
+    }
+    
+    .profeedwp-feed-post-text .profeedwp-first-paragraph {
+      font-size: 16px;
+      
+      .profeedwp-feed[style*="--lf-aspect-ratio: 16/9"] &,
+      .profeedwp-feed[style*="--lf-aspect-ratio: 2/1"] & {
+        font-size: 15px;
+      }
+      
+      .profeedwp-feed[style*="--lf-aspect-ratio: 3/2"] & {
+        font-size: 15px;
+      }
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .profeedwp-feed-post-content {
+      padding: 14px;
+      
+      .profeedwp-feed[style*="--lf-aspect-ratio: 16/9"] &,
+      .profeedwp-feed[style*="--lf-aspect-ratio: 2/1"] & {
+        padding: 12px 14px;
+      }
+      
+      .profeedwp-feed[style*="--lf-aspect-ratio: 3/2"] & {
+        padding: 13px 14px;
+      }
+    }
+    
+    .profeedwp-feed-post-text .profeedwp-first-paragraph {
+      font-size: 15px;
+      line-height: 1.4;
+      
+      .profeedwp-feed[style*="--lf-aspect-ratio: 16/9"] &,
+      .profeedwp-feed[style*="--lf-aspect-ratio: 2/1"] & {
+        font-size: 14px;
+      }
+      
+      .profeedwp-feed[style*="--lf-aspect-ratio: 3/2"] & {
+        font-size: 14px;
+      }
+    }
+  }
+} 

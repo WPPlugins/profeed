@@ -1,0 +1,306 @@
+#fs_pricing_wrapper {
+	--fs-ds-theme-primary-accent-color: #000;
+	--fs-ds-theme-primary-accent-color-hover: #1f1f1f;
+	--fs-ds-theme-button-primary-background-color: #000;
+	--fs-ds-theme-button-primary-background-hover-color: #1f1f1f;
+	--fs-ds-theme-button-primary-border-color: #000;
+	--fs-ds-theme-package-popular-background: #5aa9c5;
+}
+
+#fs_pricing_app {
+	background: #fff;
+	color: #000;
+	min-height: calc(100vh - 32px);
+}
+
+#fs_pricing_app .fs-app-header .fs-page-title,
+#fs_pricing_app .fs-app-header .fs-plugin-title-and-logo,
+#fs_pricing_app .fs-app-main .fs-section--custom-implementation,
+#fs_pricing_app .fs-packages {
+	max-width: 1440px;
+}
+
+#fs_pricing_app .fs-app-header .fs-page-title {
+	margin: 0 auto;
+	padding: 28px 24px 10px;
+}
+
+#fs_pricing_app .fs-app-header .fs-page-title h1 {
+	font-size: 24px;
+	font-weight: 700;
+}
+
+#fs_pricing_app .fs-app-header .fs-page-title h3 {
+	background: #f7f4ec;
+	color: #2b2b2b;
+	border-radius: 999px;
+	font-size: 13px;
+	padding: 6px 12px;
+}
+
+#fs_pricing_app .fs-app-header .fs-plugin-title-and-logo {
+	margin: 0 auto 22px;
+	border: 1px solid #eee;
+	border-radius: 8px;
+	box-shadow: none;
+	padding: 24px;
+}
+
+#fs_pricing_app .fs-app-header .fs-plugin-title-and-logo .fs-plugin-logo {
+	border-radius: 14px;
+	box-shadow: none;
+}
+
+#fs_pricing_app .fs-section--billing-cycles .fs-billing-cycles {
+	box-shadow: none;
+}
+
+#fs_pricing_app .fs-app-main .fs-section--plans-and-pricing {
+	padding-left: 24px;
+	padding-right: 24px;
+}
+
+#fs_pricing_app .fs-section--packages .fs-packages {
+	border: 0;
+	display: grid !important;
+	gap: 32px !important;
+	grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+	margin-left: auto;
+	margin-right: auto;
+	max-width: 1240px !important;
+	width: min(100%, 1240px) !important;
+}
+
+#fs_pricing_app .fs-section--packages .fs-package {
+	background: #fafafa;
+	border: 0;
+	border-radius: 8px;
+	box-shadow: none;
+	box-sizing: border-box;
+	min-height: 560px;
+	padding: 44px 38px 46px;
+	text-align: left;
+	transition: transform 0.16s ease;
+	max-width: none !important;
+	min-width: 0 !important;
+	width: auto !important;
+}
+
+#fs_pricing_app .fs-section--packages .fs-package:hover {
+	transform: translateY(-2px);
+}
+
+#fs_pricing_app .fs-section--packages .fs-package + .fs-package {
+	border-left: 0;
+}
+
+#fs_pricing_app .fs-section--packages .fs-package-content {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--freelancer {
+	background: #faf5e8;
+}
+
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency {
+	background: #5aa9c5;
+	color: #fff;
+}
+
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency h1,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency h2,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency h3,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency p,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency li,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency span,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency strong,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency small,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency svg,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency i,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency .fs-icon,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency .fs-plan-title,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency .fs-plan-description,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency .fs-selected-pricing-amount,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency .fs-selected-pricing-amount-cycle,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency .fs-selected-pricing-license-quantity,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency .fs-undiscounted-price,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency .fs-licenses,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency .fs-plan-support,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency .fs-plan-features {
+	color: #fff !important;
+	fill: #fff !important;
+}
+
+#fs_pricing_app .fs-plan-title {
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	color: #000;
+	font-size: 22px;
+	font-weight: 700;
+	margin-bottom: 0;
+	padding: 0 !important;
+	text-align: left;
+	text-transform: none !important;
+	width: auto !important;
+}
+
+#fs_pricing_app .fs-section--packages .fs-package header,
+#fs_pricing_app .fs-section--packages .fs-package .fs-package-header,
+#fs_pricing_app .fs-package-tab,
+#fs_pricing_app .fs-package-option,
+#fs_pricing_app .fs-plan-title,
+#fs_pricing_app .fs-plan-title * {
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	text-transform: none !important;
+}
+
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency .fs-plan-title,
+#fs_pricing_app .fs-section--packages .profeedwp-pricing-card--agency .fs-plan-title * {
+	color: #fff !important;
+}
+
+#fs_pricing_app .fs-plan-description {
+	color: #000;
+	font-size: 17px;
+	line-height: 1.45;
+	margin: 18px 0 22px;
+	text-align: left;
+	text-transform: none !important;
+}
+
+#fs_pricing_wrapper #fs_pricing_app .fs-package .fs-plan-description,
+#fs_pricing_wrapper #fs_pricing_app .fs-package .fs-plan-description *,
+#fs_pricing_app .fs-package .fs-plan-description,
+#fs_pricing_app .fs-package .fs-plan-description * {
+	text-transform: none !important;
+}
+
+#fs_pricing_app .profeedwp-pricing-art {
+	height: 118px;
+	margin: 22px 0 28px;
+	text-align: center;
+}
+
+#fs_pricing_app .profeedwp-pricing-art img {
+	height: 100px;
+	max-width: 190px;
+	object-fit: contain;
+	width: auto;
+}
+
+#fs_pricing_app .fs-selected-pricing-amount {
+	color: #000;
+	display: block;
+	font-size: 22px;
+	font-weight: 700;
+	margin: 18px 0;
+	text-align: left;
+}
+
+#fs_pricing_app .fs-selected-pricing-amount-integer {
+	font-size: 22px;
+}
+
+#fs_pricing_app .fs-selected-pricing-amount-fraction,
+#fs_pricing_app .fs-selected-pricing-amount-cycle,
+#fs_pricing_app .fs-selected-pricing-license-quantity {
+	font-size: 18px;
+	font-weight: 700;
+}
+
+#fs_pricing_app .fs-plan-features,
+#fs_pricing_app .fs-plan-support {
+	margin: 20px 0 28px;
+	text-align: left;
+}
+
+#fs_pricing_app .fs-plan-features li,
+#fs_pricing_app .fs-plan-support li {
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1.45;
+	padding-left: 30px;
+	position: relative;
+	text-align: left;
+}
+
+#fs_pricing_app .fs-plan-features li::before,
+#fs_pricing_app .fs-plan-support li::before {
+	content: "\2713";
+	font-size: 16px;
+	font-weight: 400;
+	left: 0;
+	position: absolute;
+	top: 1px;
+}
+
+#fs_pricing_app .fs-upgrade-button,
+#fs_pricing_app .fs-button--type-primary {
+	background: #000 !important;
+	border-color: #000 !important;
+	border-radius: 5px;
+	box-shadow: none !important;
+	color: #fff !important;
+	font-weight: 700;
+	letter-spacing: 0;
+	text-transform: none !important;
+}
+
+#fs_pricing_app .fs-upgrade-button:hover,
+#fs_pricing_app .fs-button--type-primary:hover {
+	background: #1f1f1f !important;
+	border-color: #1f1f1f !important;
+	color: #fff !important;
+}
+
+#fs_pricing_app .fs-upgrade-button-container {
+	margin-top: auto;
+}
+
+#fs_pricing_app .fs-section--custom-implementation {
+	border-color: #eee;
+	border-radius: 8px;
+	box-shadow: none;
+}
+
+@media screen and (max-width: 1100px) {
+	#fs_pricing_app .fs-section--packages .fs-packages {
+		gap: 24px;
+	}
+
+	#fs_pricing_app .fs-section--packages .fs-package {
+		padding: 34px 28px;
+	}
+}
+
+@media screen and (max-width: 900px) {
+	#fs_pricing_app .fs-section--packages .fs-packages {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media screen and (max-width: 782px) {
+	#fs_pricing_app .fs-app-header .fs-page-title,
+	#fs_pricing_app .fs-app-header .fs-plugin-title-and-logo {
+		margin-left: 12px;
+		margin-right: 12px;
+	}
+
+	#fs_pricing_app .fs-app-header .fs-plugin-title-and-logo h1 {
+		font-size: 24px;
+	}
+
+	#fs_pricing_app .fs-app-main .fs-section--plans-and-pricing {
+		padding-left: 12px;
+		padding-right: 12px;
+	}
+
+	#fs_pricing_app .fs-section--packages .fs-package {
+		min-height: 0;
+	}
+}

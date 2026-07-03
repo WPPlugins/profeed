@@ -1,0 +1,155 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "profeedwp/profeedwp",
+  "title": "ProFeed",
+  "category": "widgets",
+  "icon": "rss",
+  "description": "Display LinkedIn company posts in a customizable feed.",
+  "keywords": [
+    "linkedin",
+    "feed",
+    "social",
+    "posts",
+    "company"
+  ],
+  "version": "1.6.6",
+  "textdomain": "profeed",
+  "attributes": {
+    "companyUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "postsToShow": {
+      "type": "number",
+      "default": 5
+    },
+    "showImages": {
+      "type": "boolean",
+      "default": true
+    },
+    "showDate": {
+      "type": "boolean",
+      "default": true
+    },
+    "showText": {
+      "type": "boolean",
+      "default": true
+    },
+    "showOnlyWithImages": {
+      "type": "boolean",
+      "default": false
+    },
+    "textTruncationType": {
+      "type": "string",
+      "default": "words"
+    },
+    "textTruncationLimit": {
+      "type": "number",
+      "default": 30
+    },
+    "textTruncationLimitNoImage": {
+      "type": "number",
+      "default": 80
+    },
+    "layout": {
+      "type": "string",
+      "default": "grid"
+    },
+    "columns": {
+      "type": "number",
+      "default": 3
+    },
+    "columnsSm": {
+      "type": "number",
+      "default": 1
+    },
+    "columnsLg": {
+      "type": "number",
+      "default": 3
+    },
+    "refreshInterval": {
+      "type": "number",
+      "default": 3600
+    },
+    "theme": {
+      "type": "string",
+      "default": "default"
+    },
+    "customCardBackgroundColor": {
+      "type": "string"
+    },
+    "customCardBackgroundGradient": {
+      "type": "string"
+    },
+    "customTextColor": {
+      "type": "string"
+    },
+    "customHoverBackgroundColor": {
+      "type": "string"
+    },
+    "customHoverTextColor": {
+      "type": "string"
+    },
+    "customBorderRadius": {
+      "type": "number"
+    },
+    "imageAspectRatio": {
+      "type": "string",
+      "default": "3/2"
+    },
+    "gridGap": {
+      "type": "number",
+      "default": 20
+    },
+    "carouselShowScrollbar": {
+      "type": "boolean",
+      "default": true
+    },
+    "carouselDraggable": {
+      "type": "boolean",
+      "default": true
+    },
+    "carouselHideOverflow": {
+      "type": "boolean",
+      "default": true
+    },
+    "showLikeCount": {
+      "type": "boolean",
+      "default": false
+    },
+    "showCommentCount": {
+      "type": "boolean",
+      "default": false
+    },
+    "listMediaLeft": {
+      "type": "boolean",
+      "default": false
+    },
+    "listMediaLeftCover": {
+      "type": "boolean",
+      "default": false
+    },
+    "customFontSize": {
+      "type": "number"
+    },
+    "fontSizeSlug": {
+      "type": "string"
+    }
+  },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "style": "file:./style-index.css",
+  "viewScript": "file:./view.js"
+}

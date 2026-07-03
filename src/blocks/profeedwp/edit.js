@@ -1,0 +1,1419 @@
+// editor
+import apiFetch from "@wordpress/api-fetch";
+import {
+  InspectorControls,
+  useBlockProps,
+  useSetting,
+} from "@wordpress/block-editor";
+import {
+  Button,
+  ColorPalette,
+  FontSizePicker,
+  GradientPicker,
+  Notice,
+  PanelBody,
+  RangeControl,
+  SelectControl,
+  Spinner,
+  TabPanel,
+  TextControl,
+  ToggleControl,
+} from "@wordpress/components";
+import { useEffect, useRef, useState } from "@wordpress/element";
+import { __ } from "@wordpress/i18n";
+import React from "react";
+
+import ThemePreview from "./components/ThemePreview";
+
+const API_URL = "/wp-json/profeedwp/v1/linkedin/company-posts/smart";
+// const API_URL = 'http://localhost:3000/api/linkedin/company-posts/smart';
+
+function getFeedErrorMessage(error) {
+  const code = error?.error || error?.code || error?.data?.error;
+
+  if (code === "REFRESH_COOLDOWN_ACTIVE") {
+    return __(
+      "Refresh cooldown is active. Please wait before forcing another refresh.",
+      "profeed",
+    );
+  }
+
+  return (
+    error?.message ||
+    __(
+      "Our LinkedIn feed is currently unavailable. Don't worry, it'll be back shortly.",
+      "profeed",
+    )
+  );
+}
+
+function isRefreshCooldownError(error) {
+  return (
+    (error?.error || error?.code || error?.data?.error) ===
+    "REFRESH_COOLDOWN_ACTIVE"
+  );
+}
+
+async function parseFeedResponse(response) {
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const error = new Error(
+      data?.message || `HTTP error! status: ${response.status}`,
+    );
+    error.code = data?.error || data?.code;
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}
+
+export default function Edit(props) {
+  const { attributes, setAttributes } = props;
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [scraping, setScraping] = useState(false);
+  const [error, setError] = useState(null);
+  const [lastFetchedUrl, setLastFetchedUrl] = useState(null);
+
+  const {
+    companyUrl,
+    postsToShow,
+    showImages,
+    showDate,
+    showText,
+    showLikeCount,
+    showCommentCount,
+    showOnlyWithImages,
+    textTruncationType,
+    textTruncationLimit,
+    textTruncationLimitNoImage,
+    layout,
+    columns,
+    columnsSm,
+    columnsLg,
+    refreshInterval,
+    theme,
+    customCardBackgroundColor,
+    customCardBackgroundGradient,
+    customTextColor,
+    customHoverBackgroundColor,
+    customHoverTextColor,
+    customBorderRadius,
+    customFontSize,
+    fontSizeSlug,
+    imageAspectRatio,
+    gridGap,
+    carouselShowScrollbar,
+    carouselDraggable,
+    carouselHideOverflow,
+    listMediaLeft,
+    listMediaLeftCover,
+  } = attributes;
+
+  const blockProps = useBlockProps({
+    className: `profeedwp-feed${theme && theme !== "default" ? ` profeedwp-feed--${theme}` : ""}`,
+    style: {
+      // Apply custom colors and styles as CSS variables
+      ...(customCardBackgroundColor && {
+        "--lf-background-color": customCardBackgroundColor,
+      }),
+      ...(customCardBackgroundGradient && {
+        "--lf-background-color": customCardBackgroundGradient,
+      }),
+      ...(customTextColor && { "--lf-text-color": customTextColor }),
+      ...(customHoverBackgroundColor && {
+        "--lf-hover-background-color": customHoverBackgroundColor,
+      }),
+      ...(customHoverTextColor && {
+        "--lf-hover-text-color": customHoverTextColor,
+      }),
+      ...(customBorderRadius !== undefined && {
+        "--lf-border-radius": `${customBorderRadius}px`,
+        "--lf-image-border-radius": `${customBorderRadius}px`,
+      }),
+      ...(imageAspectRatio &&
+        imageAspectRatio !== "auto" && {
+          "--lf-aspect-ratio": imageAspectRatio,
+        }),
+      ...(typeof customFontSize === "number" && {
+        "--lf-font-size-base": `${customFontSize}px`,
+        "--lf-font-size-text-with-image": `${customFontSize}px`,
+        "--lf-font-size-text-no-image": `${customFontSize}px`,
+      }),
+    },
+  });
+
+  // Use theme-provided color palette and gradients in controls
+  const themeColors =
+    typeof useSetting === "function" ? useSetting("color.palette") : undefined;
+  const themeGradients =
+    typeof useSetting === "function"
+      ? useSetting("color.gradients")
+      : undefined;
+  const themeFontSizes =
+    typeof useSetting === "function"
+      ? useSetting("typography.fontSizes")
+      : undefined;
+
+  // Fetch posts from API
+  const fetchPosts = async ({ preserveError = false } = {}) => {
+    setLoading(true);
+
+    if (!preserveError) {
+      setError(null);
+    }
+
+    try {
+      const url = `${API_URL}?company_url=${encodeURIComponent(companyUrl)}`;
+      const response = await fetch(url);
+      const data = await parseFeedResponse(response);
+
+      if (data.success && data.posts) {
+        setPosts(data.posts.slice(0, postsToShow));
+        setLastFetchedUrl(companyUrl);
+      } else {
+        throw new Error("Invalid API response format");
+      }
+    } catch (err) {
+      if (!preserveError) {
+        setError(getFeedErrorMessage(err));
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Force rescrape posts for the company
+  const forceScrape = async () => {
+    setScraping(true);
+    setError(null);
+
+    try {
+      const data = await apiFetch({
+        path: "/profeedwp/v1/linkedin/company-posts/scrape",
+        method: "POST",
+        data: {
+          company_url: companyUrl,
+          comments: false,
+        },
+      });
+
+      if (data.success) {
+        // After successful scrape, fetch the updated posts
+        await fetchPosts();
+      } else {
+        throw new Error(data.message || "Scraping failed");
+      }
+    } catch (err) {
+      setError(getFeedErrorMessage(err));
+
+      if (isRefreshCooldownError(err)) {
+        await fetchPosts({ preserveError: true });
+      }
+    } finally {
+      setScraping(false);
+    }
+  };
+
+  // Fetch posts when postsToShow changes (but not companyUrl to avoid requests while typing)
+  useEffect(() => {
+    if (companyUrl) {
+      fetchPosts();
+    }
+  }, [postsToShow]);
+
+
+  // Clear previous posts and errors when companyUrl changes to avoid showing stale data
+  useEffect(() => {
+    setPosts([]);
+    setError(null);
+  }, [companyUrl]);
+
+  // Auto-set aspect ratio for gallery theme if not already set
+  useEffect(() => {
+    if (theme === "gallery" && imageAspectRatio === "auto") {
+      setAttributes({ imageAspectRatio: "1" });
+    }
+  }, [theme, imageAspectRatio]);
+
+  // Format date for display
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  };
+
+  const getPostAvatarUrl = (post) => {
+    return post.company_avatar_url || "";
+  };
+
+  const getMediaItemUrl = (item) => {
+    if (!item) return "";
+    if (typeof item === "string") return item.trim();
+
+    return (
+      item.image_url ||
+      item.url ||
+      item.media_url ||
+      item.src ||
+      item.thumbnail_url ||
+      item.thumbnail ||
+      item.preview_url ||
+      item.original_url ||
+      ""
+    );
+  };
+
+  const isVideoMediaItem = (item, post) => {
+    const mediaType = String(item?.type || item?.media_type || item?.content_type || "").toLowerCase();
+    const mimeType = String(item?.mime_type || item?.mime || "").toLowerCase();
+
+    return Boolean(
+      item?.is_video ||
+        item?.video_url ||
+        mediaType.includes("video") ||
+        mimeType.includes("video") ||
+        post?.is_video,
+    );
+  };
+
+  const getPostMediaItems = (post) => {
+    const mediaItems = Array.isArray(post.media_items)
+      ? post.media_items
+          .map((item) => ({
+            isVideo: isVideoMediaItem(item, post),
+            url: getMediaItemUrl(item),
+          }))
+          .filter((item) => item.url)
+      : [];
+
+    if (mediaItems.length > 0) {
+      return mediaItems;
+    }
+
+    return post.image_url
+      ? [{ isVideo: Boolean(post.is_video), url: post.image_url }]
+      : [];
+  };
+
+  const getPostAuthorName = (post) => {
+    if (typeof post.author === "string" && post.author.trim()) {
+      return post.author.trim();
+    }
+
+    const explicitName =
+      post.author_name ||
+      post.actor_name ||
+      post.person_name ||
+      post.profile_name ||
+      post.company_name ||
+      post.organization_name ||
+      post.company?.name ||
+      post.company?.localizedName ||
+      post.organization?.name ||
+      post.author?.name ||
+      post.author?.localizedName ||
+      "";
+
+    if (explicitName) {
+      return explicitName;
+    }
+
+    const companyPath = String(post.company_url || "")
+      .split("/company/")
+      .pop()
+      ?.split(/[/?#]/)[0];
+
+    if (!companyPath) {
+      return "";
+    }
+
+    try {
+      return decodeURIComponent(companyPath).replace(/[-_]+/g, " ").trim();
+    } catch {
+      return companyPath.replace(/[-_]+/g, " ").trim();
+    }
+  };
+
+  const getAvatarInitials = (name) => {
+    const words = String(name || "")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+
+    if (!words.length) {
+      return "in";
+    }
+
+    return words
+      .slice(0, 2)
+      .map((word) => word.charAt(0).toUpperCase())
+      .join("");
+  };
+
+  const LinkedInLogo = () => (
+    <svg
+      className="profeedwp-feed-linkedin-logo"
+      viewBox="0 0 24 24"
+      aria-label="LinkedIn"
+      role="img"
+      focusable="false"
+    >
+      <path
+        fill="currentColor"
+        d="M22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0zM7.114 20.452H3.559V9h3.555v11.452zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286z"
+      />
+    </svg>
+  );
+
+  // Truncate text based on settings and emphasize first paragraph
+  const truncateText = (text, hasImage = false) => {
+    if (!text) return "";
+
+    // Trim whitespace to avoid empty lines
+    const cleanText = text.trim();
+    if (!cleanText) return "";
+
+    const limit = hasImage ? textTruncationLimit : textTruncationLimitNoImage;
+    let finalText = cleanText;
+
+    // Apply truncation if needed
+    if (textTruncationType === "words") {
+      const words = cleanText.split(" ");
+      if (words.length > limit) {
+        finalText = `${words.slice(0, limit).join(" ")}...`;
+      }
+    } else {
+      // characters
+      if (cleanText.length > limit) {
+        finalText = `${cleanText.substring(0, limit)}...`;
+      }
+    }
+
+    // Split by line breaks to find first paragraph
+    const lines = finalText.split("\n");
+    if (lines.length > 1 && lines[0].trim()) {
+      const firstParagraph = lines[0].trim();
+      const restOfText = lines.slice(1).join("\n").trim();
+
+      if (restOfText) {
+        return (
+          <span>
+            <span className="profeedwp-first-paragraph">{firstParagraph}</span>
+            <br />
+            {restOfText}
+          </span>
+        );
+      } else {
+        return (
+          <span className="profeedwp-first-paragraph">{firstParagraph}</span>
+        );
+      }
+    }
+
+    return finalText;
+  };
+
+  // Get theme class
+  const getThemeClass = () => {
+    return theme !== "default" ? `profeedwp-feed--${theme}` : "";
+  };
+
+  const allThemes = [
+    "default",
+    "dark",
+    "minimal",
+    "corporate",
+    "barebone",
+    "vibrant",
+    "gallery",
+    "modern",
+    "linkedin",
+    "social",
+  ];
+  const themeOptions = allThemes.map((themeOption) => ({
+    label: themeOption.charAt(0).toUpperCase() + themeOption.slice(1),
+    value: themeOption,
+  }));
+  const layoutOptions = [
+    { label: "Grid", value: "grid" },
+    { label: "List", value: "list" },
+    { label: "Carousel", value: "carousel" },
+    { label: "Masonry", value: "masonry" },
+  ];
+
+  const CarouselOrPosts = ({
+    layout,
+    carouselShowScrollbar,
+    carouselDraggable,
+    carouselHideOverflow,
+    columns,
+    columnsSm,
+    columnsLg,
+    gridGap,
+    classNamePrefix,
+    children,
+  }) => {
+    const containerRef = useRef(null);
+    const isCarousel = layout === "carousel";
+
+    // For editor, just show a simple scrollable layout for carousel
+    const className = `${classNamePrefix}${isCarousel ? " profeedwp-editor-carousel" : ""}`;
+    const style = isCarousel
+      ? {
+          display: "flex",
+          overflowX: "auto",
+          overflowY: carouselHideOverflow ? "hidden" : "visible",
+          gap: 0,
+          padding: "10px 0",
+          scrollbarWidth: carouselShowScrollbar ? "thin" : "none",
+          msOverflowStyle: carouselShowScrollbar ? "auto" : "none",
+          // Ensure CSS variables are available for editor sizing
+          ["--lf-grid-gap"]: `${gridGap || 20}px`,
+          ["--columns-sm"]: String(columnsSm || 1),
+          ["--columns"]: String(columns || columnsSm || 1),
+          ["--columns-lg"]: String(columnsLg || columns || columnsSm || 1),
+        }
+      : undefined;
+
+    useEffect(() => {
+      const el = containerRef.current;
+      if (!el || !isCarousel) return;
+
+      const compute = () => {
+        const containerWidth = el.clientWidth || 0;
+        const gapPx = Number(gridGap) || 20;
+        const currentCols =
+          containerWidth >= 1024
+            ? columnsLg || columns || columnsSm || 1
+            : containerWidth >= 768
+              ? columns || columnsSm || 1
+              : columnsSm || 1;
+        const cols = Math.max(1, parseInt(currentCols, 10) || 1);
+        // Compute slide width based on container and gaps
+        const baseSlideWidth = Math.max(
+          120,
+          (containerWidth - (cols - 1) * gapPx) / cols,
+        );
+        // Reserve ~15% of one slide for the peek
+        const peekPx = Math.round(baseSlideWidth * 0.15);
+        const slideWidth = Math.max(120, baseSlideWidth - peekPx / cols);
+        el.style.setProperty("--editor-slide-width", `${slideWidth}px`);
+        el.style.setProperty("--editor-peek", `${peekPx}px`);
+        el.style.paddingRight = `${peekPx}px`;
+      };
+
+      compute();
+
+      let ro;
+      if (typeof ResizeObserver !== "undefined") {
+        ro = new ResizeObserver(() => compute());
+        ro.observe(el);
+      }
+      window.addEventListener("resize", compute);
+
+      return () => {
+        window.removeEventListener("resize", compute);
+        if (ro) ro.disconnect();
+      };
+    }, [columnsSm, columns, columnsLg, gridGap, isCarousel]);
+
+    return (
+      <div ref={containerRef} className={className} style={style}>
+        {isCarousel
+          ? React.Children.map(children, (child, index) => (
+              <div key={index} className="profeedwp-editor-slide">
+                {child}
+              </div>
+            ))
+          : children}
+      </div>
+    );
+  };
+
+  return (
+    <div>
+      <InspectorControls>
+        <PanelBody title={__("Feed Settings", "profeed")} initialOpen={true}>
+          <TextControl
+            label={__("LinkedIn Company URL", "profeed")}
+            value={companyUrl}
+            onChange={(value) => setAttributes({ companyUrl: value })}
+            placeholder={__(
+              "https://www.linkedin.com/company/your-company-name",
+              "profeed",
+            )}
+            help={__(
+              "Enter the full LinkedIn company page URL. You can find this by visiting the company page on LinkedIn.",
+              "profeed",
+            )}
+          />
+          <Button
+            variant="primary"
+            onClick={fetchPosts}
+            disabled={loading || !companyUrl}
+            style={{ marginBottom: "8px" }}
+          >
+            {loading
+              ? __("Loading...", "profeed")
+              : __("Set Company", "profeed")}
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={forceScrape}
+            disabled={scraping || loading || !companyUrl}
+            style={{ marginBottom: "16px" }}
+          >
+            {scraping ? __("Fetching..", "profeed") : __("Force fetch", "profeed")}
+          </Button>
+          <RangeControl
+            label={__("Posts to Show", "profeed")}
+            value={postsToShow}
+            onChange={(value) => setAttributes({ postsToShow: value })}
+            min={1}
+            max={99}
+            help={__("Number of posts to display", "profeed")}
+          />
+          <RangeControl
+            label={__("Refresh Interval (seconds)", "profeed")}
+            value={refreshInterval}
+            onChange={(value) => setAttributes({ refreshInterval: value })}
+            min={300}
+            max={86400}
+            step={300}
+            help={__("How often to refresh the feed (5 minutes to 24 hours)", "profeed")}
+          />
+        </PanelBody>
+        <PanelBody title={__("Theme", "profeed")} initialOpen={false}>
+          <div style={{ marginBottom: "16px" }}>
+            <label
+              style={{
+                display: "block",
+                marginBottom: "8px",
+                fontWeight: "500",
+              }}
+            >
+              {__("Choose Theme", "profeed")}
+            </label>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1fr 1fr",
+                gap: "8px",
+              }}
+            >
+              {allThemes.map((themeOption) => (
+                <ThemePreview
+                  key={themeOption}
+                  theme={themeOption}
+                  isSelected={theme === themeOption}
+                  onClick={() => setAttributes({ theme: themeOption })}
+                />
+              ))}
+            </div>
+          </div>
+
+          <SelectControl
+            label={__("Theme", "profeed")}
+            value={theme}
+            options={themeOptions}
+            onChange={(value) => setAttributes({ theme: value })}
+          />
+        </PanelBody>
+        <PanelBody
+          title={__("Display Settings", "profeed")}
+          initialOpen={false}
+        >
+          <SelectControl
+            label={__("Layout", "profeed")}
+            value={layout}
+            options={layoutOptions}
+            onChange={(value) => setAttributes({ layout: value })}
+          />
+          {layout === "list" && (
+            <ToggleControl
+              label={__("Show media on the left", "profeed")}
+              checked={!!listMediaLeft}
+              onChange={(value) => setAttributes({ listMediaLeft: value })}
+              help={__(
+                "When enabled, image/video appears to the left of text for list layout.",
+                "profeed",
+              )}
+            />
+          )}
+          {layout === "list" && listMediaLeft && (
+            <ToggleControl
+              label={__("Cover left side with media", "profeed")}
+              checked={!!listMediaLeftCover}
+              onChange={(value) => setAttributes({ listMediaLeftCover: value })}
+              help={__(
+                "Makes the left media span the full height and width of its side.",
+                "profeed",
+              )}
+            />
+          )}
+          <ToggleControl
+            label={__("Show Images", "profeed")}
+            checked={showImages}
+            onChange={(value) => setAttributes({ showImages: value })}
+          />
+          <ToggleControl
+            label={__("Show Date", "profeed")}
+            checked={showDate}
+            onChange={(value) => setAttributes({ showDate: value })}
+          />
+          <ToggleControl
+            label={__("Show Text", "profeed")}
+            checked={showText}
+            onChange={(value) => setAttributes({ showText: value })}
+          />
+          {(
+            <>
+              <ToggleControl
+                label={__("Show Like Count", "profeed")}
+                checked={showLikeCount}
+                onChange={(value) => setAttributes({ showLikeCount: value })}
+              />
+              <ToggleControl
+                label={__("Show Comment Count", "profeed")}
+                checked={showCommentCount}
+                onChange={(value) =>
+                  setAttributes({ showCommentCount: value })
+                }
+              />
+            </>
+          )}
+          <ToggleControl
+            label={__("Show Only Posts with Images", "profeed")}
+            checked={showOnlyWithImages}
+            onChange={(value) => setAttributes({ showOnlyWithImages: value })}
+            help={__(
+              "Filter to only display posts that have an image",
+              "profeed",
+            )}
+          />
+          {(
+            <SelectControl
+              label={__("Image Aspect Ratio", "profeed")}
+              value={imageAspectRatio}
+              options={[
+                { label: __("Auto (Original)", "profeed"), value: "auto" },
+                { label: __("Square (1:1)", "profeed"), value: "1" },
+                { label: __("Classic (4:3)", "profeed"), value: "4/3" },
+                { label: __("Widescreen (16:9)", "profeed"), value: "16/9" },
+                { label: __("Photo (3:2)", "profeed"), value: "3/2" },
+                { label: __("Panoramic (2:1)", "profeed"), value: "2/1" },
+              ]}
+              onChange={(value) => setAttributes({ imageAspectRatio: value })}
+              help={__("Choose the aspect ratio for post images", "profeed")}
+            />
+          )}
+        </PanelBody>
+        {(
+        <PanelBody title={__("Design", "profeed")} initialOpen={false}>
+          {(
+          <>
+          <RangeControl
+            label={__("Border Radius", "profeed")}
+            value={customBorderRadius}
+            onChange={(value) => setAttributes({ customBorderRadius: value })}
+            min={0}
+            max={50}
+            help={__("Card corner roundness in pixels", "profeed")}
+          />
+          <div style={{ marginBottom: "16px" }}>
+            <label
+              style={{
+                display: "block",
+                marginBottom: "8px",
+                fontWeight: "500",
+              }}
+            >
+              {__("Font Size", "profeed")}
+            </label>
+            <FontSizePicker
+              value={customFontSize}
+              fontSizes={
+                Array.isArray(themeFontSizes) ? themeFontSizes : undefined
+              }
+              fallbackFontSize={16}
+              onChange={(value, { slug } = {}) =>
+                setAttributes({ customFontSize: value, fontSizeSlug: slug })
+              }
+            />
+          </div>
+          <div style={{ marginBottom: "16px" }}>
+            <label
+              style={{
+                display: "block",
+                marginBottom: "8px",
+                fontWeight: "500",
+              }}
+            >
+              {__("Card Background", "profeed")}
+            </label>
+            <TabPanel
+              className="background-picker-tabs"
+              activeClass="active-tab"
+              tabs={[
+                {
+                  name: "color",
+                  title: __("Color", "profeed"),
+                  className: "tab-color",
+                },
+                {
+                  name: "gradient",
+                  title: __("Gradient", "profeed"),
+                  className: "tab-gradient",
+                },
+              ]}
+            >
+              {(tab) => (
+                <div style={{ marginTop: "12px" }}>
+                  {tab.name === "color" && (
+                    <div>
+                      <ColorPalette
+                        value={customCardBackgroundColor}
+                        colors={
+                          Array.isArray(themeColors) ? themeColors : undefined
+                        }
+                        onChange={(color) => {
+                          setAttributes({
+                            customCardBackgroundColor: color,
+                            customCardBackgroundGradient: undefined,
+                          });
+                        }}
+                      />
+                      {customCardBackgroundColor && (
+                        <Button
+                          isSmall
+                          variant="secondary"
+                          onClick={() =>
+                            setAttributes({
+                              customCardBackgroundColor: undefined,
+                            })
+                          }
+                          style={{ marginTop: "8px" }}
+                        >
+                          {__("Clear Color", "profeed")}
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                  {tab.name === "gradient" && (
+                    <div>
+                      <GradientPicker
+                        value={customCardBackgroundGradient}
+                        gradients={
+                          Array.isArray(themeGradients)
+                            ? themeGradients
+                            : undefined
+                        }
+                        onChange={(gradient) => {
+                          setAttributes({
+                            customCardBackgroundGradient: gradient,
+                            customCardBackgroundColor: undefined,
+                          });
+                        }}
+                      />
+                      {customCardBackgroundGradient && (
+                        <Button
+                          isSmall
+                          variant="secondary"
+                          onClick={() =>
+                            setAttributes({
+                              customCardBackgroundGradient: undefined,
+                            })
+                          }
+                          style={{ marginTop: "8px" }}
+                        >
+                          {__("Clear Gradient", "profeed")}
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </TabPanel>
+          </div>
+
+          <div style={{ marginBottom: "16px" }}>
+            <label
+              style={{
+                display: "block",
+                marginBottom: "8px",
+                fontWeight: "500",
+              }}
+            >
+              {__("Text Color", "profeed")}
+            </label>
+            <ColorPalette
+              value={customTextColor}
+              colors={Array.isArray(themeColors) ? themeColors : undefined}
+              onChange={(color) => setAttributes({ customTextColor: color })}
+            />
+          </div>
+
+          <div style={{ marginBottom: "16px" }}>
+            <label
+              style={{
+                display: "block",
+                marginBottom: "8px",
+                fontWeight: "500",
+              }}
+            >
+              {__("Hover Background Color", "profeed")}
+            </label>
+            <ColorPalette
+              value={customHoverBackgroundColor}
+              colors={Array.isArray(themeColors) ? themeColors : undefined}
+              onChange={(color) =>
+                setAttributes({ customHoverBackgroundColor: color })
+              }
+            />
+          </div>
+
+          <div style={{ marginBottom: "16px" }}>
+            <label
+              style={{
+                display: "block",
+                marginBottom: "8px",
+                fontWeight: "500",
+              }}
+            >
+              {__("Hover Text Color", "profeed")}
+            </label>
+            <ColorPalette
+              value={customHoverTextColor}
+              colors={Array.isArray(themeColors) ? themeColors : undefined}
+              onChange={(color) =>
+                setAttributes({ customHoverTextColor: color })
+              }
+            />
+          </div>
+
+          {(customCardBackgroundColor ||
+            customCardBackgroundGradient ||
+            customTextColor ||
+            customHoverBackgroundColor ||
+            customHoverTextColor ||
+            customBorderRadius !== undefined) && (
+            <div
+              style={{
+                marginTop: "16px",
+                padding: "12px",
+                background: "#f0f0f0",
+                borderRadius: "4px",
+              }}
+            >
+              <p
+                style={{
+                  margin: "0 0 8px 0",
+                  fontSize: "12px",
+                  fontWeight: "500",
+                }}
+              >
+                {__("Custom colors override theme defaults", "profeed")}
+              </p>
+              <button
+                onClick={() =>
+                  setAttributes({
+                    customCardBackgroundColor: undefined,
+                    customCardBackgroundGradient: undefined,
+                    customTextColor: undefined,
+                    customHoverBackgroundColor: undefined,
+                    customHoverTextColor: undefined,
+                    customBorderRadius: undefined,
+                  })
+                }
+                style={{
+                  background: "none",
+                  border: "1px solid #ccc",
+                  padding: "4px 8px",
+                  fontSize: "12px",
+                  cursor: "pointer",
+                  borderRadius: "3px",
+                }}
+              >
+                {__("Reset to Theme Defaults", "profeed")}
+              </button>
+            </div>
+          )}
+          </>
+          )}
+        </PanelBody>
+        )}
+        {(
+        <PanelBody title={__("Text Settings", "profeed")} initialOpen={false}>
+          {(
+          <>
+          <SelectControl
+            label={__("Text Truncation Type", "profeed")}
+            value={textTruncationType}
+            options={[
+              { label: "Words", value: "words" },
+              { label: "Characters", value: "characters" },
+            ]}
+            onChange={(value) => setAttributes({ textTruncationType: value })}
+            help={__("Choose how to limit the text length", "profeed")}
+          />
+          <RangeControl
+            label={__("Text Limit (Cards with Images)", "profeed")}
+            value={textTruncationLimit}
+            onChange={(value) => setAttributes({ textTruncationLimit: value })}
+            min={10}
+            max={textTruncationType === "words" ? 200 : 1000}
+            step={textTruncationType === "words" ? 5 : 50}
+            help={__(
+              textTruncationType === "words"
+                ? "Maximum words for cards with images (less space available)"
+                : "Maximum characters for cards with images (less space available)",
+              "profeed",
+            )}
+          />
+          <RangeControl
+            label={__("Text Limit (Text-Only Cards)", "profeed")}
+            value={textTruncationLimitNoImage}
+            onChange={(value) =>
+              setAttributes({ textTruncationLimitNoImage: value })
+            }
+            min={10}
+            max={textTruncationType === "words" ? 200 : 1000}
+            step={textTruncationType === "words" ? 5 : 50}
+            help={__(
+              textTruncationType === "words"
+                ? "Maximum words for text-only cards (more space available)"
+                : "Maximum characters for text-only cards (more space available)",
+              "profeed",
+            )}
+          />
+          </>
+          )}
+        </PanelBody>
+        )}
+
+        <PanelBody
+          title={
+            layout === "carousel"
+              ? __("Grid Settings (Controls Visible Cards)", "profeed")
+              : __("Grid Settings", "profeed")
+          }
+          initialOpen={false}
+        >
+          {(
+            <RangeControl
+              label={__("Grid Gap", "profeed")}
+              value={gridGap}
+              onChange={(value) => setAttributes({ gridGap: value })}
+              min={0}
+              max={60}
+              help={
+                layout === "carousel"
+                  ? __(
+                      "Space between carousel cards in pixels. Note: Editor preview may show wider spacing than the actual carousel.",
+                      "profeed",
+                    )
+                  : __("Space between grid items in pixels", "profeed")
+              }
+            />
+          )}
+          <RangeControl
+            label={__("Columns (Mobile)", "profeed")}
+            value={columnsSm}
+            onChange={(value) => setAttributes({ columnsSm: value })}
+            min={1}
+            max={3}
+          />
+          <RangeControl
+            label={__("Columns (Tablet)", "profeed")}
+            value={columns}
+            onChange={(value) => setAttributes({ columns: value })}
+            min={1}
+            max={4}
+          />
+          <RangeControl
+            label={__("Columns (Desktop)", "profeed")}
+            value={columnsLg}
+            onChange={(value) => setAttributes({ columnsLg: value })}
+            min={1}
+            max={6}
+          />
+        </PanelBody>
+
+        {layout === "carousel" && (
+          <PanelBody
+            title={__("Carousel Settings", "profeed")}
+            initialOpen={false}
+          >
+            <ToggleControl
+              label={__("Show Scrollbar", "profeed")}
+              checked={carouselShowScrollbar}
+              onChange={(value) =>
+                setAttributes({ carouselShowScrollbar: value })
+              }
+              help={__(
+                "Toggle horizontal scrollbar visibility for the carousel",
+                "profeed",
+              )}
+            />
+            <ToggleControl
+              label={__("Enable Drag to Scroll", "profeed")}
+              checked={carouselDraggable}
+              onChange={(value) => setAttributes({ carouselDraggable: value })}
+              help={__(
+                "Allow dragging with mouse/touch to scroll the carousel",
+                "profeed",
+              )}
+            />
+            <ToggleControl
+              label={__("Hide Overflow", "profeed")}
+              checked={carouselHideOverflow}
+              onChange={(value) =>
+                setAttributes({ carouselHideOverflow: value })
+              }
+              help={__(
+                "Hide cards that extend beyond the carousel container to prevent overlap with other content",
+                "profeed",
+              )}
+            />
+            <p style={{ fontSize: "12px", color: "#666", marginTop: "16px" }}>
+              {__(
+                "Use the Grid Settings above to control how many cards are visible at different screen sizes.",
+                "profeed",
+              )}
+            </p>
+          </PanelBody>
+        )}
+      </InspectorControls>
+      <div
+        {...blockProps}
+        data-theme={theme}
+        style={{
+          ...(blockProps.style || {}),
+          "--columns-sm": columnsSm,
+          "--columns": columns,
+          "--columns-lg": columnsLg,
+          "--lf-grid-gap": `${gridGap}px`,
+          ...(imageAspectRatio &&
+            imageAspectRatio !== "auto" && {
+              "--lf-aspect-ratio": imageAspectRatio,
+            }),
+          ...(typeof customFontSize === "number" && {
+            "--lf-font-size-base": `${customFontSize}px`,
+            "--lf-font-size-text-with-image": `${customFontSize}px`,
+            "--lf-font-size-text-no-image": `${customFontSize}px`,
+          }),
+        }}
+      >
+        <div className="profeedwp-feed-header">
+          <h3>{__("ProFeedWP Preview", "profeed")}</h3>
+          <button
+            onClick={fetchPosts}
+            disabled={loading || scraping}
+            className="components-button is-secondary"
+          >
+            {loading || scraping
+              ? __("Refreshing...", "profeed")
+              : __("Refresh", "profeed")}
+          </button>
+        </div>
+
+        {error && (
+          <Notice status="warning" isDismissible={false}>
+            {error}
+          </Notice>
+        )}
+
+        {(loading || scraping) && (
+          <div className="profeedwp-feed-loading">
+            <Spinner />
+            <p>
+              {scraping
+                ? __("Fetching LinkedIn posts...", "profeed")
+                : __("Loading LinkedIn posts...", "profeed")}
+            </p>
+          </div>
+        )}
+
+        {!loading &&
+          !scraping &&
+          !error &&
+          companyUrl &&
+          lastFetchedUrl !== companyUrl && (
+            <div className="profeedwp-feed-setup">
+              <div
+                style={{
+                  textAlign: "center",
+                  padding: "24px 16px",
+                  background: "#f8f9fa",
+                  border: "1px dashed #ddd",
+                  borderRadius: "8px",
+                  color: "#666",
+                }}
+              >
+                <p style={{ margin: 0 }}>
+                  {__(
+                    "Press “Set Company” to load a preview for this URL.",
+                    "profeed",
+                  )}
+                </p>
+              </div>
+            </div>
+          )}
+
+        {!loading &&
+          !scraping &&
+          !error &&
+          posts.length === 0 &&
+          companyUrl &&
+          lastFetchedUrl === companyUrl && (
+            <div className="profeedwp-feed-empty">
+              <p>
+                {__(
+                  "No posts found. Check your LinkedIn company URL.",
+                  "profeed",
+                )}
+              </p>
+            </div>
+          )}
+
+        {!companyUrl && (
+          <div className="profeedwp-feed-setup">
+            <div
+              style={{
+                textAlign: "center",
+                padding: "40px 20px",
+                background: "#f8f9fa",
+                border: "2px dashed #ddd",
+                borderRadius: "8px",
+                color: "#666",
+              }}
+            >
+              <p style={{ margin: "0 0 20px 0", fontSize: "16px" }}>
+                {__(
+                  "Add a LinkedIn company URL in the 'Feed Settings' to display posts from that company.",
+                  "profeed",
+                )}
+              </p>
+              <p style={{ margin: "0", fontSize: "14px", fontStyle: "italic" }}>
+                {__(
+                  "Example: https://www.linkedin.com/company/your-company-name",
+                  "profeed",
+                )}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {!loading && !scraping && posts.length > 0 && (
+          <CarouselOrPosts
+            layout={layout}
+            carouselShowScrollbar={carouselShowScrollbar}
+            carouselDraggable={carouselDraggable}
+            carouselHideOverflow={carouselHideOverflow}
+            columns={columns}
+            columnsSm={columnsSm}
+            columnsLg={columnsLg}
+            gridGap={gridGap}
+            classNamePrefix={`profeedwp-feed-posts profeedwp-feed-${layout}${layout === "list" && listMediaLeft ? " profeedwp-feed-list--media-left" : ""}${layout === "list" && listMediaLeft && listMediaLeftCover ? " profeedwp-feed-list--media-left-cover" : ""}`}
+          >
+            {posts
+              .filter((post) =>
+                showOnlyWithImages ? getPostMediaItems(post).length > 0 : true,
+              )
+              .map((post, index) => {
+                const mediaItems = showImages ? getPostMediaItems(post) : [];
+                const hasImage = mediaItems.length > 0;
+
+                // Create custom style object for post cards
+                const postCardStyle = {
+                  ...(customCardBackgroundColor && {
+                    backgroundColor: customCardBackgroundColor,
+                  }),
+                  ...(customCardBackgroundGradient && {
+                    background: customCardBackgroundGradient,
+                  }),
+                  ...(customTextColor && { color: customTextColor }),
+                  ...(customBorderRadius !== undefined && {
+                    borderRadius: `${customBorderRadius}px`,
+                  }),
+                };
+
+                const postTextStyle = {
+                  ...(customTextColor && { color: customTextColor }),
+                };
+                const avatarUrl = getPostAvatarUrl(post);
+                const authorName = getPostAuthorName(post);
+                const avatarInitials = getAvatarInitials(authorName);
+
+                return (
+                  <div
+                    key={post.id || index}
+                    className="profeedwp-feed-post-link"
+                    style={{ cursor: "default", position: "relative" }}
+                    title="Preview only - links are disabled in editor"
+                  >
+                    <div
+                      className={`profeedwp-feed-post ${!hasImage ? "profeedwp-feed-post--no-image" : ""}`}
+                      style={postCardStyle}
+                    >
+                      {hasImage && (
+                        <div
+                          className={`profeedwp-feed-post-image${mediaItems.length > 1 ? " profeedwp-feed-post-image--carousel" : ""}`}
+                        >
+                          <div className="profeedwp-feed-post-media-track">
+                            {mediaItems.map((mediaItem, mediaIndex) => (
+                              <div
+                                className="profeedwp-feed-post-media-item"
+                                key={`${mediaItem.url}-${mediaIndex}`}
+                              >
+                                <img
+                                  src={mediaItem.url}
+                                  alt="LinkedIn post"
+                                  onError={(e) => {
+                                    e.target.style.display = "none";
+                                  }}
+                                />
+                                {mediaItem.isVideo && (
+                                  <div
+                                    className="profeedwp-feed-post-video-overlay"
+                                    style={{
+                                      position: "absolute",
+                                      top: "50%",
+                                      left: "50%",
+                                      transform: "translate(-50%, -50%)",
+                                      backgroundColor: "rgba(0, 0, 0, 0.7)",
+                                      borderRadius: "50%",
+                                      padding: "12px",
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "center",
+                                      color: "white",
+                                      pointerEvents: "none",
+                                      zIndex: 1,
+                                    }}
+                                  >
+                                    <svg
+                                      className="profeedwp-feed-post-play-icon"
+                                      viewBox="0 0 24 24"
+                                      fill="currentColor"
+                                      width="32"
+                                      height="32"
+                                      style={{
+                                        marginLeft: "2px",
+                                      }}
+                                    >
+                                      <path d="M8 5v14l11-7z" />
+                                    </svg>
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                          {mediaItems.length > 1 && (
+                            <span className="profeedwp-feed-post-media-count">
+                              1/{mediaItems.length}
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="profeedwp-feed-post-content">
+                        {theme === "social" && (
+                          <div className="profeedwp-feed-post-social-header">
+                            <div
+                              className="profeedwp-feed-post-avatar"
+                              aria-label={authorName || __("LinkedIn company", "profeed")}
+                            >
+                              <span className="profeedwp-feed-post-avatar-fallback">
+                                {avatarInitials}
+                              </span>
+                              {avatarUrl && (
+                                <img
+                                  src={avatarUrl}
+                                  alt=""
+                                  onError={(e) => {
+                                    e.target.style.display = "none";
+                                  }}
+                                />
+                              )}
+                            </div>
+                            <LinkedInLogo />
+                          </div>
+                        )}
+                        {showText && post.text && (
+                          <div
+                            className={`profeedwp-feed-post-text${fontSizeSlug ? ` has-${fontSizeSlug}-font-size` : ""}`}
+                            style={postTextStyle}
+                          >
+                            {truncateText(post.text, hasImage)}
+                          </div>
+                        )}
+
+                        {(showDate || showLikeCount || showCommentCount) && (
+                          <div
+                            className="profeedwp-feed-post-meta"
+                            style={{
+                              marginTop: "6px",
+                              display: "flex",
+                              gap: "8px",
+                              alignItems: "center",
+                              color: postTextStyle.color,
+                              fontSize: "0.85em",
+                              lineHeight: 1,
+                            }}
+                          >
+                            {showDate && post.date_published && (
+                              <div
+                                className="profeedwp-feed-post-date"
+                                style={postTextStyle}
+                              >
+                                {formatDate(post.date_published)}
+                              </div>
+                            )}
+                            {showLikeCount && (
+                              <span
+                                className="profeedwp-feed-post-likes"
+                                title={__("Likes", "profeed")}
+                              >
+                                <>
+                                  👍
+                                  <span className="profeedwp-count">
+                                    {post.engagement_likes ?? post.likes ?? "-"}
+                                  </span>
+                                </>
+                              </span>
+                            )}
+                            {showCommentCount && (
+                              <span
+                                className="profeedwp-feed-post-comments"
+                                title={__("Comments", "profeed")}
+                              >
+                                <>
+                                  💬
+                                  <span className="profeedwp-count">
+                                    {post.engagement_comments ??
+                                      post.comments_count ??
+                                      "-"}
+                                  </span>
+                                </>
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+          </CarouselOrPosts>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,36 @@
+{
+  "name": "profeedwp",
+  "version": "1.6.6",
+  "description": "Display LinkedIn company posts in a customizable feed.",
+  "author": "accomplice",
+  "license": "GPL-2.0-or-later",
+  "main": "build/index.js",
+  "files": [
+    "build/**",
+    "src/**",
+    "assets/**",
+    "docs/**",
+    "vendor/**",
+    "includes/**",
+    "*.php",
+    "readme.txt"
+  ],
+  "scripts": {
+    "build": "wp-scripts build --source-path=src/blocks --output-path=build/blocks --webpack-copy-php --blocks-manifest",
+    "format": "wp-scripts format",
+    "lint:css": "wp-scripts lint-style",
+    "lint:js": "wp-scripts lint-js",
+    "packages-update": "wp-scripts packages-update",
+    "plugin-zip": "wp-scripts plugin-zip",
+    "bundle": "npm run build && npm run plugin-zip",
+    "start": "wp-scripts start --source-path=src/blocks --output-path=build/blocks --webpack-copy-php --blocks-manifest"
+  },
+  "devDependencies": {
+    "@wordpress/babel-preset-default": "^8.29.0",
+    "@wordpress/browserslist-config": "^6.29.0",
+    "@wordpress/scripts": "^30.22.0"
+  },
+  "dependencies": {
+    "swiper": "^11.2.10"
+  }
+}

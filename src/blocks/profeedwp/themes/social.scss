@@ -1,0 +1,222 @@
+// Social theme - LinkedIn-style post card with author header, text, media, and meta.
+.profeedwp-feed.profeedwp-feed--social {
+  --lf-primary-color: #0a66c2;
+  --lf-secondary-color: #4b5563;
+  --lf-text-color: #1d2226;
+  --lf-text-light: #656f7a;
+  --lf-background-color: #fff;
+  --lf-background-light: #f4f6f8;
+  --lf-border-color: #d9e0e7;
+  --lf-border-radius: 8px;
+  --lf-shadow-light: 0 1px 2px rgb(15 23 42 / 8%);
+  --lf-shadow-hover: 0 8px 20px rgb(15 23 42 / 12%);
+  --lf-card-min-height: 0;
+
+  .profeedwp-feed-posts {
+    gap: var(--lf-grid-gap, 20px);
+  }
+
+  .profeedwp-feed-post-link {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover,
+    &:focus {
+      text-decoration: none;
+    }
+
+    &:hover .profeedwp-feed-post,
+    &:focus .profeedwp-feed-post {
+      border-color: #c2ccd6;
+      box-shadow: var(--lf-shadow-hover);
+      transform: translateY(-1px);
+    }
+  }
+
+  .profeedwp-feed-post {
+    background: var(--lf-background-color);
+    border: 1px solid var(--lf-border-color);
+    border-radius: var(--lf-border-radius);
+    box-shadow: var(--lf-shadow-light);
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .profeedwp-feed-post-content {
+    display: contents;
+  }
+
+  .profeedwp-feed-post-social-header {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    order: 1;
+    padding: 14px 16px 10px;
+  }
+
+  .profeedwp-feed-post-avatar {
+    align-items: center;
+    background: #eef3f8;
+    border-radius: 50%;
+    color: var(--lf-primary-color);
+    display: inline-flex;
+    flex: 0 0 44px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    height: 44px;
+    justify-content: center;
+    line-height: 1;
+    overflow: hidden;
+    position: relative;
+    text-transform: uppercase;
+    width: 44px;
+
+    img {
+      display: block;
+      height: 100%;
+      inset: 0;
+      object-fit: cover;
+      position: absolute;
+      width: 100%;
+    }
+  }
+
+  .profeedwp-feed-post-avatar-fallback {
+    position: relative;
+    z-index: 0;
+  }
+
+  .profeedwp-feed-linkedin-logo {
+    color: var(--lf-primary-color);
+    flex: 0 0 26px;
+    height: 26px;
+    width: 26px;
+  }
+
+  .profeedwp-feed-post-text {
+    color: var(--lf-text-color);
+    flex: 0 0 auto;
+    font-size: var(--lf-font-size-text-with-image, 0.95rem);
+    line-height: 1.5;
+    margin: 0;
+    order: 2;
+    padding: 0 16px 14px;
+    white-space: pre-line;
+
+    .profeedwp-first-paragraph {
+      color: var(--lf-text-color);
+      display: inline;
+      font-size: 1em;
+      font-weight: 600;
+      margin: 0;
+    }
+  }
+
+  .profeedwp-feed-post-image {
+    background: var(--lf-background-light);
+    border-top: 1px solid #edf1f4;
+    order: 3;
+    width: 100%;
+
+    img {
+      border-radius: 0;
+      display: block;
+      width: 100%;
+    }
+  }
+
+  .profeedwp-feed-post-meta {
+    align-items: center;
+    border-top: 1px solid #edf1f4;
+    color: var(--lf-text-light);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+    gap: 12px;
+    line-height: 1;
+    margin: 0;
+    order: 4;
+    padding: 12px 16px 14px;
+
+    .profeedwp-feed-post-date {
+      color: inherit;
+      font-size: inherit;
+      font-weight: 500;
+      letter-spacing: 0;
+      margin: 0;
+      text-transform: none;
+    }
+
+    .profeedwp-feed-post-likes,
+    .profeedwp-feed-post-comments {
+      color: inherit;
+      gap: 3px;
+    }
+
+    .profeedwp-count {
+      font-size: 1em;
+      margin-left: 2px;
+    }
+  }
+
+  .profeedwp-feed-post--no-image {
+    background: var(--lf-background-color);
+
+    .profeedwp-feed-post-social-header {
+      padding-bottom: 12px;
+    }
+
+    .profeedwp-feed-post-text {
+      font-size: var(--lf-font-size-text-no-image, 1rem);
+      line-height: 1.55;
+      padding-bottom: 16px;
+    }
+
+    .profeedwp-feed-post-meta {
+      border-top: 1px solid #edf1f4;
+    }
+  }
+
+  .profeedwp-feed-list--media-left .profeedwp-feed-post,
+  .profeedwp-feed-list--media-left-cover .profeedwp-feed-post {
+    flex-direction: column;
+  }
+
+  .profeedwp-feed-list--media-left .profeedwp-feed-post-image,
+  .profeedwp-feed-list--media-left-cover .profeedwp-feed-post-image {
+    max-width: none;
+    width: 100%;
+  }
+
+  @media (width <= 767px) {
+    .profeedwp-feed-post-social-header {
+      padding: 12px 14px 10px;
+    }
+
+    .profeedwp-feed-post-avatar {
+      flex-basis: 40px;
+      height: 40px;
+      width: 40px;
+    }
+
+    .profeedwp-feed-linkedin-logo {
+      flex-basis: 24px;
+      height: 24px;
+      width: 24px;
+    }
+
+    .profeedwp-feed-post-text {
+      font-size: 0.9rem;
+      padding: 0 14px 12px;
+    }
+
+    .profeedwp-feed-post-meta {
+      padding: 11px 14px 13px;
+    }
+  }
+}

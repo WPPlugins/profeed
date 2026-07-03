@@ -1,0 +1,89 @@
+/* 
+ * Vibrant Theme - Colorful gradients with large images
+ * Inspired by modern social media feeds with vibrant backgrounds
+ */
+.profeedwp-feed--vibrant {
+  --lf-background-color: linear-gradient(135deg, #8B5A8C 0%, #6B3A6B 100%);
+  --lf-text-color: #ffffff;
+  --lf-text-light: #e0e7ff;
+  --lf-border-width: 0;
+  --lf-shadow-light: none;
+  --lf-shadow-hover: none;
+  
+  --lf-font-size-text: 1rem;
+  --lf-font-size-date: 0.8em;
+  --lf-font-weight-text: 500;
+  --lf-font-weight-date: 600;
+
+  // Hover effects
+  --lf-hover-background-color: rgba(255, 255, 255, 0.1);
+  --lf-hover-text-color: #ffffff;
+
+
+
+
+
+  // Alternate between different darker gradient backgrounds on the post links (matching reference image)
+  .profeedwp-feed-post-link:nth-child(1) .profeedwp-feed-post { background: linear-gradient(135deg, #8B5A8C 0%, #6B3A6B 100%); }  // Deep purple/magenta
+  .profeedwp-feed-post-link:nth-child(2) .profeedwp-feed-post { background: linear-gradient(135deg, #1E88E5 0%, #1565C0 100%); }  // Blue
+  .profeedwp-feed-post-link:nth-child(3) .profeedwp-feed-post { background: linear-gradient(135deg, #00ACC1 0%, #00838F 100%); }  // Teal
+  .profeedwp-feed-post-link:nth-child(4) .profeedwp-feed-post { background: linear-gradient(135deg, #5E35B1 0%, #4527A0 100%); }  // Deep purple
+  .profeedwp-feed-post-link:nth-child(5) .profeedwp-feed-post { background: linear-gradient(135deg, #D81B60 0%, #AD1457 100%); }  // Deep pink
+  .profeedwp-feed-post-link:nth-child(6) .profeedwp-feed-post { background: linear-gradient(135deg, #00695C 0%, #004D40 100%); }  // Dark teal
+  
+  // Continue the pattern for more posts (cycling through the 6 darker gradients)
+  .profeedwp-feed-post-link:nth-child(6n+1) .profeedwp-feed-post { background: linear-gradient(135deg, #8B5A8C 0%, #6B3A6B 100%); }
+  .profeedwp-feed-post-link:nth-child(6n+2) .profeedwp-feed-post { background: linear-gradient(135deg, #1E88E5 0%, #1565C0 100%); }
+  .profeedwp-feed-post-link:nth-child(6n+3) .profeedwp-feed-post { background: linear-gradient(135deg, #00ACC1 0%, #00838F 100%); }
+  .profeedwp-feed-post-link:nth-child(6n+4) .profeedwp-feed-post { background: linear-gradient(135deg, #5E35B1 0%, #4527A0 100%); }
+  .profeedwp-feed-post-link:nth-child(6n+5) .profeedwp-feed-post { background: linear-gradient(135deg, #D81B60 0%, #AD1457 100%); }
+  .profeedwp-feed-post-link:nth-child(6n+6) .profeedwp-feed-post { background: linear-gradient(135deg, #00695C 0%, #004D40 100%); }
+
+  // Content area overlay for better text readability
+  .profeedwp-feed-post-content {
+    // background: rgba(0, 0, 0, 0.3);
+  }
+  
+  // Posts without images get lighter overlay
+  .profeedwp-feed-post--no-image .profeedwp-feed-post-content {
+    // background: rgba(255, 255, 255, 0.15);
+  }
+
+  // Typography styling
+  .profeedwp-feed-post-text {
+    font-weight: var(--lf-font-weight-text);
+  }
+  
+  .profeedwp-feed-post-date {
+    font-weight: var(--lf-font-weight-date);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: var(--lf-font-size-date, 0.8em);
+  }
+
+  // Override aspect ratio height rules for vibrant theme - maintain consistent heights
+  &[style*="--lf-aspect-ratio"] .profeedwp-feed-post {
+    height: 100%;
+    min-height: var(--lf-card-min-height, 300px);
+  }
+
+  &.profeedwp-feed-list .profeedwp-feed-post {
+    height: auto;
+    min-height: auto;
+    aspect-ratio: unset;
+  }
+
+  // Hover effects
+  .profeedwp-feed-post-link:hover {
+    transform: translateY(-10px);
+    .profeedwp-feed-post-content {
+      // background: rgba(0, 0, 0, 0.5);
+      
+    }
+    
+    .profeedwp-feed-post--no-image .profeedwp-feed-post-content {
+      // background: rgba(255, 255, 255, 0.25);
+      // transform: translateY(-10px);
+    }
+  }
+} 
