@@ -52,7 +52,7 @@ class ProFeedWP_Admin
 		if (function_exists('profeedwp_build_upstream_url')) {
 			$api_url = profeedwp_build_upstream_url('linkedin/plugin/v1/company-posts/refresh');
 		} else {
-			$api_url = 'https://api.accomplice-dev.se/api/linkedin/plugin/v1/company-posts/refresh';
+			$api_url = 'https://api.profeedwp.com/api/linkedin/plugin/v1/company-posts/refresh';
 		}
 
 		$headers = array('Content-Type' => 'application/json');

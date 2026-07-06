@@ -28,9 +28,9 @@ if (!function_exists('profeedwp_get_api_base_url')) {
 				$base = $opt;
 			}
 		}
-		// Fallback to previous default host if nothing configured.
+		// Fallback to the public ProFeedWP API host if nothing configured.
 		if (!$base) {
-			$base = 'https://api.accomplice-dev.se';
+			$base = 'https://api.profeedwp.com';
 		}
 		return rtrim($base, '/');
 	}

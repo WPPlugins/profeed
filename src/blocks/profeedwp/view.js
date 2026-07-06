@@ -3,6 +3,32 @@ import { FreeMode, Scrollbar } from "swiper/modules";
 
 document.addEventListener("DOMContentLoaded", function () {
   const INIT_ATTR = "data-profeedwp-initialized";
+  const clientSettings = window.profeedwpSettings || {};
+  const isPremiumPackage = !!clientSettings.isPremiumPackage;
+  const freeLayouts = ["grid", "list"];
+  const freeThemes = ["default", "minimal", "barebone", "social"];
+  const themeClasses = [
+    "profeedwp-feed--dark",
+    "profeedwp-feed--minimal",
+    "profeedwp-feed--corporate",
+    "profeedwp-feed--barebone",
+    "profeedwp-feed--vibrant",
+    "profeedwp-feed--gallery",
+    "profeedwp-feed--modern",
+    "profeedwp-feed--linkedin",
+    "profeedwp-feed--social",
+  ];
+  const premiumStyleProperties = [
+    "--lf-background-color",
+    "--lf-text-color",
+    "--lf-hover-background-color",
+    "--lf-hover-text-color",
+    "--lf-border-radius",
+    "--lf-image-border-radius",
+    "--lf-font-size-base",
+    "--lf-font-size-text-with-image",
+    "--lf-font-size-text-no-image",
+  ];
 
   function getPublicFeedErrorMessage(error) {
     if (error?.code === "REFRESH_COOLDOWN_ACTIVE") {
@@ -564,23 +590,37 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const options = {
       companyUrl: feed.dataset.companyUrl || "",
-      postsToShow: Math.min(parseInt(feed.dataset.postsToShow, 10) || 5, 99),
+      postsToShow: Math.min(
+        parseInt(feed.dataset.postsToShow, 10) || 6,
+        isPremiumPackage ? 99 : 6,
+      ),
       showImages: feed.dataset.showImages !== "false",
       showDate: feed.dataset.showDate !== "false",
       showText: feed.dataset.showText !== "false",
-      showLikeCount: feed.dataset.showLikeCount === "true",
-      showCommentCount: feed.dataset.showCommentCount === "true",
-      showOnlyWithImages: feed.dataset.showOnlyWithImages === "true",
-      theme: feed.dataset.theme || "default",
+      showLikeCount:
+        isPremiumPackage && feed.dataset.showLikeCount === "true",
+      showCommentCount:
+        isPremiumPackage && feed.dataset.showCommentCount === "true",
+      showOnlyWithImages:
+        isPremiumPackage && feed.dataset.showOnlyWithImages === "true",
+      theme:
+        isPremiumPackage || freeThemes.includes(feed.dataset.theme || "default")
+          ? feed.dataset.theme || "default"
+          : "default",
       textTruncationType: feed.dataset.textTruncationType || "words",
       textTruncationLimit: parseInt(feed.dataset.textTruncationLimit, 10) || 30,
       textTruncationLimitNoImage:
         parseInt(feed.dataset.textTruncationLimitNoImage, 10) || 80,
-      layout: feed.dataset.layout || "grid",
+      layout:
+        isPremiumPackage || freeLayouts.includes(feed.dataset.layout || "grid")
+          ? feed.dataset.layout || "grid"
+          : "grid",
       columns: parseInt(feed.dataset.columns, 10) || 3,
       columnsSm: parseInt(feed.dataset.columnsSm, 10) || 1,
       columnsLg: parseInt(feed.dataset.columnsLg, 10) || 3,
-      refreshInterval: Math.max(300, parseInt(feed.dataset.refreshInterval, 10) || 3600),
+      refreshInterval: isPremiumPackage
+        ? Math.max(300, parseInt(feed.dataset.refreshInterval, 10) || 3600)
+        : 43200,
       carouselShowScrollbar: feed.dataset.carouselShowScrollbar !== "false",
       carouselDraggable: feed.dataset.carouselDraggable !== "false",
       carouselHideOverflow: feed.dataset.carouselHideOverflow !== "false",
@@ -588,6 +628,16 @@ document.addEventListener("DOMContentLoaded", function () {
       listMediaLeftCover: feed.dataset.listMediaLeftCover === "true",
       gridGap: parseInt(feed.dataset.gridGap, 10) || 20,
     };
+
+    if (!isPremiumPackage) {
+      themeClasses.forEach((className) => feed.classList.remove(className));
+      if (options.theme !== "default") {
+        feed.classList.add(`profeedwp-feed--${options.theme}`);
+      }
+      premiumStyleProperties.forEach((propertyName) => {
+        feed.style.removeProperty(propertyName);
+      });
+    }
 
     feed.style.setProperty("--columns-sm", options.columnsSm.toString());
     feed.style.setProperty("--columns", options.columns.toString());

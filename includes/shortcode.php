@@ -256,8 +256,14 @@ if (!function_exists('profeedwp_shortcode_normalize_atts')) {
 			'class_name' => '',
 		), $atts, 'profeedwp');
 
-		$allowed_themes = array('default', 'dark', 'minimal', 'corporate', 'barebone', 'vibrant', 'gallery', 'modern', 'linkedin', 'social');
-		$allowed_layouts = array('grid', 'list', 'carousel', 'masonry');
+		$is_premium_package = function_exists('profeedwp_is_premium_package') && profeedwp_is_premium_package();
+		$free_refresh_interval = 43200;
+		$allowed_themes = $is_premium_package
+			? array('default', 'dark', 'minimal', 'corporate', 'barebone', 'vibrant', 'gallery', 'modern', 'linkedin', 'social')
+			: array('default', 'minimal', 'barebone', 'social');
+		$allowed_layouts = $is_premium_package
+			? array('grid', 'list', 'carousel', 'masonry')
+			: array('grid', 'list');
 		$allowed_text_truncation_types = array('words', 'characters');
 		$allowed_image_aspect_ratios = array('auto', '1', '4/3', '16/9', '3/2', '2/1');
 
@@ -268,7 +274,12 @@ if (!function_exists('profeedwp_shortcode_normalize_atts')) {
 			$company_url = sanitize_url($company_url);
 		}
 
-		$posts_to_show = profeedwp_shortcode_int(profeedwp_shortcode_get_alias($atts, array('posts', 'posts_to_show'), 5), 5, 1, 99);
+		$posts_to_show = profeedwp_shortcode_int(
+			profeedwp_shortcode_get_alias($atts, array('posts', 'posts_to_show'), 6),
+			6,
+			1,
+			$is_premium_package ? 99 : 6
+		);
 		$layout = profeedwp_shortcode_string($atts['layout'], 'grid');
 		if (!in_array($layout, $allowed_layouts, true)) {
 			$layout = 'grid';
@@ -295,7 +306,7 @@ if (!function_exists('profeedwp_shortcode_normalize_atts')) {
 			'show_images' => profeedwp_shortcode_bool(profeedwp_shortcode_get_alias($atts, array('images', 'show_images'), true), true),
 			'show_date' => profeedwp_shortcode_bool(profeedwp_shortcode_get_alias($atts, array('date', 'show_date'), true), true),
 			'show_text' => profeedwp_shortcode_bool(profeedwp_shortcode_get_alias($atts, array('text', 'show_text'), true), true),
-			'show_only_with_images' => profeedwp_shortcode_bool(profeedwp_shortcode_get_alias($atts, array('only_images', 'show_only_with_images'), false), false),
+			'show_only_with_images' => $is_premium_package && profeedwp_shortcode_bool(profeedwp_shortcode_get_alias($atts, array('only_images', 'show_only_with_images'), false), false),
 			'text_truncation_type' => $text_truncation_type,
 			'text_truncation_limit' => profeedwp_shortcode_int(profeedwp_shortcode_get_alias($atts, array('text_limit', 'text_truncation_limit'), 30), 30, 1),
 			'text_truncation_limit_no_image' => profeedwp_shortcode_int(profeedwp_shortcode_get_alias($atts, array('text_limit_no_image', 'text_truncation_limit_no_image'), 80), 80, 1),
@@ -303,25 +314,25 @@ if (!function_exists('profeedwp_shortcode_normalize_atts')) {
 			'columns' => profeedwp_shortcode_int($atts['columns'], 3, 1, 6),
 			'columns_sm' => profeedwp_shortcode_int($atts['columns_sm'], 1, 1, 3),
 			'columns_lg' => profeedwp_shortcode_int($atts['columns_lg'], 3, 1, 6),
-			'refresh_interval' => profeedwp_shortcode_int($atts['refresh_interval'], 3600, 0),
+			'refresh_interval' => $is_premium_package ? profeedwp_shortcode_int($atts['refresh_interval'], 3600, 0) : $free_refresh_interval,
 			'theme' => $theme,
-			'custom_card_background_color' => sanitize_text_field(wp_unslash(profeedwp_shortcode_get_alias($atts, array('card_background_color', 'custom_card_background_color'), ''))),
-			'custom_card_background_gradient' => sanitize_text_field(wp_unslash(profeedwp_shortcode_get_alias($atts, array('card_background_gradient', 'custom_card_background_gradient'), ''))),
-			'custom_text_color' => sanitize_text_field(wp_unslash(profeedwp_shortcode_get_alias($atts, array('text_color', 'custom_text_color'), ''))),
-			'custom_hover_background_color' => sanitize_text_field(wp_unslash(profeedwp_shortcode_get_alias($atts, array('hover_background_color', 'custom_hover_background_color'), ''))),
-			'custom_hover_text_color' => sanitize_text_field(wp_unslash(profeedwp_shortcode_get_alias($atts, array('hover_text_color', 'custom_hover_text_color'), ''))),
-			'custom_border_radius' => profeedwp_shortcode_get_alias($atts, array('border_radius', 'custom_border_radius'), ''),
+			'custom_card_background_color' => $is_premium_package ? sanitize_text_field(wp_unslash(profeedwp_shortcode_get_alias($atts, array('card_background_color', 'custom_card_background_color'), ''))) : '',
+			'custom_card_background_gradient' => $is_premium_package ? sanitize_text_field(wp_unslash(profeedwp_shortcode_get_alias($atts, array('card_background_gradient', 'custom_card_background_gradient'), ''))) : '',
+			'custom_text_color' => $is_premium_package ? sanitize_text_field(wp_unslash(profeedwp_shortcode_get_alias($atts, array('text_color', 'custom_text_color'), ''))) : '',
+			'custom_hover_background_color' => $is_premium_package ? sanitize_text_field(wp_unslash(profeedwp_shortcode_get_alias($atts, array('hover_background_color', 'custom_hover_background_color'), ''))) : '',
+			'custom_hover_text_color' => $is_premium_package ? sanitize_text_field(wp_unslash(profeedwp_shortcode_get_alias($atts, array('hover_text_color', 'custom_hover_text_color'), ''))) : '',
+			'custom_border_radius' => $is_premium_package ? profeedwp_shortcode_get_alias($atts, array('border_radius', 'custom_border_radius'), '') : '',
 			'image_aspect_ratio' => $image_aspect_ratio,
-			'grid_gap' => profeedwp_shortcode_int($atts['grid_gap'], 20, 0, 60),
+			'grid_gap' => $is_premium_package ? profeedwp_shortcode_int($atts['grid_gap'], 20, 0, 60) : 20,
 			'carousel_show_scrollbar' => profeedwp_shortcode_bool($atts['carousel_show_scrollbar'], true),
 			'carousel_draggable' => profeedwp_shortcode_bool($atts['carousel_draggable'], true),
 			'carousel_hide_overflow' => profeedwp_shortcode_bool($atts['carousel_hide_overflow'], true),
-			'show_like_count' => profeedwp_shortcode_bool(profeedwp_shortcode_get_alias($atts, array('likes', 'show_like_count'), false), false),
-			'show_comment_count' => profeedwp_shortcode_bool(profeedwp_shortcode_get_alias($atts, array('comments', 'show_comment_count'), false), false),
+			'show_like_count' => $is_premium_package && profeedwp_shortcode_bool(profeedwp_shortcode_get_alias($atts, array('likes', 'show_like_count'), false), false),
+			'show_comment_count' => $is_premium_package && profeedwp_shortcode_bool(profeedwp_shortcode_get_alias($atts, array('comments', 'show_comment_count'), false), false),
 			'list_media_left' => profeedwp_shortcode_bool($atts['list_media_left'], false),
 			'list_media_left_cover' => profeedwp_shortcode_bool($atts['list_media_left_cover'], false),
-			'custom_font_size' => profeedwp_shortcode_get_alias($atts, array('font_size', 'custom_font_size'), ''),
-			'font_size_slug' => sanitize_html_class($atts['font_size_slug']),
+			'custom_font_size' => $is_premium_package ? profeedwp_shortcode_get_alias($atts, array('font_size', 'custom_font_size'), '') : '',
+			'font_size_slug' => $is_premium_package ? sanitize_html_class($atts['font_size_slug']) : '',
 			'align' => sanitize_key($atts['align']),
 			'class' => sanitize_html_class(profeedwp_shortcode_get_alias($atts, array('class', 'class_name'), '')),
 		);
@@ -329,7 +340,7 @@ if (!function_exists('profeedwp_shortcode_normalize_atts')) {
 		$normalized['custom_border_radius'] = is_numeric($normalized['custom_border_radius']) ? max(0, (int) $normalized['custom_border_radius']) : '';
 		$normalized['custom_font_size'] = is_numeric($normalized['custom_font_size']) ? max(1, (int) $normalized['custom_font_size']) : '';
 
-		$normalized['refresh_interval'] = max(300, $normalized['refresh_interval']);
+		$normalized['refresh_interval'] = $is_premium_package ? max(300, $normalized['refresh_interval']) : $free_refresh_interval;
 
 		return $normalized;
 	}

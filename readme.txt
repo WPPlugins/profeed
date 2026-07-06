@@ -4,7 +4,7 @@ Tags: linkedin, linkedin feed, linkedin posts, linkedin company, company feed
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.0
-Stable tag: 1.6.7
+Stable tag: 1.6.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,11 +22,13 @@ See a live demo at [profeedwp.com/demo](https://profeedwp.com/demo/).
 
 = Features =
 
-- LinkedIn company posts feed
+- One LinkedIn company feed with up to 6 posts
 - Responsive Gutenberg block
 - Shortcode support for Classic Editor and popular page builders
-- Responsive layouts and theme options
-- Image, date, text, and engagement display toggles
+- Grid and list layouts
+- Default, Minimal, Barebone, and Social themes
+- Basic styling controls for images, dates, text, columns, and image aspect ratio
+- Automatic feed refresh about every 12 hours
 - Local feed caching through WordPress transients
 
 = Performance & Privacy =
@@ -35,7 +37,7 @@ Feed requests go through WordPress and are cached with transients, so repeated p
 
 = ProFeed Pro =
 
-The free ProFeed plugin is fully usable as a LinkedIn feed block and shortcode. If you need more layouts, advanced styling, and priority support, ProFeed Pro includes additional display options for teams and agencies.
+The free ProFeed plugin is fully usable as a LinkedIn feed block and shortcode. Need more layouts, multiple feeds, faster refreshes, advanced styling, or agency workflows? ProFeed Pro adds more themes, custom colors, font sizing, border radius, spacing controls, and priority support.
 
 View [Pro features](https://profeedwp.com/pricing/).
 
@@ -60,8 +62,6 @@ Full shortcode guide: [Use ProFeedWP with a shortcode](https://profeedwp.com/doc
 Basic example: [profeedwp company_url="https://www.linkedin.com/company/example/"]
 
 Custom grid example: [profeedwp company_url="https://www.linkedin.com/company/example/" posts="6" theme="minimal" columns="3"]
-
-Carousel example: [profeedwp company_url="https://www.linkedin.com/company/example/" posts="9" layout="carousel" theme="social" columns="3"]
 
 List example: [profeedwp company_url="https://www.linkedin.com/company/example/" posts="6" layout="list" list_media_left="true"]
 
@@ -92,7 +92,7 @@ No. ProFeed is designed for public LinkedIn company pages, not personal LinkedIn
 
 = Can I display multiple feeds on one site? =
 
-You can place the block or shortcode more than once on the same site. If you need to manage multiple company feeds or larger client and team setups, ProFeed Pro is the better fit.
+The free plugin is designed for one LinkedIn company feed per site. If you need to manage multiple feeds or larger client and team setups, ProFeed Pro is the better fit.
 
 = Does it slow down my website? =
 
@@ -112,11 +112,11 @@ If fresh data cannot be retrieved, ProFeed uses the local cache when available a
 
 = Can I customize the design? =
 
-Yes. The block and shortcode include layout, theme, display, and style controls.
+Yes. The free plugin includes basic styling controls for grid/list layouts, themes, columns, images, dates, text, and image aspect ratio. ProFeed Pro adds more themes, custom colors, font sizing, border radius, spacing controls, and advanced layout options.
 
 = What is included in the free version vs Pro? =
 
-The free ProFeed plugin is fully usable as a LinkedIn company feed block and shortcode. ProFeed Pro is a separate upgrade for more layouts, advanced styling, additional display options for teams and agencies, and priority support.
+The free ProFeed plugin includes one LinkedIn company feed, up to 6 posts, grid/list layouts, block and shortcode support, local caching, Default/Minimal/Barebone/Social themes, image aspect ratio, and automatic refresh about every 12 hours. ProFeed Pro is a separate upgrade for more themes, multiple feeds, faster refreshes, agency use, advanced styling, and priority support.
 
 View [Pro features](https://profeedwp.com/pricing/).
 
@@ -126,7 +126,7 @@ ProFeed connects to external services to retrieve and display public LinkedIn co
 
 = ProFeedWP API =
 
-ProFeed contacts `https://api.accomplice-dev.se` when a block, shortcode, or administrator-triggered refresh requests feed data. It sends the configured LinkedIn company URL, site URL, generated install ID, plugin version, page/page size options, requested engagement/comment options, and optional Freemius install/license identifiers when available. Responses are cached locally in WordPress transients.
+ProFeed contacts `https://api.profeedwp.com` when a block, shortcode, or administrator-triggered refresh requests feed data. It sends the configured LinkedIn company URL, site URL, generated install ID, plugin version, page/page size options, requested engagement/comment options, and optional Freemius install/license identifiers when available. Responses are cached locally in WordPress transients.
 
 Privacy policy: https://profeedwp.com/privacy-policy/
 
@@ -153,6 +153,15 @@ Terms: https://freemius.com/terms/
 - profeedwp/profeedwp
 
 == Changelog ==
+
+= 1.6.9 =
+
+- Updated the default ProFeedWP API endpoint to the branded `api.profeedwp.com` domain.
+
+= 1.6.8 =
+
+- Updated the free feature set to one feed, up to 6 posts, grid/list layouts, four themes, image aspect ratio, block and shortcode support, and automatic refresh about every 12 hours.
+- Refined Pro upgrade messaging for layouts, multiple feeds, faster refreshes, advanced styling, and agency use.
 
 = 1.6.7 =
 
@@ -223,6 +232,14 @@ Terms: https://freemius.com/terms/
 - Security update.
 
 == Upgrade Notice ==
+
+= 1.6.9 =
+
+Updates the default ProFeedWP API endpoint to the branded api.profeedwp.com domain.
+
+= 1.6.8 =
+
+Updates the free feature set and Pro upgrade messaging.
 
 = 1.6.7 =
 

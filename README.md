@@ -4,13 +4,14 @@ A WordPress plugin that displays LinkedIn company posts in a customizable feed b
 
 ## Version
 
-Current: 1.6.7
+Current: 1.6.9
 
 ## Features
 
-- LinkedIn company posts feed
+- One LinkedIn company feed with up to 6 posts in the free package
 - Responsive Gutenberg block and Classic Editor shortcode
-- Responsive layouts and theme options
+- Grid/list layouts, Default/Minimal/Barebone/Social themes, image aspect ratio, and basic styling in the free package
+- Additional layouts, more themes, faster refreshes, advanced styling, and agency use in Pro
 - Image, date, text, and engagement display toggles
 - Local feed caching through WordPress transients
 
@@ -36,7 +37,7 @@ See the full shortcode guide in [`docs/shortcode.md`](docs/shortcode.md).
 ```
 
 ```text
-[profeedwp company_url="https://www.linkedin.com/company/example/" posts="9" layout="carousel" theme="social" columns="3"]
+[profeedwp company_url="https://www.linkedin.com/company/example/" posts="6" theme="social" image_aspect_ratio="16/9"]
 ```
 
 ## Development
@@ -63,7 +64,7 @@ The readable source for generated block assets is included in `src/`. Build outp
 
 ## API
 
-The plugin fetches public feed data from `https://api.accomplice-dev.se/api/linkedin/plugin/v1/company-posts/smart`.
+The plugin fetches public feed data from `https://api.profeedwp.com/api/linkedin/plugin/v1/company-posts/smart`.
 
 Requests include the LinkedIn company URL, site URL, generated install ID, plugin version, requested page number, requested page size, whether engagement/comment data was requested, and optional Freemius install/license identifiers when available. The plugin does not ship a shared backend API key.
 
@@ -74,6 +75,15 @@ Privacy policy: https://profeedwp.com/privacy-policy/
 Terms: https://profeedwp.com/terms-and-conditions/
 
 ## Changelog
+
+### 1.6.9
+
+- Updated the default ProFeedWP API endpoint to the branded `api.profeedwp.com` domain.
+
+### 1.6.8
+
+- Updated the free feature set to one feed, up to 6 posts, grid/list layouts, four themes, image aspect ratio, block and shortcode support, and automatic refresh about every 12 hours.
+- Refined Pro upgrade messaging for layouts, multiple feeds, faster refreshes, advanced styling, and agency use.
 
 ### 1.6.7
 

@@ -5,7 +5,7 @@
  * Description:       Display LinkedIn company posts in a customizable feed.
  * Requires at least: 5.8
  * Requires PHP:      7.0
- * Version:           1.6.7
+ * Version:           1.6.9
  * Author:            ProFeed Team
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -274,7 +274,7 @@ if ( !function_exists( 'profeedwp_fs' ) ) {
 }
 // Define plugin constants
 if ( !defined( 'PROFEEDWP_VERSION' ) ) {
-    define( 'PROFEEDWP_VERSION', '1.6.7' );
+    define( 'PROFEEDWP_VERSION', '1.6.9' );
 }
 if ( !function_exists( 'profeedwp_get_active_package_conflicts' ) ) {
     function profeedwp_get_active_package_conflicts(  $current_file  ) {
@@ -383,18 +383,24 @@ if ( !function_exists( 'profeedwp_enqueue_freemius_pricing_branding' ) ) {
 add_action( 'admin_enqueue_scripts', 'profeedwp_enqueue_freemius_pricing_branding' );
 // Default API base.
 if ( !defined( 'PROFEEDWP_API_BASE' ) ) {
-    define( 'PROFEEDWP_API_BASE', 'https://api.accomplice-dev.se' );
+    define( 'PROFEEDWP_API_BASE', 'https://api.profeedwp.com' );
 }
 if ( !defined( 'PROFEEDWP_PRO_FEATURES_URL' ) ) {
     define( 'PROFEEDWP_PRO_FEATURES_URL', 'https://profeedwp.com/pricing/' );
 }
-if ( !function_exists( 'profeedwp_should_show_pro_marketing' ) ) {
-    function profeedwp_should_show_pro_marketing() {
+if ( !function_exists( 'profeedwp_is_premium_package' ) ) {
+    function profeedwp_is_premium_package() {
         if ( !function_exists( 'profeedwp_fs' ) ) {
             return false;
         }
         $freemius = profeedwp_fs();
-        return is_object( $freemius ) && method_exists( $freemius, 'is_premium' ) && !$freemius->is_premium();
+        return is_object( $freemius ) && method_exists( $freemius, 'is_premium' ) && $freemius->is_premium();
+    }
+
+}
+if ( !function_exists( 'profeedwp_should_show_pro_marketing' ) ) {
+    function profeedwp_should_show_pro_marketing() {
+        return !profeedwp_is_premium_package();
     }
 
 }
@@ -453,7 +459,7 @@ if ( !function_exists( 'profeedwp_render_admin_page' ) ) {
             esc_html_e( 'ProFeed Pro', 'profeed' );
             ?></h2>
 					<p><?php 
-            esc_html_e( 'Need more layouts, advanced styling, and priority support? ProFeed Pro includes additional display options for teams and agencies.', 'profeed' );
+            esc_html_e( 'Need more layouts, multiple feeds, faster refreshes, advanced styling, or agency workflows? ProFeed Pro adds more themes, custom colors, font sizing, border radius, spacing controls, and priority support.', 'profeed' );
             ?></p>
 					<p>
 						<a class="button button-secondary" href="<?php 
@@ -527,18 +533,28 @@ add_action( 'admin_menu', 'profeedwp_register_admin_menu', 1 );
 if ( !function_exists( 'profeedwp_plugin_info_sections' ) ) {
     function profeedwp_plugin_info_sections() {
         return array(
-            'description' => '<p>ProFeed lets you display posts from a LinkedIn company page using a flexible Gutenberg block or shortcode.</p>
-<p>Feed requests go through the local WordPress REST proxy and transient cache before contacting the ProFeedWP API.</p>
+            'description' => '<p>ProFeedWP lets you display your company\'s LinkedIn posts on any WordPress site with a Gutenberg block or shortcode.</p>
+<p>The free package includes one LinkedIn company feed, up to 6 posts, grid/list layouts, block and shortcode support, local caching, four themes, image aspect ratio, and automatic refresh about every 12 hours.</p>
 <h3>Features</h3>
 <ul>
-<li>LinkedIn company posts feed</li>
+<li>One LinkedIn company feed with up to 6 posts</li>
 <li>Responsive Gutenberg block</li>
-<li>Classic Editor and Avada-compatible shortcode</li>
-<li>Responsive layouts and theme options</li>
-<li>Image, date, text, and engagement display toggles</li>
+<li>Shortcode support for Classic Editor and popular page builders</li>
+<li>Grid and list layouts</li>
+<li>Default, Minimal, Barebone, and Social themes</li>
+<li>Basic styling controls for images, dates, text, columns, and image aspect ratio</li>
 <li>Local feed caching through WordPress transients</li>
 </ul>',
-            'changelog'   => '<h4>1.6.7</h4>
+            'changelog'   => '<h4>1.6.9</h4>
+<ul>
+<li>Updated the default ProFeedWP API endpoint to the branded <code>api.profeedwp.com</code> domain.</li>
+</ul>
+<h4>1.6.8</h4>
+<ul>
+<li>Updated the free feature set to one feed, up to 6 posts, grid/list layouts, four themes, image aspect ratio, block and shortcode support, and automatic refresh about every 12 hours.</li>
+<li>Refined Pro upgrade messaging for layouts, multiple feeds, faster refreshes, advanced styling, and agency use.</li>
+</ul>
+<h4>1.6.7</h4>
 <ul>
 <li>Added modest Pro feature links in the settings page and block editor for free installs.</li>
 <li>Improved WordPress.org title and search metadata.</li>
@@ -655,6 +671,7 @@ if ( !function_exists( 'profeedwp_get_client_settings' ) ) {
     function profeedwp_get_client_settings() {
         return array(
             'version'          => PROFEEDWP_VERSION,
+            'isPremiumPackage' => profeedwp_is_premium_package(),
             'showProMarketing' => profeedwp_should_show_pro_marketing(),
             'proFeaturesUrl'   => PROFEEDWP_PRO_FEATURES_URL,
         );

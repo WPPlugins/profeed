@@ -1,6 +1,8 @@
 // Save
 import { useBlockProps } from '@wordpress/block-editor';
 
+const FREE_REFRESH_INTERVAL_SECONDS = 43200;
+
 function createSave(columnCssUnit = '') {
   return function save({ attributes }) {
     const {
@@ -38,14 +40,24 @@ function createSave(columnCssUnit = '') {
       listMediaLeftCover,
     } = attributes;
 
+    const clientSettings =
+      typeof window !== 'undefined' ? window.profeedwpSettings || {} : {};
+    const isPremiumPackage = !!clientSettings.isPremiumPackage;
+    const freeLayouts = ['grid', 'list'];
+    const freeThemes = ['default', 'minimal', 'barebone', 'social'];
     const getColumnCssValue = value => (columnCssUnit ? `${value}${columnCssUnit}` : value);
 
-    const effectivePostsToShow = Math.min(postsToShow || 5, 99);
-    const effectiveLayout = layout || 'grid';
-    const effectiveTheme = theme || 'default';
-    const effectiveShowLikeCount = !!showLikeCount;
-    const effectiveShowCommentCount = !!showCommentCount;
-    const effectiveRefreshInterval = Math.max(300, refreshInterval || 3600);
+    const effectivePostsToShow = Math.min(postsToShow || 6, isPremiumPackage ? 99 : 6);
+    const effectiveLayout =
+      isPremiumPackage || freeLayouts.includes(layout || 'grid') ? layout || 'grid' : 'grid';
+    const effectiveTheme =
+      isPremiumPackage || freeThemes.includes(theme || 'default') ? theme || 'default' : 'default';
+    const effectiveShowLikeCount = isPremiumPackage && !!showLikeCount;
+    const effectiveShowCommentCount = isPremiumPackage && !!showCommentCount;
+    const effectiveRefreshInterval = isPremiumPackage
+      ? Math.max(300, refreshInterval || 3600)
+      : FREE_REFRESH_INTERVAL_SECONDS;
+    const effectiveImageAspectRatio = imageAspectRatio || 'auto';
 
     const blockProps = useBlockProps.save({
       className: `profeedwp-feed${effectiveTheme && effectiveTheme !== 'default' ? ` profeedwp-feed--${effectiveTheme}` : ''}`,
@@ -61,7 +73,7 @@ function createSave(columnCssUnit = '') {
         data-show-text={showText}
         data-show-like-count={effectiveShowLikeCount}
         data-show-comment-count={effectiveShowCommentCount}
-        data-show-only-with-images={showOnlyWithImages}
+        data-show-only-with-images={isPremiumPackage && showOnlyWithImages}
         data-text-truncation-type={textTruncationType}
         data-text-truncation-limit={textTruncationLimit}
         data-text-truncation-limit-no-image={textTruncationLimitNoImage}
@@ -71,50 +83,52 @@ function createSave(columnCssUnit = '') {
         data-columns-lg={columnsLg}
         data-refresh-interval={effectiveRefreshInterval}
         data-theme={effectiveTheme}
-        data-custom-card-background-color={customCardBackgroundColor || ''}
-        data-custom-card-background-gradient={customCardBackgroundGradient || ''}
-        data-custom-text-color={customTextColor || ''}
-        data-custom-hover-background-color={customHoverBackgroundColor || ''}
-        data-custom-hover-text-color={customHoverTextColor || ''}
-        data-custom-border-radius={customBorderRadius !== undefined ? customBorderRadius : ''}
-        data-image-aspect-ratio={imageAspectRatio || 'auto'}
-        data-font-size={customFontSize !== undefined ? customFontSize : ''}
-        data-font-size-slug={fontSizeSlug || ''}
-        data-grid-gap={gridGap !== undefined ? gridGap : 20}
-        data-carousel-show-scrollbar={carouselShowScrollbar}
-        data-carousel-draggable={carouselDraggable}
-        data-carousel-hide-overflow={carouselHideOverflow}
+        data-custom-card-background-color={isPremiumPackage ? customCardBackgroundColor || '' : ''}
+        data-custom-card-background-gradient={isPremiumPackage ? customCardBackgroundGradient || '' : ''}
+        data-custom-text-color={isPremiumPackage ? customTextColor || '' : ''}
+        data-custom-hover-background-color={isPremiumPackage ? customHoverBackgroundColor || '' : ''}
+        data-custom-hover-text-color={isPremiumPackage ? customHoverTextColor || '' : ''}
+        data-custom-border-radius={isPremiumPackage && customBorderRadius !== undefined ? customBorderRadius : ''}
+        data-image-aspect-ratio={effectiveImageAspectRatio}
+        data-font-size={isPremiumPackage && customFontSize !== undefined ? customFontSize : ''}
+        data-font-size-slug={isPremiumPackage ? fontSizeSlug || '' : ''}
+        data-grid-gap={isPremiumPackage && gridGap !== undefined ? gridGap : 20}
+        data-carousel-show-scrollbar={isPremiumPackage && carouselShowScrollbar}
+        data-carousel-draggable={isPremiumPackage && carouselDraggable}
+        data-carousel-hide-overflow={isPremiumPackage && carouselHideOverflow}
         data-list-media-left={!!listMediaLeft}
         data-list-media-left-cover={!!listMediaLeftCover}
         style={{
           '--columns-sm': getColumnCssValue(columnsSm),
           '--columns': getColumnCssValue(columns),
           '--columns-lg': getColumnCssValue(columnsLg),
-          '--lf-grid-gap': `${gridGap !== undefined ? gridGap : 20}px`,
+          '--lf-grid-gap': `${isPremiumPackage && gridGap !== undefined ? gridGap : 20}px`,
           // Apply custom colors and styles as CSS variables
-          ...(customCardBackgroundColor && {
+          ...(isPremiumPackage && customCardBackgroundColor && {
             '--lf-background-color': customCardBackgroundColor,
           }),
-          ...(customCardBackgroundGradient && {
+          ...(isPremiumPackage && customCardBackgroundGradient && {
             '--lf-background-color': customCardBackgroundGradient,
           }),
-          ...(customTextColor && { '--lf-text-color': customTextColor }),
-          ...(customHoverBackgroundColor && {
+          ...(isPremiumPackage && customTextColor && { '--lf-text-color': customTextColor }),
+          ...(isPremiumPackage && customHoverBackgroundColor && {
             '--lf-hover-background-color': customHoverBackgroundColor,
           }),
-          ...(customHoverTextColor && {
+          ...(isPremiumPackage && customHoverTextColor && {
             '--lf-hover-text-color': customHoverTextColor,
           }),
-          ...(customBorderRadius !== undefined &&
+          ...(isPremiumPackage &&
+            customBorderRadius !== undefined &&
             customBorderRadius !== null && {
               '--lf-border-radius': `${customBorderRadius}px`,
               '--lf-image-border-radius': `${customBorderRadius}px`,
             }),
-          ...(imageAspectRatio &&
-            imageAspectRatio !== 'auto' && {
-              '--lf-aspect-ratio': imageAspectRatio,
+          ...(effectiveImageAspectRatio &&
+            effectiveImageAspectRatio !== 'auto' && {
+              '--lf-aspect-ratio': effectiveImageAspectRatio,
             }),
-          ...(customFontSize !== undefined &&
+          ...(isPremiumPackage &&
+            customFontSize !== undefined &&
             customFontSize !== null && {
               '--lf-font-size-base': `${customFontSize}px`,
             }),

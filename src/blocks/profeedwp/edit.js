@@ -27,6 +27,7 @@ import ThemePreview from "./components/ThemePreview";
 
 const API_URL = "/wp-json/profeedwp/v1/linkedin/company-posts/smart";
 // const API_URL = 'http://localhost:3000/api/linkedin/company-posts/smart';
+const FREE_REFRESH_INTERVAL_SECONDS = 43200;
 
 function getFeedErrorMessage(error) {
   const code = error?.error || error?.code || error?.data?.error;
@@ -77,9 +78,14 @@ export default function Edit(props) {
   const [error, setError] = useState(null);
   const [lastFetchedUrl, setLastFetchedUrl] = useState(null);
   const clientSettings = window.profeedwpSettings || {};
+  const isPremiumPackage = !!clientSettings.isPremiumPackage;
   const showProMarketing = !!clientSettings.showProMarketing;
   const proFeaturesUrl =
     clientSettings.proFeaturesUrl || "https://profeedwp.com/pricing/";
+  const proUpgradeText = __(
+    "Need more layouts, multiple feeds, faster refreshes, advanced styling, or agency workflows? ProFeed Pro adds more themes, custom colors, font sizing, border radius, spacing controls, and priority support.",
+    "profeed",
+  );
 
   const {
     companyUrl,
@@ -116,32 +122,55 @@ export default function Edit(props) {
     listMediaLeftCover,
   } = attributes;
 
+  const freeThemes = ["default", "minimal", "barebone", "social"];
+  const freeLayouts = ["grid", "list"];
+  const effectiveTheme =
+    isPremiumPackage || freeThemes.includes(theme || "default")
+      ? theme || "default"
+      : "default";
+  const effectiveLayout =
+    isPremiumPackage || freeLayouts.includes(layout || "grid")
+      ? layout || "grid"
+      : "grid";
+  const effectivePostsToShow = Math.min(
+    postsToShow || 6,
+    isPremiumPackage ? 99 : 6,
+  );
+  const effectiveRefreshInterval = isPremiumPackage
+    ? Math.max(300, refreshInterval || 3600)
+    : FREE_REFRESH_INTERVAL_SECONDS;
+  const effectiveImageAspectRatio = imageAspectRatio || "auto";
+  const effectiveGridGap =
+    isPremiumPackage && gridGap !== undefined ? gridGap : 20;
+  const effectiveShowOnlyWithImages =
+    isPremiumPackage && showOnlyWithImages;
+
   const blockProps = useBlockProps({
-    className: `profeedwp-feed${theme && theme !== "default" ? ` profeedwp-feed--${theme}` : ""}`,
+    className: `profeedwp-feed${effectiveTheme && effectiveTheme !== "default" ? ` profeedwp-feed--${effectiveTheme}` : ""}`,
     style: {
       // Apply custom colors and styles as CSS variables
-      ...(customCardBackgroundColor && {
+      ...(isPremiumPackage && customCardBackgroundColor && {
         "--lf-background-color": customCardBackgroundColor,
       }),
-      ...(customCardBackgroundGradient && {
+      ...(isPremiumPackage && customCardBackgroundGradient && {
         "--lf-background-color": customCardBackgroundGradient,
       }),
-      ...(customTextColor && { "--lf-text-color": customTextColor }),
-      ...(customHoverBackgroundColor && {
+      ...(isPremiumPackage && customTextColor && { "--lf-text-color": customTextColor }),
+      ...(isPremiumPackage && customHoverBackgroundColor && {
         "--lf-hover-background-color": customHoverBackgroundColor,
       }),
-      ...(customHoverTextColor && {
+      ...(isPremiumPackage && customHoverTextColor && {
         "--lf-hover-text-color": customHoverTextColor,
       }),
-      ...(customBorderRadius !== undefined && {
+      ...(isPremiumPackage && customBorderRadius !== undefined && {
         "--lf-border-radius": `${customBorderRadius}px`,
         "--lf-image-border-radius": `${customBorderRadius}px`,
       }),
-      ...(imageAspectRatio &&
-        imageAspectRatio !== "auto" && {
-          "--lf-aspect-ratio": imageAspectRatio,
+      ...(effectiveImageAspectRatio &&
+        effectiveImageAspectRatio !== "auto" && {
+          "--lf-aspect-ratio": effectiveImageAspectRatio,
         }),
-      ...(typeof customFontSize === "number" && {
+      ...(isPremiumPackage && typeof customFontSize === "number" && {
         "--lf-font-size-base": `${customFontSize}px`,
         "--lf-font-size-text-with-image": `${customFontSize}px`,
         "--lf-font-size-text-no-image": `${customFontSize}px`,
@@ -170,12 +199,12 @@ export default function Edit(props) {
     }
 
     try {
-      const url = `${API_URL}?company_url=${encodeURIComponent(companyUrl)}`;
+      const url = `${API_URL}?company_url=${encodeURIComponent(companyUrl)}&page_size=${effectivePostsToShow}`;
       const response = await fetch(url);
       const data = await parseFeedResponse(response);
 
       if (data.success && data.posts) {
-        setPosts(data.posts.slice(0, postsToShow));
+        setPosts(data.posts.slice(0, effectivePostsToShow));
         setLastFetchedUrl(companyUrl);
       } else {
         throw new Error("Invalid API response format");
@@ -375,6 +404,87 @@ export default function Edit(props) {
     </svg>
   );
 
+  const MediaItem = ({ mediaItem }) => (
+    <div className="profeedwp-feed-post-media-item">
+      <img
+        src={mediaItem.url}
+        alt="LinkedIn post"
+        onError={(e) => {
+          e.target.style.display = "none";
+        }}
+      />
+      {mediaItem.isVideo && (
+        <div
+          className="profeedwp-feed-post-video-overlay"
+          style={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            backgroundColor: "rgba(0, 0, 0, 0.7)",
+            borderRadius: "50%",
+            padding: "12px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: "white",
+            pointerEvents: "none",
+            zIndex: 1,
+          }}
+        >
+          <svg
+            className="profeedwp-feed-post-play-icon"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            width="32"
+            height="32"
+            style={{
+              marginLeft: "2px",
+            }}
+          >
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        </div>
+      )}
+    </div>
+  );
+
+  const EditorPostMedia = ({ mediaItems }) => {
+    if (mediaItems.length > 1) {
+      return (
+        <div className="profeedwp-feed-post-image profeedwp-feed-post-image--carousel">
+          <div className="profeedwp-feed-post-media-carousel">
+            <div className="profeedwp-feed-post-media-track">
+              {mediaItems.map((mediaItem, mediaIndex) => (
+                <MediaItem
+                  key={`${mediaItem.url}-${mediaIndex}`}
+                  mediaItem={mediaItem}
+                />
+              ))}
+            </div>
+          </div>
+          <span className="profeedwp-feed-post-media-count">
+            1/{mediaItems.length}
+          </span>
+          <span
+            className="profeedwp-feed-post-media-arrow profeedwp-feed-post-media-arrow--previous"
+            aria-disabled="true"
+          />
+          <span
+            className="profeedwp-feed-post-media-arrow profeedwp-feed-post-media-arrow--next"
+            aria-disabled="true"
+          />
+        </div>
+      );
+    }
+
+    return (
+      <div className="profeedwp-feed-post-image">
+        <MediaItem mediaItem={mediaItems[0]} />
+      </div>
+    );
+  };
+
   // Truncate text based on settings and emphasize first paragraph
   const truncateText = (text, hasImage = false) => {
     if (!text) return "";
@@ -428,7 +538,7 @@ export default function Edit(props) {
     return theme !== "default" ? `profeedwp-feed--${theme}` : "";
   };
 
-  const allThemes = [
+  const premiumThemes = [
     "default",
     "dark",
     "minimal",
@@ -440,6 +550,7 @@ export default function Edit(props) {
     "linkedin",
     "social",
   ];
+  const allThemes = isPremiumPackage ? premiumThemes : freeThemes;
   const themeOptions = allThemes.map((themeOption) => ({
     label: themeOption.charAt(0).toUpperCase() + themeOption.slice(1),
     value: themeOption,
@@ -447,9 +558,69 @@ export default function Edit(props) {
   const layoutOptions = [
     { label: "Grid", value: "grid" },
     { label: "List", value: "list" },
-    { label: "Carousel", value: "carousel" },
-    { label: "Masonry", value: "masonry" },
+    ...(isPremiumPackage
+      ? [
+          { label: "Carousel", value: "carousel" },
+          { label: "Masonry", value: "masonry" },
+        ]
+      : []),
   ];
+
+  useEffect(() => {
+    if (isPremiumPackage) return;
+
+    const nextAttributes = {};
+
+    if (!["grid", "list"].includes(layout)) {
+      nextAttributes.layout = "grid";
+    }
+
+    if (!freeThemes.includes(theme)) {
+      nextAttributes.theme = "default";
+    }
+
+    if ((postsToShow || 0) > 6) {
+      nextAttributes.postsToShow = 6;
+    }
+
+    if (refreshInterval !== FREE_REFRESH_INTERVAL_SECONDS) {
+      nextAttributes.refreshInterval = FREE_REFRESH_INTERVAL_SECONDS;
+    }
+
+    if (showLikeCount) nextAttributes.showLikeCount = false;
+    if (showCommentCount) nextAttributes.showCommentCount = false;
+    if (showOnlyWithImages) nextAttributes.showOnlyWithImages = false;
+    if (customCardBackgroundColor) nextAttributes.customCardBackgroundColor = undefined;
+    if (customCardBackgroundGradient) nextAttributes.customCardBackgroundGradient = undefined;
+    if (customTextColor) nextAttributes.customTextColor = undefined;
+    if (customHoverBackgroundColor) nextAttributes.customHoverBackgroundColor = undefined;
+    if (customHoverTextColor) nextAttributes.customHoverTextColor = undefined;
+    if (customBorderRadius !== undefined) nextAttributes.customBorderRadius = undefined;
+    if (customFontSize !== undefined) nextAttributes.customFontSize = undefined;
+    if (fontSizeSlug) nextAttributes.fontSizeSlug = undefined;
+
+    if (Object.keys(nextAttributes).length > 0) {
+      setAttributes(nextAttributes);
+    }
+  }, [
+    isPremiumPackage,
+    layout,
+    theme,
+    postsToShow,
+    refreshInterval,
+    showLikeCount,
+    showCommentCount,
+    showOnlyWithImages,
+    customCardBackgroundColor,
+    customCardBackgroundGradient,
+    customTextColor,
+    customHoverBackgroundColor,
+    customHoverTextColor,
+    customBorderRadius,
+    customFontSize,
+    fontSizeSlug,
+    setAttributes,
+  ]);
 
   const CarouselOrPosts = ({
     layout,
@@ -580,18 +751,31 @@ export default function Edit(props) {
             value={postsToShow}
             onChange={(value) => setAttributes({ postsToShow: value })}
             min={1}
-            max={99}
-            help={__("Number of posts to display", "profeed")}
+            max={isPremiumPackage ? 99 : 6}
+            help={
+              isPremiumPackage
+                ? __("Number of posts to display", "profeed")
+                : __("Free feeds can show up to 6 posts.", "profeed")
+            }
           />
-          <RangeControl
-            label={__("Refresh Interval (seconds)", "profeed")}
-            value={refreshInterval}
-            onChange={(value) => setAttributes({ refreshInterval: value })}
-            min={300}
-            max={86400}
-            step={300}
-            help={__("How often to refresh the feed (5 minutes to 24 hours)", "profeed")}
-          />
+          {isPremiumPackage ? (
+            <RangeControl
+              label={__("Refresh Interval (seconds)", "profeed")}
+              value={effectiveRefreshInterval}
+              onChange={(value) => setAttributes({ refreshInterval: value })}
+              min={300}
+              max={86400}
+              step={300}
+              help={__("How often to refresh the feed (5 minutes to 24 hours)", "profeed")}
+            />
+          ) : (
+            <p style={{ marginTop: "8px", color: "#555" }}>
+              {__(
+                "Feeds refresh automatically about every 12 hours. Need faster refreshes? Upgrade to Pro.",
+                "profeed",
+              )}
+            </p>
+          )}
         </PanelBody>
         <PanelBody title={__("Theme", "profeed")} initialOpen={false}>
           <div style={{ marginBottom: "16px" }}>
@@ -615,7 +799,7 @@ export default function Edit(props) {
                 <ThemePreview
                   key={themeOption}
                   theme={themeOption}
-                  isSelected={theme === themeOption}
+                  isSelected={effectiveTheme === themeOption}
                   onClick={() => setAttributes({ theme: themeOption })}
                 />
               ))}
@@ -624,7 +808,7 @@ export default function Edit(props) {
 
           <SelectControl
             label={__("Theme", "profeed")}
-            value={theme}
+            value={effectiveTheme}
             options={themeOptions}
             onChange={(value) => setAttributes({ theme: value })}
           />
@@ -635,11 +819,16 @@ export default function Edit(props) {
         >
           <SelectControl
             label={__("Layout", "profeed")}
-            value={layout}
+            value={effectiveLayout}
             options={layoutOptions}
             onChange={(value) => setAttributes({ layout: value })}
+            help={
+              !isPremiumPackage
+                ? __("Get masonry and carousel layouts with Pro.", "profeed")
+                : undefined
+            }
           />
-          {layout === "list" && (
+          {effectiveLayout === "list" && (
             <ToggleControl
               label={__("Show media on the left", "profeed")}
               checked={!!listMediaLeft}
@@ -650,7 +839,7 @@ export default function Edit(props) {
               )}
             />
           )}
-          {layout === "list" && listMediaLeft && (
+          {effectiveLayout === "list" && listMediaLeft && (
             <ToggleControl
               label={__("Cover left side with media", "profeed")}
               checked={!!listMediaLeftCover}
@@ -676,7 +865,7 @@ export default function Edit(props) {
             checked={showText}
             onChange={(value) => setAttributes({ showText: value })}
           />
-          {(
+          {isPremiumPackage && (
             <>
               <ToggleControl
                 label={__("Show Like Count", "profeed")}
@@ -692,35 +881,34 @@ export default function Edit(props) {
               />
             </>
           )}
-          <ToggleControl
-            label={__("Show Only Posts with Images", "profeed")}
-            checked={showOnlyWithImages}
-            onChange={(value) => setAttributes({ showOnlyWithImages: value })}
-            help={__(
-              "Filter to only display posts that have an image",
-              "profeed",
-            )}
-          />
-          {(
-            <SelectControl
-              label={__("Image Aspect Ratio", "profeed")}
-              value={imageAspectRatio}
-              options={[
-                { label: __("Auto (Original)", "profeed"), value: "auto" },
-                { label: __("Square (1:1)", "profeed"), value: "1" },
-                { label: __("Classic (4:3)", "profeed"), value: "4/3" },
-                { label: __("Widescreen (16:9)", "profeed"), value: "16/9" },
-                { label: __("Photo (3:2)", "profeed"), value: "3/2" },
-                { label: __("Panoramic (2:1)", "profeed"), value: "2/1" },
-              ]}
-              onChange={(value) => setAttributes({ imageAspectRatio: value })}
-              help={__("Choose the aspect ratio for post images", "profeed")}
+          {isPremiumPackage && (
+            <ToggleControl
+              label={__("Show Only Posts with Images", "profeed")}
+              checked={showOnlyWithImages}
+              onChange={(value) => setAttributes({ showOnlyWithImages: value })}
+              help={__(
+                "Filter to only display posts that have an image",
+                "profeed",
+              )}
             />
           )}
+          <SelectControl
+            label={__("Image Aspect Ratio", "profeed")}
+            value={effectiveImageAspectRatio}
+            options={[
+              { label: __("Auto (Original)", "profeed"), value: "auto" },
+              { label: __("Square (1:1)", "profeed"), value: "1" },
+              { label: __("Classic (4:3)", "profeed"), value: "4/3" },
+              { label: __("Widescreen (16:9)", "profeed"), value: "16/9" },
+              { label: __("Photo (3:2)", "profeed"), value: "3/2" },
+              { label: __("Panoramic (2:1)", "profeed"), value: "2/1" },
+            ]}
+            onChange={(value) => setAttributes({ imageAspectRatio: value })}
+            help={__("Choose the aspect ratio for post images", "profeed")}
+          />
         </PanelBody>
-        {(
+        {isPremiumPackage && (
         <PanelBody title={__("Design", "profeed")} initialOpen={false}>
-          {(
           <>
           <RangeControl
             label={__("Border Radius", "profeed")}
@@ -949,12 +1137,10 @@ export default function Edit(props) {
             </div>
           )}
           </>
-          )}
         </PanelBody>
         )}
-        {(
+        {isPremiumPackage && (
         <PanelBody title={__("Text Settings", "profeed")} initialOpen={false}>
-          {(
           <>
           <SelectControl
             label={__("Text Truncation Type", "profeed")}
@@ -997,7 +1183,6 @@ export default function Edit(props) {
             )}
           />
           </>
-          )}
         </PanelBody>
         )}
 
@@ -1009,7 +1194,7 @@ export default function Edit(props) {
           }
           initialOpen={false}
         >
-          {(
+          {isPremiumPackage && (
             <RangeControl
               label={__("Grid Gap", "profeed")}
               value={gridGap}
@@ -1049,7 +1234,7 @@ export default function Edit(props) {
           />
         </PanelBody>
 
-        {layout === "carousel" && (
+        {isPremiumPackage && layout === "carousel" && (
           <PanelBody
             title={__("Carousel Settings", "profeed")}
             initialOpen={false}
@@ -1097,10 +1282,7 @@ export default function Edit(props) {
         {showProMarketing && (
           <PanelBody title={__("ProFeed Pro", "profeed")} initialOpen={false}>
             <p style={{ marginTop: 0 }}>
-              {__(
-                "Need more layouts, advanced styling, and priority support? ProFeed Pro includes additional display options for teams and agencies.",
-                "profeed",
-              )}
+              {proUpgradeText}
             </p>
             <Button
               variant="secondary"
@@ -1115,18 +1297,18 @@ export default function Edit(props) {
       </InspectorControls>
       <div
         {...blockProps}
-        data-theme={theme}
+        data-theme={effectiveTheme}
         style={{
           ...(blockProps.style || {}),
           "--columns-sm": columnsSm,
           "--columns": columns,
           "--columns-lg": columnsLg,
-          "--lf-grid-gap": `${gridGap}px`,
-          ...(imageAspectRatio &&
-            imageAspectRatio !== "auto" && {
-              "--lf-aspect-ratio": imageAspectRatio,
+          "--lf-grid-gap": `${effectiveGridGap}px`,
+          ...(effectiveImageAspectRatio &&
+            effectiveImageAspectRatio !== "auto" && {
+              "--lf-aspect-ratio": effectiveImageAspectRatio,
             }),
-          ...(typeof customFontSize === "number" && {
+          ...(isPremiumPackage && typeof customFontSize === "number" && {
             "--lf-font-size-base": `${customFontSize}px`,
             "--lf-font-size-text-with-image": `${customFontSize}px`,
             "--lf-font-size-text-no-image": `${customFontSize}px`,
@@ -1235,19 +1417,19 @@ export default function Edit(props) {
 
         {!loading && !scraping && posts.length > 0 && (
           <CarouselOrPosts
-            layout={layout}
+            layout={effectiveLayout}
             carouselShowScrollbar={carouselShowScrollbar}
             carouselDraggable={carouselDraggable}
             carouselHideOverflow={carouselHideOverflow}
             columns={columns}
             columnsSm={columnsSm}
             columnsLg={columnsLg}
-            gridGap={gridGap}
-            classNamePrefix={`profeedwp-feed-posts profeedwp-feed-${layout}${layout === "list" && listMediaLeft ? " profeedwp-feed-list--media-left" : ""}${layout === "list" && listMediaLeft && listMediaLeftCover ? " profeedwp-feed-list--media-left-cover" : ""}`}
+            gridGap={effectiveGridGap}
+            classNamePrefix={`profeedwp-feed-posts profeedwp-feed-${effectiveLayout}${effectiveLayout === "list" && listMediaLeft ? " profeedwp-feed-list--media-left" : ""}${effectiveLayout === "list" && listMediaLeft && listMediaLeftCover ? " profeedwp-feed-list--media-left-cover" : ""}`}
           >
             {posts
               .filter((post) =>
-                showOnlyWithImages ? getPostMediaItems(post).length > 0 : true,
+                effectiveShowOnlyWithImages ? getPostMediaItems(post).length > 0 : true,
               )
               .map((post, index) => {
                 const mediaItems = showImages ? getPostMediaItems(post) : [];
@@ -1255,20 +1437,20 @@ export default function Edit(props) {
 
                 // Create custom style object for post cards
                 const postCardStyle = {
-                  ...(customCardBackgroundColor && {
+                  ...(isPremiumPackage && customCardBackgroundColor && {
                     backgroundColor: customCardBackgroundColor,
                   }),
-                  ...(customCardBackgroundGradient && {
+                  ...(isPremiumPackage && customCardBackgroundGradient && {
                     background: customCardBackgroundGradient,
                   }),
-                  ...(customTextColor && { color: customTextColor }),
-                  ...(customBorderRadius !== undefined && {
+                  ...(isPremiumPackage && customTextColor && { color: customTextColor }),
+                  ...(isPremiumPackage && customBorderRadius !== undefined && {
                     borderRadius: `${customBorderRadius}px`,
                   }),
                 };
 
                 const postTextStyle = {
-                  ...(customTextColor && { color: customTextColor }),
+                  ...(isPremiumPackage && customTextColor && { color: customTextColor }),
                 };
                 const avatarUrl = getPostAvatarUrl(post);
                 const authorName = getPostAuthorName(post);
@@ -1285,69 +1467,10 @@ export default function Edit(props) {
                       className={`profeedwp-feed-post ${!hasImage ? "profeedwp-feed-post--no-image" : ""}`}
                       style={postCardStyle}
                     >
-                      {hasImage && (
-                        <div
-                          className={`profeedwp-feed-post-image${mediaItems.length > 1 ? " profeedwp-feed-post-image--carousel" : ""}`}
-                        >
-                          <div className="profeedwp-feed-post-media-track">
-                            {mediaItems.map((mediaItem, mediaIndex) => (
-                              <div
-                                className="profeedwp-feed-post-media-item"
-                                key={`${mediaItem.url}-${mediaIndex}`}
-                              >
-                                <img
-                                  src={mediaItem.url}
-                                  alt="LinkedIn post"
-                                  onError={(e) => {
-                                    e.target.style.display = "none";
-                                  }}
-                                />
-                                {mediaItem.isVideo && (
-                                  <div
-                                    className="profeedwp-feed-post-video-overlay"
-                                    style={{
-                                      position: "absolute",
-                                      top: "50%",
-                                      left: "50%",
-                                      transform: "translate(-50%, -50%)",
-                                      backgroundColor: "rgba(0, 0, 0, 0.7)",
-                                      borderRadius: "50%",
-                                      padding: "12px",
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "center",
-                                      color: "white",
-                                      pointerEvents: "none",
-                                      zIndex: 1,
-                                    }}
-                                  >
-                                    <svg
-                                      className="profeedwp-feed-post-play-icon"
-                                      viewBox="0 0 24 24"
-                                      fill="currentColor"
-                                      width="32"
-                                      height="32"
-                                      style={{
-                                        marginLeft: "2px",
-                                      }}
-                                    >
-                                      <path d="M8 5v14l11-7z" />
-                                    </svg>
-                                  </div>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                          {mediaItems.length > 1 && (
-                            <span className="profeedwp-feed-post-media-count">
-                              1/{mediaItems.length}
-                            </span>
-                          )}
-                        </div>
-                      )}
+                      {hasImage && <EditorPostMedia mediaItems={mediaItems} />}
 
                       <div className="profeedwp-feed-post-content">
-                        {theme === "social" && (
+                        {effectiveTheme === "social" && (
                           <div className="profeedwp-feed-post-social-header">
                             <div
                               className="profeedwp-feed-post-avatar"
@@ -1379,18 +1502,7 @@ export default function Edit(props) {
                         )}
 
                         {(showDate || showLikeCount || showCommentCount) && (
-                          <div
-                            className="profeedwp-feed-post-meta"
-                            style={{
-                              marginTop: "6px",
-                              display: "flex",
-                              gap: "8px",
-                              alignItems: "center",
-                              color: postTextStyle.color,
-                              fontSize: "0.85em",
-                              lineHeight: 1,
-                            }}
-                          >
+                          <div className="profeedwp-feed-post-meta">
                             {showDate && post.date_published && (
                               <div
                                 className="profeedwp-feed-post-date"
