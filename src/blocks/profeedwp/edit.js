@@ -76,6 +76,10 @@ export default function Edit(props) {
   const [scraping, setScraping] = useState(false);
   const [error, setError] = useState(null);
   const [lastFetchedUrl, setLastFetchedUrl] = useState(null);
+  const clientSettings = window.profeedwpSettings || {};
+  const showProMarketing = !!clientSettings.showProMarketing;
+  const proFeaturesUrl =
+    clientSettings.proFeaturesUrl || "https://profeedwp.com/pricing/";
 
   const {
     companyUrl,
@@ -1087,6 +1091,25 @@ export default function Edit(props) {
                 "profeed",
               )}
             </p>
+          </PanelBody>
+        )}
+
+        {showProMarketing && (
+          <PanelBody title={__("ProFeed Pro", "profeed")} initialOpen={false}>
+            <p style={{ marginTop: 0 }}>
+              {__(
+                "Need more layouts, advanced styling, and priority support? ProFeed Pro includes additional display options for teams and agencies.",
+                "profeed",
+              )}
+            </p>
+            <Button
+              variant="secondary"
+              href={proFeaturesUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {__("View Pro features", "profeed")}
+            </Button>
           </PanelBody>
         )}
       </InspectorControls>

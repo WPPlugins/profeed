@@ -1,10 +1,10 @@
-﻿=== ProFeed - LinkedIn Feed Block ===
+﻿=== ProFeedWP – LinkedIn Company Feed Block & Shortcode ===
 Contributors: accomplicehq
-Tags: linkedin, linkedin feed, social feed, linkedin posts, block
+Tags: linkedin, linkedin feed, linkedin posts, linkedin company, company feed
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.0
-Stable tag: 1.6.6
+Stable tag: 1.6.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,20 +12,32 @@ Display a LinkedIn company feed in WordPress with a Gutenberg block or shortcode
 
 == Description ==
 
-ProFeed lets you display a LinkedIn feed of LinkedIn company posts in WordPress using a flexible Gutenberg block or shortcode.
+ProFeedWP lets you display your company's LinkedIn posts on any WordPress site without setting up a LinkedIn API app. Add a native Gutenberg block or shortcode, paste your LinkedIn company URL, choose a layout, and your feed is ready.
 
-Feed requests go through the local WordPress REST proxy and transient cache before contacting the ProFeedWP API. This keeps the frontend implementation simple for site visitors and allows WordPress to serve cached feed responses when available.
+Feeds are cached locally for faster loading and better reliability.
 
-Learn more at https://profeedwp.com/.
+Learn more at [ProFeedWP.com](https://profeedwp.com/).
+
+See a live demo at [profeedwp.com/demo](https://profeedwp.com/demo/).
 
 = Features =
 
 - LinkedIn company posts feed
 - Responsive Gutenberg block
-- Classic Editor and Avada-compatible shortcode
+- Shortcode support for Classic Editor and popular page builders
 - Responsive layouts and theme options
 - Image, date, text, and engagement display toggles
 - Local feed caching through WordPress transients
+
+= Performance & Privacy =
+
+Feed requests go through WordPress and are cached with transients, so repeated page views can use local feed data while it is fresh. When fresh data is needed, WordPress contacts the ProFeedWP API with the configured LinkedIn company URL and basic plugin/install metadata. Full external service details are listed below.
+
+= ProFeed Pro =
+
+The free ProFeed plugin is fully usable as a LinkedIn feed block and shortcode. If you need more layouts, advanced styling, and priority support, ProFeed Pro includes additional display options for teams and agencies.
+
+View [Pro features](https://profeedwp.com/pricing/).
 
 = Source Code =
 
@@ -37,13 +49,13 @@ Swiper is bundled locally from the GPL-compatible npm package declared in `packa
 
 1. Upload the `profeed` folder to the `/wp-content/plugins/` directory, or install the ZIP via Plugins > Add New > Upload Plugin.
 2. Activate the plugin through the Plugins menu in WordPress.
-3. In the block editor, add the ProFeed block and configure its settings, or add the `[profeedwp]` shortcode in the Classic Editor, Avada, a widget, or a template.
+3. In the block editor, add the ProFeed block and configure its settings, or add the `[profeedwp]` shortcode in the Classic Editor, a page builder, a widget, or a template.
 
 == Shortcode Usage ==
 
-Use `[profeedwp]` when Gutenberg is unavailable or disabled. The shortcode works in the Classic Editor, Avada text/code/shortcode elements, widgets, and templates that run `do_shortcode`.
+Use `[profeedwp]` when Gutenberg is unavailable or disabled. The shortcode works in the Classic Editor, Elementor, Divi, Avada, widgets, and templates that render WordPress shortcodes.
 
-Full shortcode guide: https://profeedwp.com/docs/use-profeedwp-with-a-shortcode/
+Full shortcode guide: [Use ProFeedWP with a shortcode](https://profeedwp.com/docs/use-profeedwp-with-a-shortcode/).
 
 Basic example: [profeedwp company_url="https://www.linkedin.com/company/example/"]
 
@@ -66,13 +78,47 @@ List example: [profeedwp company_url="https://www.linkedin.com/company/example/"
 
 No. The plugin retrieves public company posts via the ProFeedWP external service and does not require you to configure LinkedIn API credentials.
 
+= Does ProFeedWP work with Elementor, Divi, Avada, and Classic Editor? =
+
+Yes. ProFeed includes a Gutenberg block and the `[profeedwp]` shortcode. The shortcode can be used in the Classic Editor, Avada, widgets, templates, and page builder modules that render WordPress shortcodes, including Elementor and Divi shortcode or text modules.
+
+= Can I show LinkedIn Showcase Pages? =
+
+ProFeed is built for LinkedIn company page URLs. LinkedIn Showcase Pages are not a separate supported feed type at the moment.
+
+= Does it work with personal LinkedIn profiles? =
+
+No. ProFeed is designed for public LinkedIn company pages, not personal LinkedIn profile feeds.
+
+= Can I display multiple feeds on one site? =
+
+You can place the block or shortcode more than once on the same site. If you need to manage multiple company feeds or larger client and team setups, ProFeed Pro is the better fit.
+
+= Does it slow down my website? =
+
+Feed requests go through the local WordPress REST proxy and are cached with WordPress transients. Repeated page views can use cached feed data, so visitors are not repeatedly waiting on LinkedIn or the ProFeedWP API for every page load.
+
 = Does the plugin cache feed responses locally? =
 
 Yes. Feed requests are proxied through WordPress and cached with transients. Repeated requests can be served from the local cache while stale entries refresh in the background.
 
+= What data is sent to ProFeedWP? =
+
+When a feed loads or an administrator refreshes it, ProFeed sends the configured LinkedIn company URL, site URL, generated install ID, plugin version, requested page and page size options, requested engagement/comment options, and optional Freemius install/license identifiers when available. No LinkedIn API key is required from the site owner.
+
+= What happens if LinkedIn is temporarily unavailable? =
+
+If fresh data cannot be retrieved, ProFeed uses the local cache when available and shows a clear unavailable or no-posts message when no usable feed data is available. Temporary LinkedIn or API issues normally resolve when the cache refreshes again.
+
 = Can I customize the design? =
 
 Yes. The block and shortcode include layout, theme, display, and style controls.
+
+= What is included in the free version vs Pro? =
+
+The free ProFeed plugin is fully usable as a LinkedIn company feed block and shortcode. ProFeed Pro is a separate upgrade for more layouts, advanced styling, additional display options for teams and agencies, and priority support.
+
+View [Pro features](https://profeedwp.com/pricing/).
 
 == External Services ==
 
@@ -107,6 +153,11 @@ Terms: https://freemius.com/terms/
 - profeedwp/profeedwp
 
 == Changelog ==
+
+= 1.6.7 =
+
+- Added modest Pro feature links in the settings page and block editor for free installs.
+- Improved WordPress.org title and search metadata.
 
 = 1.6.6 =
 
@@ -172,6 +223,10 @@ Terms: https://freemius.com/terms/
 - Security update.
 
 == Upgrade Notice ==
+
+= 1.6.7 =
+
+Adds modest Pro feature links and improves WordPress.org title and search metadata.
 
 = 1.6.6 =
 

@@ -5,7 +5,7 @@
  * Description:       Display LinkedIn company posts in a customizable feed.
  * Requires at least: 5.8
  * Requires PHP:      7.0
- * Version:           1.6.6
+ * Version:           1.6.7
  * Author:            ProFeed Team
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -274,7 +274,7 @@ if ( !function_exists( 'profeedwp_fs' ) ) {
 }
 // Define plugin constants
 if ( !defined( 'PROFEEDWP_VERSION' ) ) {
-    define( 'PROFEEDWP_VERSION', '1.6.6' );
+    define( 'PROFEEDWP_VERSION', '1.6.7' );
 }
 if ( !function_exists( 'profeedwp_get_active_package_conflicts' ) ) {
     function profeedwp_get_active_package_conflicts(  $current_file  ) {
@@ -385,6 +385,19 @@ add_action( 'admin_enqueue_scripts', 'profeedwp_enqueue_freemius_pricing_brandin
 if ( !defined( 'PROFEEDWP_API_BASE' ) ) {
     define( 'PROFEEDWP_API_BASE', 'https://api.accomplice-dev.se' );
 }
+if ( !defined( 'PROFEEDWP_PRO_FEATURES_URL' ) ) {
+    define( 'PROFEEDWP_PRO_FEATURES_URL', 'https://profeedwp.com/pricing/' );
+}
+if ( !function_exists( 'profeedwp_should_show_pro_marketing' ) ) {
+    function profeedwp_should_show_pro_marketing() {
+        if ( !function_exists( 'profeedwp_fs' ) ) {
+            return false;
+        }
+        $freemius = profeedwp_fs();
+        return is_object( $freemius ) && method_exists( $freemius, 'is_premium' ) && !$freemius->is_premium();
+    }
+
+}
 if ( !function_exists( 'profeedwp_get_admin_capability' ) ) {
     function profeedwp_get_admin_capability() {
         return apply_filters( 'profeedwp_admin_capability', 'manage_options' );
@@ -431,6 +444,30 @@ if ( !function_exists( 'profeedwp_render_admin_page' ) ) {
         esc_html_e( 'Visit ProFeedWP.com', 'profeed' );
         ?></a></p>
 			</div>
+
+			<?php 
+        if ( profeedwp_should_show_pro_marketing() ) {
+            ?>
+				<div class="card">
+					<h2><?php 
+            esc_html_e( 'ProFeed Pro', 'profeed' );
+            ?></h2>
+					<p><?php 
+            esc_html_e( 'Need more layouts, advanced styling, and priority support? ProFeed Pro includes additional display options for teams and agencies.', 'profeed' );
+            ?></p>
+					<p>
+						<a class="button button-secondary" href="<?php 
+            echo esc_url( PROFEEDWP_PRO_FEATURES_URL );
+            ?>" target="_blank" rel="noopener noreferrer">
+							<?php 
+            esc_html_e( 'View Pro features', 'profeed' );
+            ?>
+						</a>
+					</p>
+				</div>
+			<?php 
+        }
+        ?>
 
 			<div class="card">
 				<h2><?php 
@@ -501,7 +538,12 @@ if ( !function_exists( 'profeedwp_plugin_info_sections' ) ) {
 <li>Image, date, text, and engagement display toggles</li>
 <li>Local feed caching through WordPress transients</li>
 </ul>',
-            'changelog'   => '<h4>1.6.6</h4>
+            'changelog'   => '<h4>1.6.7</h4>
+<ul>
+<li>Added modest Pro feature links in the settings page and block editor for free installs.</li>
+<li>Improved WordPress.org title and search metadata.</li>
+</ul>
+<h4>1.6.6</h4>
 <ul>
 <li>Improved manual refresh compatibility for WordPress.org review.</li>
 <li>Expanded external service disclosure for public package review.</li>
@@ -612,7 +654,9 @@ add_filter(
 if ( !function_exists( 'profeedwp_get_client_settings' ) ) {
     function profeedwp_get_client_settings() {
         return array(
-            'version' => PROFEEDWP_VERSION,
+            'version'          => PROFEEDWP_VERSION,
+            'showProMarketing' => profeedwp_should_show_pro_marketing(),
+            'proFeaturesUrl'   => PROFEEDWP_PRO_FEATURES_URL,
         );
     }
 
