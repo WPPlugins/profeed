@@ -5,7 +5,7 @@
  * Description:       Display LinkedIn company posts in a customizable feed.
  * Requires at least: 5.8
  * Requires PHP:      7.0
- * Version:           1.6.9
+ * Version:           1.6.10
  * Author:            ProFeed Team
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -274,7 +274,7 @@ if ( !function_exists( 'profeedwp_fs' ) ) {
 }
 // Define plugin constants
 if ( !defined( 'PROFEEDWP_VERSION' ) ) {
-    define( 'PROFEEDWP_VERSION', '1.6.9' );
+    define( 'PROFEEDWP_VERSION', '1.6.10' );
 }
 if ( !function_exists( 'profeedwp_get_active_package_conflicts' ) ) {
     function profeedwp_get_active_package_conflicts(  $current_file  ) {
@@ -545,7 +545,12 @@ if ( !function_exists( 'profeedwp_plugin_info_sections' ) ) {
 <li>Basic styling controls for images, dates, text, columns, and image aspect ratio</li>
 <li>Local feed caching through WordPress transients</li>
 </ul>',
-            'changelog'   => '<h4>1.6.9</h4>
+            'changelog'   => '<h4>1.6.10</h4>
+<ul>
+<li>Fixed local REST requests on WordPress installs in a subdirectory.</li>
+<li>Fixed incorrect slideshows appearing on some shared-link posts.</li>
+</ul>
+<h4>1.6.9</h4>
 <ul>
 <li>Updated the default ProFeedWP API endpoint to the branded <code>api.profeedwp.com</code> domain.</li>
 </ul>
@@ -674,6 +679,8 @@ if ( !function_exists( 'profeedwp_get_client_settings' ) ) {
             'isPremiumPackage' => profeedwp_is_premium_package(),
             'showProMarketing' => profeedwp_should_show_pro_marketing(),
             'proFeaturesUrl'   => PROFEEDWP_PRO_FEATURES_URL,
+            'restBaseUrl'      => rest_url( 'profeedwp/v1/' ),
+            'feedSmartUrl'     => rest_url( 'profeedwp/v1/linkedin/company-posts/smart' ),
         );
     }
 

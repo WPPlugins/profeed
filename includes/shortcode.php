@@ -423,6 +423,7 @@ if (!function_exists('profeedwp_render_shortcode')) {
 		}
 
 		$data_attrs = array(
+			'data-api-url' => esc_url(rest_url('profeedwp/v1/linkedin/company-posts/smart')),
 			'data-company-url' => esc_url($atts['company_url']),
 			'data-posts-to-show' => (int) $atts['posts_to_show'],
 			'data-show-images' => profeedwp_shortcode_bool_attr($atts['show_images']),

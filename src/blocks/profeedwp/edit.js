@@ -25,9 +25,19 @@ import React from "react";
 
 import ThemePreview from "./components/ThemePreview";
 
-const API_URL = "/wp-json/profeedwp/v1/linkedin/company-posts/smart";
-// const API_URL = 'http://localhost:3000/api/linkedin/company-posts/smart';
 const FREE_REFRESH_INTERVAL_SECONDS = 43200;
+const FALLBACK_FEED_SMART_URL =
+  "/wp-json/profeedwp/v1/linkedin/company-posts/smart";
+
+function buildFeedRequestUrl(baseUrl, params) {
+  const url = new URL(baseUrl || FALLBACK_FEED_SMART_URL, window.location.href);
+
+  Object.entries(params).forEach(([key, value]) => {
+    url.searchParams.set(key, value);
+  });
+
+  return url.toString();
+}
 
 function getFeedErrorMessage(error) {
   const code = error?.error || error?.code || error?.data?.error;
@@ -199,7 +209,10 @@ export default function Edit(props) {
     }
 
     try {
-      const url = `${API_URL}?company_url=${encodeURIComponent(companyUrl)}&page_size=${effectivePostsToShow}`;
+      const url = buildFeedRequestUrl(clientSettings.feedSmartUrl, {
+        company_url: companyUrl,
+        page_size: effectivePostsToShow,
+      });
       const response = await fetch(url);
       const data = await parseFeedResponse(response);
 

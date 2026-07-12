@@ -4,7 +4,7 @@ A WordPress plugin that displays LinkedIn company posts in a customizable feed b
 
 ## Version
 
-Current: 1.6.9
+Current: 1.6.10
 
 ## Features
 
@@ -75,6 +75,11 @@ Privacy policy: https://profeedwp.com/privacy-policy/
 Terms: https://profeedwp.com/terms-and-conditions/
 
 ## Changelog
+
+### 1.6.10
+
+- Fixed local REST requests on WordPress installs in a subdirectory.
+- Fixed incorrect slideshows appearing on some shared-link posts.
 
 ### 1.6.9
 

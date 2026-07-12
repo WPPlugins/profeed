@@ -5,6 +5,8 @@ document.addEventListener("DOMContentLoaded", function () {
   const INIT_ATTR = "data-profeedwp-initialized";
   const clientSettings = window.profeedwpSettings || {};
   const isPremiumPackage = !!clientSettings.isPremiumPackage;
+  const fallbackFeedSmartUrl =
+    "/wp-json/profeedwp/v1/linkedin/company-posts/smart";
   const freeLayouts = ["grid", "list"];
   const freeThemes = ["default", "minimal", "barebone", "social"];
   const themeClasses = [
@@ -36,6 +38,16 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     return "Our LinkedIn feed is currently unavailable.";
+  }
+
+  function buildFeedRequestUrl(baseUrl, params) {
+    const url = new URL(baseUrl || fallbackFeedSmartUrl, window.location.href);
+
+    Object.entries(params).forEach(([key, value]) => {
+      url.searchParams.set(key, value);
+    });
+
+    return url.toString();
   }
 
   async function parseFeedResponse(response) {
@@ -583,7 +595,7 @@ document.addEventListener("DOMContentLoaded", function () {
     feed.setAttribute(INIT_ATTR, "true");
 
     let apiUrl =
-      feed.dataset.apiUrl || "/wp-json/profeedwp/v1/linkedin/company-posts/smart";
+      feed.dataset.apiUrl || clientSettings.feedSmartUrl || fallbackFeedSmartUrl;
     if (/\/company-posts\/?$/.test(apiUrl)) {
       apiUrl = apiUrl.replace(/\/company-posts\/?$/, "/company-posts/smart");
     }
@@ -646,7 +658,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     async function fetchPosts() {
       try {
-        const url = `${apiUrl}?company_url=${encodeURIComponent(options.companyUrl)}&page_size=${options.postsToShow}`;
+        const url = buildFeedRequestUrl(apiUrl, {
+          company_url: options.companyUrl,
+          page_size: options.postsToShow,
+        });
         const response = await fetch(url);
         const data = await parseFeedResponse(response);
         if (!data.success || !Array.isArray(data.posts)) {

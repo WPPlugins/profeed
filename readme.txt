@@ -4,7 +4,7 @@ Tags: linkedin, linkedin feed, linkedin posts, linkedin company, company feed
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.0
-Stable tag: 1.6.9
+Stable tag: 1.6.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -154,6 +154,11 @@ Terms: https://freemius.com/terms/
 
 == Changelog ==
 
+= 1.6.10 =
+
+- Fixed local REST requests on WordPress installs in a subdirectory.
+- Fixed incorrect slideshows appearing on some shared-link posts.
+
 = 1.6.9 =
 
 - Updated the default ProFeedWP API endpoint to the branded `api.profeedwp.com` domain.
@@ -232,6 +237,10 @@ Terms: https://freemius.com/terms/
 - Security update.
 
 == Upgrade Notice ==
+
+= 1.6.10 =
+
+Fixes local REST requests on subdirectory installs and incorrect slideshows on some shared-link posts.
 
 = 1.6.9 =
 

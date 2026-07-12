@@ -310,7 +310,9 @@ if (!function_exists('profeedwp_cache_key')) {
 		}
 		ksort($params);
 		$encoded = wp_json_encode($params);
-		return 'pfwp_' . md5($endpoint . '|' . (string) $encoded);
+		// Version the namespace so responses enriched by the retired HTML scraper
+		// cannot be reused as authoritative API media data.
+		return 'pfwp_v3_' . md5($endpoint . '|' . (string) $encoded);
 	}
 }
 
@@ -477,107 +479,6 @@ if (!function_exists('profeedwp_cache_purge_company')) {
 	}
 }
 
-if (!function_exists('profeedwp_extract_linkedin_media_urls')) {
-	function profeedwp_extract_linkedin_media_urls($html)
-	{
-		if (!is_string($html) || '' === $html) {
-			return array();
-		}
-
-		preg_match_all('#https://media\.licdn\.com/[^"\'<>\s\\\\]+#i', $html, $matches);
-		if (empty($matches[0])) {
-			return array();
-		}
-
-		$urls = array();
-		foreach ($matches[0] as $raw_url) {
-			$url = html_entity_decode($raw_url, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-
-			if (false === strpos($url, '/feedshare-')) {
-				continue;
-			}
-
-			$urls[$url] = true;
-		}
-
-		return array_keys($urls);
-	}
-}
-
-if (!function_exists('profeedwp_fetch_linkedin_post_media_items')) {
-	function profeedwp_fetch_linkedin_post_media_items($post_url)
-	{
-		$post_url = esc_url_raw((string) $post_url);
-		if (empty($post_url)) {
-			return array();
-		}
-
-		$parts = wp_parse_url($post_url);
-		$host = isset($parts['host']) ? strtolower($parts['host']) : '';
-		$is_linkedin_subdomain = strlen($host) > 13 && '.linkedin.com' === substr($host, -13);
-
-		if (!('linkedin.com' === $host || 'www.linkedin.com' === $host || $is_linkedin_subdomain)) {
-			return array();
-		}
-
-		$response = wp_remote_get($post_url, array(
-			'headers' => array(
-				'User-Agent' => 'Mozilla/5.0 (compatible; ProFeedWP/' . (defined('PROFEEDWP_VERSION') ? PROFEEDWP_VERSION : '1.0') . ')',
-			),
-			'redirection' => 3,
-			'timeout' => 12,
-		));
-
-		if (is_wp_error($response) || 200 !== wp_remote_retrieve_response_code($response)) {
-			return array();
-		}
-
-		$urls = profeedwp_extract_linkedin_media_urls(wp_remote_retrieve_body($response));
-
-		return array_map(function ($url) {
-			return array(
-				'image_url' => $url,
-				'type' => 'image',
-			);
-		}, $urls);
-	}
-}
-
-if (!function_exists('profeedwp_enrich_linkedin_media_items')) {
-	function profeedwp_enrich_linkedin_media_items($data)
-	{
-		if (!is_array($data) || empty($data['posts']) || !is_array($data['posts'])) {
-			return $data;
-		}
-
-		foreach ($data['posts'] as &$post) {
-			if (!is_array($post)) {
-				continue;
-			}
-
-			$has_media_items = !empty($post['media_items']) && is_array($post['media_items']);
-			if ($has_media_items || empty($post['post_url']) || empty($post['image_url'])) {
-				continue;
-			}
-
-			$media_items = profeedwp_fetch_linkedin_post_media_items($post['post_url']);
-			if (count($media_items) >= 2) {
-				$post['media_items'] = $media_items;
-			} else {
-				$post['media_items'] = array(
-					array(
-						'image_url' => $post['image_url'],
-						'type' => 'image',
-					),
-				);
-			}
-		}
-		unset($post);
-
-		return $data;
-	}
-}
-
 if (!function_exists('profeedwp_is_successful_feed_data')) {
 	function profeedwp_is_successful_feed_data($data)
 	{
@@ -586,7 +487,7 @@ if (!function_exists('profeedwp_is_successful_feed_data')) {
 }
 
 if (!function_exists('profeedwp_fetch_feed_from_upstream')) {
-	function profeedwp_fetch_feed_from_upstream($endpoint, $query, $enrich_media = false)
+	function profeedwp_fetch_feed_from_upstream($endpoint, $query)
 	{
 		$url = profeedwp_build_upstream_url($endpoint);
 		$url = add_query_arg(is_array($query) ? $query : array(), $url);
@@ -605,10 +506,6 @@ if (!function_exists('profeedwp_fetch_feed_from_upstream')) {
 		$data = json_decode($body, true);
 		if ($data === null && json_last_error() !== JSON_ERROR_NONE) {
 			return new WP_Error('invalid_upstream_json', 'Invalid upstream response', array('status' => 502));
-		}
-
-		if ($enrich_media) {
-			$data = profeedwp_enrich_linkedin_media_items($data);
 		}
 
 		return array(
@@ -699,7 +596,7 @@ if (!function_exists('profeedwp_refresh_feed_cache_event')) {
 
 		try {
 			$ttl = profeedwp_cache_ttl_seconds();
-			$result = profeedwp_fetch_feed_from_upstream($endpoint, is_array($query) ? $query : array(), true);
+			$result = profeedwp_fetch_feed_from_upstream($endpoint, is_array($query) ? $query : array());
 
 			if (is_wp_error($result)) {
 				return;
@@ -756,7 +653,7 @@ if (!function_exists('profeedwp_handle_feed_request')) {
 			return profeedwp_feed_cache_response($cache_entry['data'], 200, 'STALE', $refresh_status);
 		}
 
-		$result = profeedwp_fetch_feed_from_upstream($endpoint, $query, false);
+		$result = profeedwp_fetch_feed_from_upstream($endpoint, $query);
 		if (is_wp_error($result)) {
 			if ($cache_entry !== null) {
 				return profeedwp_feed_cache_response($cache_entry['data'], 200, 'STALE');
