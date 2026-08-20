@@ -2,9 +2,9 @@
 Contributors: accomplicehq
 Tags: linkedin, linkedin feed, linkedin posts, linkedin company, company feed
 Requires at least: 5.8
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 1.6.10
+Stable tag: 1.6.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -154,6 +154,10 @@ Terms: https://freemius.com/terms/
 
 == Changelog ==
 
+= 1.6.11 =
+
+- Verified compatibility with WordPress 7.1.
+
 = 1.6.10 =
 
 - Fixed local REST requests on WordPress installs in a subdirectory.
@@ -237,6 +241,10 @@ Terms: https://freemius.com/terms/
 - Security update.
 
 == Upgrade Notice ==
+
+= 1.6.11 =
+
+Verified compatibility with WordPress 7.1.
 
 = 1.6.10 =
 

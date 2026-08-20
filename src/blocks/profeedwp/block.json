@@ -7,7 +7,7 @@
   "icon": "rss",
   "description": "Display LinkedIn company posts in a customizable feed.",
   "keywords": ["linkedin", "feed", "social", "posts", "company"],
-  "version": "1.6.10",
+  "version": "1.6.11",
   "textdomain": "profeed",
   "attributes": {
     "companyUrl": {

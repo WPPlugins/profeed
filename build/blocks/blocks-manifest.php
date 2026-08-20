@@ -16,7 +16,7 @@ return array(
 			'posts',
 			'company'
 		),
-		'version' => '1.6.10',
+		'version' => '1.6.11',
 		'textdomain' => 'profeed',
 		'attributes' => array(
 			'companyUrl' => array(

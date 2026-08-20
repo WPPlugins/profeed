@@ -5,7 +5,7 @@
  * Description:       Display LinkedIn company posts in a customizable feed.
  * Requires at least: 5.8
  * Requires PHP:      7.0
- * Version:           1.6.10
+ * Version:           1.6.11
  * Author:            ProFeed Team
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -274,7 +274,7 @@ if ( !function_exists( 'profeedwp_fs' ) ) {
 }
 // Define plugin constants
 if ( !defined( 'PROFEEDWP_VERSION' ) ) {
-    define( 'PROFEEDWP_VERSION', '1.6.10' );
+    define( 'PROFEEDWP_VERSION', '1.6.11' );
 }
 if ( !function_exists( 'profeedwp_get_active_package_conflicts' ) ) {
     function profeedwp_get_active_package_conflicts(  $current_file  ) {
@@ -545,7 +545,11 @@ if ( !function_exists( 'profeedwp_plugin_info_sections' ) ) {
 <li>Basic styling controls for images, dates, text, columns, and image aspect ratio</li>
 <li>Local feed caching through WordPress transients</li>
 </ul>',
-            'changelog'   => '<h4>1.6.10</h4>
+            'changelog'   => '<h4>1.6.11</h4>
+<ul>
+<li>Verified compatibility with WordPress 7.1.</li>
+</ul>
+<h4>1.6.10</h4>
 <ul>
 <li>Fixed local REST requests on WordPress installs in a subdirectory.</li>
 <li>Fixed incorrect slideshows appearing on some shared-link posts.</li>
@@ -660,7 +664,7 @@ if ( !function_exists( 'profeedwp_plugin_info_fallback' ) ) {
         $data->author = 'ProFeed Team';
         $data->requires = '5.8';
         $data->requires_php = '7.0';
-        $data->tested = '7.0';
+        $data->tested = '7.1';
         $data->sections = profeedwp_plugin_info_sections();
         return $data;
     }
