@@ -400,7 +400,7 @@ if (!function_exists('profeedwp_render_shortcode')) {
 
 		if (empty($atts['company_url'])) {
 			if (current_user_can(profeedwp_get_admin_capability())) {
-				return '<p class="profeedwp-shortcode-error">' . esc_html__('ProFeed shortcode requires a LinkedIn company URL.', 'profeed') . '</p>';
+				return '<p class="profeedwp-shortcode-error">' . esc_html__('ProFeed shortcode requires a LinkedIn Company or Showcase Page URL. School Pages are not supported yet.', 'profeed') . '</p>';
 			}
 
 			return '';

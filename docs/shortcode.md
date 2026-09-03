@@ -10,7 +10,11 @@ The only required attribute is `company_url`.
 [profeedwp company_url="https://www.linkedin.com/company/ibm/"]
 ```
 
-Use the public LinkedIn company page URL. The plugin normalizes supported LinkedIn company URLs before loading the feed.
+Use a public LinkedIn Company or Showcase Page URL. The plugin normalizes supported LinkedIn Page URLs before loading the feed. LinkedIn School Pages are not supported yet.
+
+```text
+[profeedwp company_url="https://www.linkedin.com/showcase/example-showcase/"]
+```
 
 ## Free Examples
 
@@ -82,7 +86,7 @@ Administrators can also refresh a feed from WordPress Admin > Settings > ProFeed
 
 | Attribute | Alias | Values | Default | Notes |
 | --- | --- | --- | --- | --- |
-| `company_url` | `company`, `url` | LinkedIn company URL | none | Required. |
+| `company_url` | `company`, `url` | LinkedIn Company or Showcase Page URL | none | Required. School Pages are not supported yet. |
 | `posts` | `posts_to_show` | Number | `6` | Number of posts to request. Free is capped at 6. |
 | `layout` | none | `grid`, `list`, `carousel`, `masonry` | `grid` | Feed layout. Free supports grid and list. |
 | `theme` | none | `default`, `dark`, `minimal`, `corporate`, `barebone`, `vibrant`, `gallery`, `modern`, `linkedin`, `social` | `default` | Feed theme. Free supports default, minimal, barebone, and social. |
@@ -127,11 +131,11 @@ In a PHP template, render the shortcode with `do_shortcode`.
 <?php echo do_shortcode('[profeedwp company_url="https://www.linkedin.com/company/ibm/" posts="3"]'); ?>
 ```
 
-Only use this in templates where shortcodes are expected and where the company URL is trusted or escaped before being inserted.
+Only use this in templates where shortcodes are expected and where the LinkedIn Page URL is trusted or escaped before being inserted.
 
 ## Troubleshooting
 
-If nothing appears, confirm that `company_url` is present and points to a LinkedIn company page.
+If nothing appears, confirm that `company_url` is present and points to a public LinkedIn Company or Showcase Page. LinkedIn School Pages are not supported yet.
 
 If the shortcode appears as plain text, place it in an editor area or builder element that executes WordPress shortcodes. In Avada, use a Text Block, Code Block, or Shortcode element.
 

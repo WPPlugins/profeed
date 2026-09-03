@@ -370,19 +370,18 @@ export default function Edit(props) {
       return explicitName;
     }
 
-    const companyPath = String(post.company_url || "")
-      .split("/company/")
-      .pop()
-      ?.split(/[/?#]/)[0];
+    const pagePath = String(post.company_url || "").match(
+      /\/(?:company|showcase)\/([^/?#]+)/i,
+    )?.[1];
 
-    if (!companyPath) {
+    if (!pagePath) {
       return "";
     }
 
     try {
-      return decodeURIComponent(companyPath).replace(/[-_]+/g, " ").trim();
+      return decodeURIComponent(pagePath).replace(/[-_]+/g, " ").trim();
     } catch {
-      return companyPath.replace(/[-_]+/g, " ").trim();
+      return pagePath.replace(/[-_]+/g, " ").trim();
     }
   };
 
@@ -729,15 +728,15 @@ export default function Edit(props) {
       <InspectorControls>
         <PanelBody title={__("Feed Settings", "profeed")} initialOpen={true}>
           <TextControl
-            label={__("LinkedIn Company URL", "profeed")}
+            label={__("LinkedIn Page URL", "profeed")}
             value={companyUrl}
             onChange={(value) => setAttributes({ companyUrl: value })}
             placeholder={__(
-              "https://www.linkedin.com/company/your-company-name",
+              "https://www.linkedin.com/company/your-page-name",
               "profeed",
             )}
             help={__(
-              "Enter the full LinkedIn company page URL. You can find this by visiting the company page on LinkedIn.",
+              "Enter a full LinkedIn Company or Showcase Page URL. School Pages are not supported yet.",
               "profeed",
             )}
           />
@@ -749,7 +748,7 @@ export default function Edit(props) {
           >
             {loading
               ? __("Loading...", "profeed")
-              : __("Set Company", "profeed")}
+              : __("Set Page", "profeed")}
           </Button>
           <Button
             variant="secondary"
@@ -1376,7 +1375,7 @@ export default function Edit(props) {
               >
                 <p style={{ margin: 0 }}>
                   {__(
-                    "Press “Set Company” to load a preview for this URL.",
+                    "Press “Set Page” to load a preview for this URL.",
                     "profeed",
                   )}
                 </p>
@@ -1393,7 +1392,7 @@ export default function Edit(props) {
             <div className="profeedwp-feed-empty">
               <p>
                 {__(
-                  "No posts found. Check your LinkedIn company URL.",
+                  "No posts found. Check your LinkedIn Page URL.",
                   "profeed",
                 )}
               </p>
@@ -1414,13 +1413,13 @@ export default function Edit(props) {
             >
               <p style={{ margin: "0 0 20px 0", fontSize: "16px" }}>
                 {__(
-                  "Add a LinkedIn company URL in the 'Feed Settings' to display posts from that company.",
+                  "Add a LinkedIn Company or Showcase Page URL in 'Feed Settings' to display its posts.",
                   "profeed",
                 )}
               </p>
               <p style={{ margin: "0", fontSize: "14px", fontStyle: "italic" }}>
                 {__(
-                  "Example: https://www.linkedin.com/company/your-company-name",
+                  "Example: https://www.linkedin.com/showcase/your-showcase-name",
                   "profeed",
                 )}
               </p>
@@ -1487,7 +1486,7 @@ export default function Edit(props) {
                           <div className="profeedwp-feed-post-social-header">
                             <div
                               className="profeedwp-feed-post-avatar"
-                              aria-label={authorName || __("LinkedIn company", "profeed")}
+                              aria-label={authorName || __("LinkedIn page", "profeed")}
                             >
                               <span className="profeedwp-feed-post-avatar-fallback">
                                 {avatarInitials}

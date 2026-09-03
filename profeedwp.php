@@ -2,10 +2,10 @@
 
 /**
  * Plugin Name:       ProFeed
- * Description:       Display LinkedIn company posts in a customizable feed.
+ * Description:       Display posts from LinkedIn Company and Showcase Pages in a customizable feed.
  * Requires at least: 5.8
  * Requires PHP:      7.0
- * Version:           1.6.11
+ * Version:           1.6.13
  * Author:            ProFeed Team
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -274,7 +274,7 @@ if ( !function_exists( 'profeedwp_fs' ) ) {
 }
 // Define plugin constants
 if ( !defined( 'PROFEEDWP_VERSION' ) ) {
-    define( 'PROFEEDWP_VERSION', '1.6.11' );
+    define( 'PROFEEDWP_VERSION', '1.6.13' );
 }
 if ( !function_exists( 'profeedwp_get_active_package_conflicts' ) ) {
     function profeedwp_get_active_package_conflicts(  $current_file  ) {
@@ -442,7 +442,7 @@ if ( !function_exists( 'profeedwp_render_admin_page' ) ) {
         esc_html_e( 'Settings', 'profeed' );
         ?></h2>
 				<p><?php 
-        esc_html_e( 'ProFeed displays LinkedIn company posts through the local WordPress REST proxy and transient cache.', 'profeed' );
+        esc_html_e( 'ProFeed displays posts from LinkedIn Company and Showcase Pages through the local WordPress REST proxy and transient cache. LinkedIn School Pages are not supported yet.', 'profeed' );
         ?></p>
 				<p><a href="<?php 
         echo esc_url( 'https://profeedwp.com/' );
@@ -487,12 +487,12 @@ if ( !function_exists( 'profeedwp_render_admin_page' ) ) {
 					<table class="form-table">
 						<tr>
 							<th scope="row"><label for="company_url"><?php 
-        esc_html_e( 'Company URL', 'profeed' );
+        esc_html_e( 'LinkedIn Page URL', 'profeed' );
         ?></label></th>
 							<td>
 								<input type="url" id="company_url" name="company_url" value="" class="regular-text" placeholder="https://www.linkedin.com/company/your-company" required />
 								<p class="description"><?php 
-        esc_html_e( 'Enter the LinkedIn company URL to refresh.', 'profeed' );
+        esc_html_e( 'Enter a LinkedIn Company or Showcase Page URL to refresh. School Pages are not supported yet.', 'profeed' );
         ?></p>
 							</td>
 						</tr>
@@ -533,11 +533,11 @@ add_action( 'admin_menu', 'profeedwp_register_admin_menu', 1 );
 if ( !function_exists( 'profeedwp_plugin_info_sections' ) ) {
     function profeedwp_plugin_info_sections() {
         return array(
-            'description' => '<p>ProFeedWP lets you display your company\'s LinkedIn posts on any WordPress site with a Gutenberg block or shortcode.</p>
-<p>The free package includes one LinkedIn company feed, up to 6 posts, grid/list layouts, block and shortcode support, local caching, four themes, image aspect ratio, and automatic refresh about every 12 hours.</p>
+            'description' => '<p>ProFeedWP lets you display posts from a LinkedIn Company or Showcase Page on any WordPress site with a Gutenberg block or shortcode. LinkedIn School Pages are not supported yet.</p>
+<p>The free package includes one LinkedIn page feed, up to 6 posts, grid/list layouts, block and shortcode support, local caching, four themes, image aspect ratio, and automatic refresh about every 12 hours.</p>
 <h3>Features</h3>
 <ul>
-<li>One LinkedIn company feed with up to 6 posts</li>
+<li>One LinkedIn Company or Showcase feed with up to 6 posts</li>
 <li>Responsive Gutenberg block</li>
 <li>Shortcode support for Classic Editor and popular page builders</li>
 <li>Grid and list layouts</li>
@@ -545,7 +545,17 @@ if ( !function_exists( 'profeedwp_plugin_info_sections' ) ) {
 <li>Basic styling controls for images, dates, text, columns, and image aspect ratio</li>
 <li>Local feed caching through WordPress transients</li>
 </ul>',
-            'changelog'   => '<h4>1.6.11</h4>
+            'changelog'   => '<h4>1.6.13</h4>
+<ul>
+<li>Temporarily disabled LinkedIn School Page inputs because LinkedIn does not reliably expose School feeds to anonymous server requests.</li>
+<li>Clarified throughout the plugin that Company and Showcase Pages remain supported while School Pages are not supported yet.</li>
+</ul>
+<h4>1.6.12</h4>
+<ul>
+<li>Added initial LinkedIn School Page URL handling and feed-card parsing.</li>
+<li>Improved LinkedIn Page URL normalization and author-name fallbacks.</li>
+</ul>
+<h4>1.6.11</h4>
 <ul>
 <li>Verified compatibility with WordPress 7.1.</li>
 </ul>
@@ -635,7 +645,9 @@ if ( !function_exists( 'profeedwp_plugin_info_sections' ) ) {
 <li>Security update.</li>
 </ul>',
             'faq'         => '<h4>Do I need a LinkedIn API key?</h4>
-<p>No. The plugin retrieves public company posts via the ProFeedWP external service and does not require you to configure LinkedIn API credentials.</p>
+<p>No. The plugin retrieves public LinkedIn Page posts via the ProFeedWP external service and does not require you to configure LinkedIn API credentials.</p>
+<h4>Can I show LinkedIn School Pages?</h4>
+<p>Not yet. LinkedIn does not reliably expose School Page feeds to anonymous server requests, so ProFeed currently rejects School Page URLs instead of displaying an empty feed.</p>
 <h4>Does the plugin cache feed responses locally?</h4>
 <p>Yes. Feed requests are proxied through WordPress and cached with transients.</p>
 <h4>Can I use a shortcode?</h4>

@@ -45,7 +45,7 @@ class ProFeedWP_Admin
 		}
 
 		if (empty($company_url)) {
-			wp_send_json_error(array('message' => 'Company URL is required'), 400);
+			wp_send_json_error(array('message' => 'LinkedIn Page URL is required'), 400);
 		}
 
 		// Make POST request directly to upstream with proxy auth headers
@@ -304,7 +304,7 @@ class ProFeedWP_Admin
                             // Update feed status
                             var feedStatus = \$('#feed-status').empty();
                             addField(feedStatus, 'Last refresh', response.data.timestamp);
-                            addField(feedStatus, 'Company URL', response.data.company_url);
+                            addField(feedStatus, 'LinkedIn Page URL', response.data.company_url);
 
                             if (!response.data.warning) {
                                 addField(feedStatus, 'Posts count', response.data.posts_count);

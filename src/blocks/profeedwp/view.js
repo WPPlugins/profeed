@@ -428,19 +428,18 @@ document.addEventListener("DOMContentLoaded", function () {
       return explicitName;
     }
 
-    const companyPath = String(post.company_url || "")
-      .split("/company/")
-      .pop()
-      ?.split(/[/?#]/)[0];
+    const pagePath = String(post.company_url || "").match(
+      /\/(?:company|showcase)\/([^/?#]+)/i,
+    )?.[1];
 
-    if (!companyPath) {
+    if (!pagePath) {
       return "";
     }
 
     try {
-      return decodeURIComponent(companyPath).replace(/[-_]+/g, " ").trim();
+      return decodeURIComponent(pagePath).replace(/[-_]+/g, " ").trim();
     } catch {
-      return companyPath.replace(/[-_]+/g, " ").trim();
+      return pagePath.replace(/[-_]+/g, " ").trim();
     }
   }
 
@@ -485,7 +484,7 @@ document.addEventListener("DOMContentLoaded", function () {
     avatarEl.className = "profeedwp-feed-post-avatar";
 
     const authorName = getPostAuthorName(post);
-    avatarEl.setAttribute("aria-label", authorName || "LinkedIn company");
+    avatarEl.setAttribute("aria-label", authorName || "LinkedIn page");
 
     const fallbackEl = document.createElement("span");
     fallbackEl.className = "profeedwp-feed-post-avatar-fallback";

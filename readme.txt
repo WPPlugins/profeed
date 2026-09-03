@@ -1,18 +1,18 @@
-﻿=== ProFeedWP – LinkedIn Company Feed Block & Shortcode ===
+﻿=== ProFeedWP – LinkedIn Page Feed Block & Shortcode ===
 Contributors: accomplicehq
 Tags: linkedin, linkedin feed, linkedin posts, linkedin company, company feed
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 1.6.11
+Stable tag: 1.6.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Display a LinkedIn company feed in WordPress with a Gutenberg block or shortcode.
+Display a LinkedIn Company or Showcase Page feed in WordPress with a Gutenberg block or shortcode.
 
 == Description ==
 
-ProFeedWP lets you display your company's LinkedIn posts on any WordPress site without setting up a LinkedIn API app. Add a native Gutenberg block or shortcode, paste your LinkedIn company URL, choose a layout, and your feed is ready.
+ProFeedWP lets you display posts from a public LinkedIn Company or Showcase Page on any WordPress site without setting up a LinkedIn API app. Add a native Gutenberg block or shortcode, paste the LinkedIn Page URL, choose a layout, and your feed is ready. LinkedIn School Pages are not supported yet.
 
 Feeds are cached locally for faster loading and better reliability.
 
@@ -22,7 +22,7 @@ See a live demo at [profeedwp.com/demo](https://profeedwp.com/demo/).
 
 = Features =
 
-- One LinkedIn company feed with up to 6 posts
+- One LinkedIn Company or Showcase feed with up to 6 posts
 - Responsive Gutenberg block
 - Shortcode support for Classic Editor and popular page builders
 - Grid and list layouts
@@ -33,7 +33,7 @@ See a live demo at [profeedwp.com/demo](https://profeedwp.com/demo/).
 
 = Performance & Privacy =
 
-Feed requests go through WordPress and are cached with transients, so repeated page views can use local feed data while it is fresh. When fresh data is needed, WordPress contacts the ProFeedWP API with the configured LinkedIn company URL and basic plugin/install metadata. Full external service details are listed below.
+Feed requests go through WordPress and are cached with transients, so repeated page views can use local feed data while it is fresh. When fresh data is needed, WordPress contacts the ProFeedWP API with the configured LinkedIn Page URL and basic plugin/install metadata. Full external service details are listed below.
 
 = ProFeed Pro =
 
@@ -61,6 +61,8 @@ Full shortcode guide: [Use ProFeedWP with a shortcode](https://profeedwp.com/doc
 
 Basic example: [profeedwp company_url="https://www.linkedin.com/company/example/"]
 
+Showcase example: [profeedwp company_url="https://www.linkedin.com/showcase/example-showcase/"]
+
 Custom grid example: [profeedwp company_url="https://www.linkedin.com/company/example/" posts="6" theme="minimal" columns="3"]
 
 List example: [profeedwp company_url="https://www.linkedin.com/company/example/" posts="6" layout="list" list_media_left="true"]
@@ -76,7 +78,7 @@ List example: [profeedwp company_url="https://www.linkedin.com/company/example/"
 
 = Do I need a LinkedIn API key? =
 
-No. The plugin retrieves public company posts via the ProFeedWP external service and does not require you to configure LinkedIn API credentials.
+No. The plugin retrieves public LinkedIn Page posts via the ProFeedWP external service and does not require you to configure LinkedIn API credentials.
 
 = Does ProFeedWP work with Elementor, Divi, Avada, and Classic Editor? =
 
@@ -84,15 +86,19 @@ Yes. ProFeed includes a Gutenberg block and the `[profeedwp]` shortcode. The sho
 
 = Can I show LinkedIn Showcase Pages? =
 
-ProFeed is built for LinkedIn company page URLs. LinkedIn Showcase Pages are not a separate supported feed type at the moment.
+Yes. ProFeed accepts full public LinkedIn Company and Showcase Page URLs.
+
+= Can I show LinkedIn School Pages? =
+
+Not yet. ProFeed currently supports public LinkedIn Company and Showcase Page URLs.
 
 = Does it work with personal LinkedIn profiles? =
 
-No. ProFeed is designed for public LinkedIn company pages, not personal LinkedIn profile feeds.
+No. ProFeed is designed for public LinkedIn Company and Showcase Pages, not personal LinkedIn profile feeds.
 
 = Can I display multiple feeds on one site? =
 
-The free plugin is designed for one LinkedIn company feed per site. If you need to manage multiple feeds or larger client and team setups, ProFeed Pro is the better fit.
+The free plugin is designed for one LinkedIn Page feed per site. If you need to manage multiple feeds or larger client and team setups, ProFeed Pro is the better fit.
 
 = Does it slow down my website? =
 
@@ -104,7 +110,7 @@ Yes. Feed requests are proxied through WordPress and cached with transients. Rep
 
 = What data is sent to ProFeedWP? =
 
-When a feed loads or an administrator refreshes it, ProFeed sends the configured LinkedIn company URL, site URL, generated install ID, plugin version, requested page and page size options, requested engagement/comment options, and optional Freemius install/license identifiers when available. No LinkedIn API key is required from the site owner.
+When a feed loads or an administrator refreshes it, ProFeed sends the configured LinkedIn Page URL, site URL, generated install ID, plugin version, requested page and page size options, requested engagement/comment options, and optional Freemius install/license identifiers when available. No LinkedIn API key is required from the site owner.
 
 = What happens if LinkedIn is temporarily unavailable? =
 
@@ -116,17 +122,17 @@ Yes. The free plugin includes basic styling controls for grid/list layouts, them
 
 = What is included in the free version vs Pro? =
 
-The free ProFeed plugin includes one LinkedIn company feed, up to 6 posts, grid/list layouts, block and shortcode support, local caching, Default/Minimal/Barebone/Social themes, image aspect ratio, and automatic refresh about every 12 hours. ProFeed Pro is a separate upgrade for more themes, multiple feeds, faster refreshes, agency use, advanced styling, and priority support.
+The free ProFeed plugin includes one LinkedIn Company or Showcase feed, up to 6 posts, grid/list layouts, block and shortcode support, local caching, Default/Minimal/Barebone/Social themes, image aspect ratio, and automatic refresh about every 12 hours. ProFeed Pro is a separate upgrade for more themes, multiple feeds, faster refreshes, agency use, advanced styling, and priority support.
 
 View [Pro features](https://profeedwp.com/pricing/).
 
 == External Services ==
 
-ProFeed connects to external services to retrieve and display public LinkedIn company posts.
+ProFeed connects to external services to retrieve and display public posts from LinkedIn Company and Showcase Pages.
 
 = ProFeedWP API =
 
-ProFeed contacts `https://api.profeedwp.com` when a block, shortcode, or administrator-triggered refresh requests feed data. It sends the configured LinkedIn company URL, site URL, generated install ID, plugin version, page/page size options, requested engagement/comment options, and optional Freemius install/license identifiers when available. Responses are cached locally in WordPress transients.
+ProFeed contacts `https://api.profeedwp.com` when a block, shortcode, or administrator-triggered refresh requests feed data. It sends the configured LinkedIn Page URL, site URL, generated install ID, plugin version, page/page size options, requested engagement/comment options, and optional Freemius install/license identifiers when available. Responses are cached locally in WordPress transients.
 
 Privacy policy: https://profeedwp.com/privacy-policy/
 
@@ -153,6 +159,16 @@ Terms: https://freemius.com/terms/
 - profeedwp/profeedwp
 
 == Changelog ==
+
+= 1.6.13 =
+
+- Updated supported LinkedIn Page types: Company and Showcase Pages remain supported, while School Pages are not supported yet.
+- Improved guidance when entering LinkedIn Page URLs.
+
+= 1.6.12 =
+
+- Improved LinkedIn Page URL compatibility.
+- Improved page-name display in the editor and frontend.
 
 = 1.6.11 =
 
@@ -241,6 +257,14 @@ Terms: https://freemius.com/terms/
 - Security update.
 
 == Upgrade Notice ==
+
+= 1.6.13 =
+
+LinkedIn School Pages are temporarily unsupported; Company and Showcase Page feeds continue to work normally.
+
+= 1.6.12 =
+
+Improves LinkedIn Page compatibility and display.
 
 = 1.6.11 =
 

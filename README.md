@@ -1,14 +1,14 @@
 ﻿# ProFeedWP Plugin
 
-A WordPress plugin that displays LinkedIn company posts in a customizable feed block or shortcode.
+A WordPress plugin that displays posts from LinkedIn Company and Showcase Pages in a customizable feed block or shortcode. LinkedIn School Pages are not supported yet.
 
 ## Version
 
-Current: 1.6.11
+Current: 1.6.13
 
 ## Features
 
-- One LinkedIn company feed with up to 6 posts in the free package
+- One LinkedIn Company or Showcase feed with up to 6 posts in the free package
 - Responsive Gutenberg block and Classic Editor shortcode
 - Grid/list layouts, Default/Minimal/Barebone/Social themes, image aspect ratio, and basic styling in the free package
 - Additional layouts, more themes, faster refreshes, advanced styling, and agency use in Pro
@@ -30,6 +30,10 @@ See the full shortcode guide in [`docs/shortcode.md`](docs/shortcode.md).
 
 ```text
 [profeedwp company_url="https://www.linkedin.com/company/example/"]
+```
+
+```text
+[profeedwp company_url="https://www.linkedin.com/showcase/example-showcase/"]
 ```
 
 ```text
@@ -66,7 +70,7 @@ The readable source for generated block assets is included in `src/`. Build outp
 
 The plugin fetches public feed data from `https://api.profeedwp.com/api/linkedin/plugin/v1/company-posts/smart`.
 
-Requests include the LinkedIn company URL, site URL, generated install ID, plugin version, requested page number, requested page size, whether engagement/comment data was requested, and optional Freemius install/license identifiers when available. The plugin does not ship a shared backend API key.
+Requests include the LinkedIn Page URL, site URL, generated install ID, plugin version, requested page number, requested page size, whether engagement/comment data was requested, and optional Freemius install/license identifiers when available. The plugin does not ship a shared backend API key.
 
 The plugin can also request public LinkedIn post URLs at `https://www.linkedin.com/` and public media URLs at `https://media.licdn.com/` when additional public media information is needed for a feed item.
 
@@ -75,6 +79,16 @@ Privacy policy: https://profeedwp.com/privacy-policy/
 Terms: https://profeedwp.com/terms-and-conditions/
 
 ## Changelog
+
+### 1.6.13
+
+- Temporarily disabled LinkedIn School Page inputs because LinkedIn does not reliably expose School feeds to anonymous server requests.
+- Clarified throughout the plugin that Company and Showcase Pages remain supported while School Pages are not supported yet.
+
+### 1.6.12
+
+- Added initial LinkedIn School Page URL handling and feed-card parsing.
+- Improved LinkedIn Page URL normalization and author-name fallbacks.
 
 ### 1.6.11
 

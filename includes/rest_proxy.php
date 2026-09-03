@@ -163,11 +163,11 @@ if (!function_exists('profeedwp_normalize_linkedin_company_url')) {
 		$parts = wp_parse_url($company_url);
 
 		if (!is_array($parts) || empty($parts['scheme']) || empty($parts['host']) || empty($parts['path'])) {
-			return $company_url;
+			return '';
 		}
 
 		if (!in_array(strtolower($parts['scheme']), array('http', 'https'), true)) {
-			return $company_url;
+			return '';
 		}
 
 		$host = strtolower($parts['host']);
@@ -175,23 +175,23 @@ if (!function_exists('profeedwp_normalize_linkedin_company_url')) {
 		$is_linkedin_host = ('linkedin.com' === $host || 'www.linkedin.com' === $host || $is_linkedin_subdomain);
 
 		if (!$is_linkedin_host) {
-			return $company_url;
+			return '';
 		}
 
 		$path_segments = array_values(array_filter(explode('/', $parts['path']), 'strlen'));
-		$company_index = array_search('company', array_map('strtolower', $path_segments), true);
+		$page_type = isset($path_segments[0]) ? strtolower($path_segments[0]) : '';
 
-		if (false === $company_index || empty($path_segments[$company_index + 1])) {
-			return $company_url;
+		if (!in_array($page_type, array('company', 'showcase'), true) || empty($path_segments[1])) {
+			return '';
 		}
 
-		$slug = trim(rawurldecode($path_segments[$company_index + 1]));
+		$slug = trim(rawurldecode($path_segments[1]));
 
 		if (empty($slug)) {
-			return $company_url;
+			return '';
 		}
 
-		return 'https://www.linkedin.com/company/' . rawurlencode($slug) . '/';
+		return 'https://www.linkedin.com/' . $page_type . '/' . rawurlencode($slug) . '/';
 	}
 }
 
@@ -235,7 +235,30 @@ if (!function_exists('profeedwp_get_valid_company_url')) {
 			return new WP_Error('missing_company_url', 'company_url is required', array('status' => 400));
 		}
 
+		$input_parts = wp_parse_url(profeedwp_sanitize_company_url($raw_company_url));
+		if (is_array($input_parts) && !empty($input_parts['host']) && !empty($input_parts['path'])) {
+			$input_host = strtolower($input_parts['host']);
+			$is_linkedin_subdomain = strlen($input_host) > 13 && '.linkedin.com' === substr($input_host, -13);
+			$is_linkedin_host = ('linkedin.com' === $input_host || 'www.linkedin.com' === $input_host || $is_linkedin_subdomain);
+			$input_segments = array_values(array_filter(explode('/', $input_parts['path']), 'strlen'));
+
+			if ($is_linkedin_host && 'school' === strtolower(isset($input_segments[0]) ? $input_segments[0] : '')) {
+				return new WP_Error(
+					'unsupported_linkedin_school_url',
+					__('LinkedIn School Pages are not supported yet. Enter a Company or Showcase Page URL.', 'profeed'),
+					array('status' => 400)
+				);
+			}
+		}
+
 		$company_url = profeedwp_normalize_linkedin_company_url($company_url);
+		if (empty($company_url)) {
+			return new WP_Error(
+				'invalid_linkedin_page_url',
+				__('Enter a valid LinkedIn Company or Showcase Page URL.', 'profeed'),
+				array('status' => 400)
+			);
+		}
 
 		return $company_url;
 	}

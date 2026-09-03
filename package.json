@@ -1,7 +1,7 @@
 {
   "name": "profeedwp",
-  "version": "1.6.11",
-  "description": "Display LinkedIn company posts in a customizable feed.",
+  "version": "1.6.13",
+  "description": "Display posts from LinkedIn Company and Showcase Pages in a customizable feed.",
   "author": "accomplice",
   "license": "GPL-2.0-or-later",
   "main": "build/index.js",
