@@ -17,7 +17,7 @@ return array(
 			'company',
 			'showcase'
 		),
-		'version' => '1.6.13',
+		'version' => '1.6.14',
 		'textdomain' => 'profeed',
 		'attributes' => array(
 			'companyUrl' => array(

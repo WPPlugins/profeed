@@ -2,9 +2,9 @@
 Contributors: accomplicehq
 Tags: linkedin, linkedin feed, linkedin posts, linkedin company, company feed
 Requires at least: 5.8
-Tested up to: 7.1
+Tested up to: 7.1.2
 Requires PHP: 7.0
-Stable tag: 1.6.13
+Stable tag: 1.6.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -160,6 +160,11 @@ Terms: https://freemius.com/terms/
 
 == Changelog ==
 
+= 1.6.14 =
+
+- Fixed a block recovery prompt when inserting the included LinkedIn feed patterns.
+- Updated WordPress compatibility information to 7.1.2.
+
 = 1.6.13 =
 
 - Updated supported LinkedIn Page types: Company and Showcase Pages remain supported, while School Pages are not supported yet.
@@ -257,6 +262,10 @@ Terms: https://freemius.com/terms/
 - Security update.
 
 == Upgrade Notice ==
+
+= 1.6.14 =
+
+Fixes block recovery prompts for newly inserted feed patterns and updates WordPress compatibility information to 7.1.2.
 
 = 1.6.13 =
 

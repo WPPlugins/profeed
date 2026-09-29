@@ -5,7 +5,7 @@
  * Description:       Display posts from LinkedIn Company and Showcase Pages in a customizable feed.
  * Requires at least: 5.8
  * Requires PHP:      7.0
- * Version:           1.6.13
+ * Version:           1.6.14
  * Author:            ProFeed Team
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -274,7 +274,7 @@ if ( !function_exists( 'profeedwp_fs' ) ) {
 }
 // Define plugin constants
 if ( !defined( 'PROFEEDWP_VERSION' ) ) {
-    define( 'PROFEEDWP_VERSION', '1.6.13' );
+    define( 'PROFEEDWP_VERSION', '1.6.14' );
 }
 if ( !function_exists( 'profeedwp_get_active_package_conflicts' ) ) {
     function profeedwp_get_active_package_conflicts(  $current_file  ) {
@@ -545,7 +545,12 @@ if ( !function_exists( 'profeedwp_plugin_info_sections' ) ) {
 <li>Basic styling controls for images, dates, text, columns, and image aspect ratio</li>
 <li>Local feed caching through WordPress transients</li>
 </ul>',
-            'changelog'   => '<h4>1.6.13</h4>
+            'changelog'   => '<h4>1.6.14</h4>
+<ul>
+<li>Fixed a block recovery prompt when inserting the included LinkedIn feed patterns.</li>
+<li>Updated WordPress compatibility information to 7.1.2.</li>
+</ul>
+<h4>1.6.13</h4>
 <ul>
 <li>Temporarily disabled LinkedIn School Page inputs because LinkedIn does not reliably expose School feeds to anonymous server requests.</li>
 <li>Clarified throughout the plugin that Company and Showcase Pages remain supported while School Pages are not supported yet.</li>
@@ -676,7 +681,7 @@ if ( !function_exists( 'profeedwp_plugin_info_fallback' ) ) {
         $data->author = 'ProFeed Team';
         $data->requires = '5.8';
         $data->requires_php = '7.0';
-        $data->tested = '7.1';
+        $data->tested = '7.1.2';
         $data->sections = profeedwp_plugin_info_sections();
         return $data;
     }

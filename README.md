@@ -4,7 +4,7 @@ A WordPress plugin that displays posts from LinkedIn Company and Showcase Pages 
 
 ## Version
 
-Current: 1.6.13
+Current: 1.6.14
 
 ## Features
 
@@ -80,15 +80,20 @@ Terms: https://profeedwp.com/terms-and-conditions/
 
 ## Changelog
 
+### 1.6.14
+
+- Fixed a block recovery prompt when inserting the included LinkedIn feed patterns.
+- Updated WordPress compatibility information to 7.1.2.
+
 ### 1.6.13
 
-- Temporarily disabled LinkedIn School Page inputs because LinkedIn does not reliably expose School feeds to anonymous server requests.
-- Clarified throughout the plugin that Company and Showcase Pages remain supported while School Pages are not supported yet.
+- Updated supported LinkedIn Page types: Company and Showcase Pages remain supported, while School Pages are not supported yet.
+- Improved guidance when entering LinkedIn Page URLs.
 
 ### 1.6.12
 
-- Added initial LinkedIn School Page URL handling and feed-card parsing.
-- Improved LinkedIn Page URL normalization and author-name fallbacks.
+- Improved LinkedIn Page URL compatibility.
+- Improved page-name display in the editor and frontend.
 
 ### 1.6.11
 
