@@ -72,7 +72,9 @@ Custom styling:
 
 ## Refreshing the Feed
 
-The shortcode loads the same frontend script and REST proxy as the block. Feed data is cached by the plugin and refreshes automatically when the cache expires.
+The shortcode shares the block's local feed cache and frontend behavior. Cached posts are included in the initial page HTML. Expired cache refreshes in the background while existing posts stay visible; a feed without usable cached data loads through the local REST proxy in the browser. Feed data refreshes automatically when the cache expires.
+
+Server rendering is enabled by default. To restore browser loading, turn off **Show cached feeds immediately** under **Settings → ProFeed**, then clear page and asset caches. Existing shortcodes do not need editing.
 
 In the free plugin, feeds refresh automatically about every 12 hours. ProFeed Pro can use `refresh_interval` to tell the frontend how often to check for fresh data.
 

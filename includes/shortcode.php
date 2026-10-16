@@ -463,7 +463,7 @@ if (!function_exists('profeedwp_render_shortcode')) {
 			$attrs_html .= ' ' . $name . '="' . esc_attr((string) $value) . '"';
 		}
 
-		return sprintf(
+		$html = sprintf(
 			'<div class="%1$s"%2$s style="%3$s"><div class="profeedwp-feed-container"><div class="profeedwp-feed-loading"><div class="profeedwp-feed-spinner"></div><p>%4$s</p></div><div class="profeedwp-feed-error" style="display:none"><p>%5$s</p></div><div class="profeedwp-feed-posts" style="display:none"></div></div></div>',
 			esc_attr(implode(' ', array_filter($classes))),
 			$attrs_html,
@@ -471,6 +471,7 @@ if (!function_exists('profeedwp_render_shortcode')) {
 			esc_html__('Loading LinkedIn posts...', 'profeed'),
 			esc_html__('Oops! Something went wrong while fetching our awesome LinkedIn posts. Mind giving it another try?', 'profeed')
 		);
+		return profeedwp_render_cached_feed($html);
 	}
 }
 

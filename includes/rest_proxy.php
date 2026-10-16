@@ -636,11 +636,26 @@ if (!function_exists('profeedwp_refresh_feed_cache_event')) {
 
 add_action('profeedwp_refresh_feed_cache', 'profeedwp_refresh_feed_cache_event', 10, 4);
 
+/** Public freshness metadata only; the feed JSON and cache key stay unchanged. */
+function profeedwp_feed_cache_metadata($data, $entry = null)
+{
+	return array(
+		'cached_at' => $entry && isset($entry['cached_at']) ? (int) $entry['cached_at'] : 0,
+		'fresh_until' => $entry && isset($entry['fresh_until']) ? (int) $entry['fresh_until'] : 0,
+		'content_hash' => hash('sha256', (string) wp_json_encode($data)),
+	);
+}
+
 if (!function_exists('profeedwp_feed_cache_response')) {
-	function profeedwp_feed_cache_response($data, $status, $cache_status, $refresh_status = null)
+	function profeedwp_feed_cache_response($data, $status, $cache_status, $refresh_status = null, $entry = null)
 	{
 		$resp = new WP_REST_Response($data, $status);
 		$resp->header('X-ProFeedWP-Cache', $cache_status);
+		$metadata = profeedwp_feed_cache_metadata($data, $entry);
+		$resp->header('X-ProFeedWP-Cached-At', (string) $metadata['cached_at']);
+		$resp->header('X-ProFeedWP-Fresh-Until', (string) $metadata['fresh_until']);
+		$resp->header('X-ProFeedWP-Content-Hash', $metadata['content_hash']);
+		$resp->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
 
 		if (!empty($refresh_status)) {
 			$resp->header('X-ProFeedWP-Refresh', $refresh_status);
@@ -669,17 +684,17 @@ if (!function_exists('profeedwp_handle_feed_request')) {
 
 		if (!$no_cache && $cache_entry !== null) {
 			if (!empty($cache_entry['is_fresh'])) {
-				return profeedwp_feed_cache_response($cache_entry['data'], 200, 'HIT');
+				return profeedwp_feed_cache_response($cache_entry['data'], 200, 'HIT', null, $cache_entry);
 			}
 
 			$refresh_status = profeedwp_schedule_feed_cache_refresh($cache_key, $endpoint, $query, $company_url);
-			return profeedwp_feed_cache_response($cache_entry['data'], 200, 'STALE', $refresh_status);
+			return profeedwp_feed_cache_response($cache_entry['data'], 200, 'STALE', $refresh_status, $cache_entry);
 		}
 
 		$result = profeedwp_fetch_feed_from_upstream($endpoint, $query);
 		if (is_wp_error($result)) {
 			if ($cache_entry !== null) {
-				return profeedwp_feed_cache_response($cache_entry['data'], 200, 'STALE');
+				return profeedwp_feed_cache_response($cache_entry['data'], 200, 'STALE', null, $cache_entry);
 			}
 
 			$status = $result->get_error_data('status');
@@ -691,11 +706,11 @@ if (!function_exists('profeedwp_handle_feed_request')) {
 
 		if (200 === $code && profeedwp_is_successful_feed_data($data)) {
 			profeedwp_store_feed_cache($company_url, $cache_key, $endpoint, $query, $data, $ttl);
-			return profeedwp_feed_cache_response($data, 200, $no_cache ? 'BYPASS' : 'MISS');
+			return profeedwp_feed_cache_response($data, 200, $no_cache ? 'BYPASS' : 'MISS', null, $ttl > 0 ? profeedwp_cache_get_entry($cache_key) : null);
 		}
 
 		if ($cache_entry !== null) {
-			return profeedwp_feed_cache_response($cache_entry['data'], 200, 'STALE');
+			return profeedwp_feed_cache_response($cache_entry['data'], 200, 'STALE', null, $cache_entry);
 		}
 
 		return profeedwp_feed_cache_response($data, $code ?: 200, $no_cache ? 'BYPASS' : 'MISS');

@@ -1,10 +1,38 @@
 import Swiper from "swiper";
 import { FreeMode, Scrollbar } from "swiper/modules";
 
-document.addEventListener("DOMContentLoaded", function () {
+function initializeProfeed() {
   const INIT_ATTR = "data-profeedwp-initialized";
   const clientSettings = window.profeedwpSettings || {};
   const isPremiumPackage = !!clientSettings.isPremiumPackage;
+  const pendingRequests = new Map();
+  const lifecycles = new Map();
+  const interactionCleanups = new WeakMap();
+
+  function listen(owner, target, type, callback, options) {
+    target.addEventListener(type, callback, options);
+    const cleanups = interactionCleanups.get(owner) || [];
+    cleanups.push(() => target.removeEventListener(type, callback, options));
+    interactionCleanups.set(owner, cleanups);
+  }
+
+  function cleanupInteractions(root) {
+    if (root.swiper) root.swiper.destroy(true, true);
+    [root, ...root.querySelectorAll("*")].forEach((node) => {
+      interactionCleanups.get(node)?.forEach((cleanup) => cleanup());
+      interactionCleanups.delete(node);
+    });
+  }
+
+  function safeUrl(value) {
+    if (typeof value !== "string" || !value.trim()) return "";
+    try {
+      const url = new URL(value, window.location.href);
+      return ["http:", "https:"].includes(url.protocol) ? value : "";
+    } catch {
+      return "";
+    }
+  }
   const fallbackFeedSmartUrl =
     "/wp-json/profeedwp/v1/linkedin/company-posts/smart";
   const freeLayouts = ["grid", "list"];
@@ -65,6 +93,28 @@ document.addEventListener("DOMContentLoaded", function () {
     return data;
   }
 
+  function requestFeed(url) {
+    if (!pendingRequests.has(url)) {
+      const pending = (async () => {
+        const response = await fetch(url, { cache: "no-store" });
+        const data = await parseFeedResponse(response);
+        if (!data?.success || !Array.isArray(data.posts) ||
+            data.posts.some((post) => !post || typeof post !== "object" || Array.isArray(post))) {
+          throw new Error("Invalid API response format");
+        }
+        return {
+          data,
+          cachedAt: response.headers.get("X-ProFeedWP-Cached-At") || "0",
+          freshUntil: response.headers.get("X-ProFeedWP-Fresh-Until") || "0",
+          hash: response.headers.get("X-ProFeedWP-Content-Hash") || JSON.stringify(data),
+          refresh: response.headers.get("X-ProFeedWP-Refresh"),
+        };
+      })().finally(() => pendingRequests.delete(url));
+      pendingRequests.set(url, pending);
+    }
+    return pendingRequests.get(url);
+  }
+
   function initAllFeeds(root = document) {
     root.querySelectorAll(".profeedwp-feed").forEach((feed) => {
       if (feed.getAttribute(INIT_ATTR) !== "true") initSingleFeed(feed);
@@ -86,7 +136,8 @@ document.addEventListener("DOMContentLoaded", function () {
       const words = cleanText.split(" ");
       if (words.length > limit) finalText = `${words.slice(0, limit).join(" ")}...`;
     } else if (cleanText.length > limit) {
-      finalText = `${cleanText.substring(0, limit)}...`;
+      const prefix = cleanText.substring(0, limit).replace(/[\uD800-\uDBFF]$/, "\uFFFD");
+      finalText = `${prefix}...`;
     }
 
     const lines = finalText.split("\n");
@@ -116,7 +167,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function getPostAvatarUrl(post) {
-    return post.company_avatar_url || "";
+    return safeUrl(post.company_avatar_url);
   }
 
   function getMediaItemUrl(item) {
@@ -154,7 +205,7 @@ document.addEventListener("DOMContentLoaded", function () {
       ? post.media_items
           .map((item) => ({
             isVideo: isVideoMediaItem(item, post),
-            url: getMediaItemUrl(item),
+            url: safeUrl(getMediaItemUrl(item)),
           }))
           .filter((item) => item.url)
       : [];
@@ -163,8 +214,8 @@ document.addEventListener("DOMContentLoaded", function () {
       return mediaItems;
     }
 
-    return post.image_url
-      ? [{ isVideo: Boolean(post.is_video), url: post.image_url }]
+    return safeUrl(post.image_url)
+      ? [{ isVideo: Boolean(post.is_video), url: safeUrl(post.image_url) }]
       : [];
   }
 
@@ -221,6 +272,8 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function initPostMediaCarousel(carousel, track, count, previousArrow, nextArrow, total) {
+    if (interactionCleanups.has(carousel)) return;
+    carousel.setAttribute("data-profeedwp-media-enhanced", "true");
     let currentIndex = 0;
 
     const getSlideWidth = () => {
@@ -268,28 +321,28 @@ document.addEventListener("DOMContentLoaded", function () {
       handleArrowAction(event, direction);
     };
 
-    carousel.addEventListener("dragstart", (event) => event.preventDefault());
-    previousArrow.addEventListener("pointerdown", handleArrowPointerDown, true);
-    nextArrow.addEventListener("pointerdown", handleArrowPointerDown, true);
-    previousArrow.addEventListener("pointerup", (event) =>
+    listen(carousel, carousel, "dragstart", (event) => event.preventDefault());
+    listen(carousel, previousArrow, "pointerdown", handleArrowPointerDown, true);
+    listen(carousel, nextArrow, "pointerdown", handleArrowPointerDown, true);
+    listen(carousel, previousArrow, "pointerup", (event) =>
       handleArrowPointerUp(event, -1),
     );
-    nextArrow.addEventListener("pointerup", (event) =>
+    listen(carousel, nextArrow, "pointerup", (event) =>
       handleArrowPointerUp(event, 1),
     );
-    previousArrow.addEventListener("click", stopArrowEvent, true);
-    nextArrow.addEventListener("click", stopArrowEvent, true);
-    previousArrow.addEventListener("keydown", (event) => {
+    listen(carousel, previousArrow, "click", stopArrowEvent, true);
+    listen(carousel, nextArrow, "click", stopArrowEvent, true);
+    listen(carousel, previousArrow, "keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
         handleArrowAction(event, -1);
       }
     });
-    nextArrow.addEventListener("keydown", (event) => {
+    listen(carousel, nextArrow, "keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
         handleArrowAction(event, 1);
       }
     });
-    window.addEventListener("resize", () => snapToIndex(currentIndex, false));
+    listen(carousel, window, "resize", () => snapToIndex(currentIndex, false));
     snapToIndex(0, false);
   }
 
@@ -324,15 +377,6 @@ document.addEventListener("DOMContentLoaded", function () {
       imageWrap.appendChild(previousArrow);
       imageWrap.appendChild(nextArrow);
 
-      initPostMediaCarousel(
-        carousel,
-        track,
-        count,
-        previousArrow,
-        nextArrow,
-        mediaItems.length,
-      );
-
       return imageWrap;
     }
 
@@ -342,11 +386,12 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function suppressDraggedPostLink(linkEl) {
+    if (interactionCleanups.has(linkEl)) return;
     let pointerStartX = 0;
     let pointerStartY = 0;
     let hasDraggedMedia = false;
 
-    linkEl.addEventListener(
+    listen(linkEl, linkEl,
       "pointerdown",
       (event) => {
         if (!event.target.closest(".profeedwp-feed-post-media-carousel")) {
@@ -360,7 +405,7 @@ document.addEventListener("DOMContentLoaded", function () {
       true,
     );
 
-    linkEl.addEventListener(
+    listen(linkEl, linkEl,
       "pointermove",
       (event) => {
         if (!event.target.closest(".profeedwp-feed-post-media-carousel")) {
@@ -376,7 +421,7 @@ document.addEventListener("DOMContentLoaded", function () {
       true,
     );
 
-    linkEl.addEventListener(
+    listen(linkEl, linkEl,
       "pointerup",
       () => {
         if (!hasDraggedMedia) {
@@ -390,7 +435,7 @@ document.addEventListener("DOMContentLoaded", function () {
       true,
     );
 
-    linkEl.addEventListener(
+    listen(linkEl, linkEl,
       "click",
       (event) => {
         if (!hasDraggedMedia) {
@@ -497,9 +542,6 @@ document.addEventListener("DOMContentLoaded", function () {
       imageEl.src = avatarUrl;
       imageEl.alt = "";
       imageEl.loading = "lazy";
-      imageEl.addEventListener("error", () => {
-        imageEl.style.display = "none";
-      });
       avatarEl.appendChild(imageEl);
     }
 
@@ -541,6 +583,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (options.showDate && post.date_published) {
         const dateEl = document.createElement("div");
         dateEl.className = "profeedwp-feed-post-date";
+        dateEl.dataset.date = post.date_published;
         dateEl.textContent = formatDate(post.date_published);
         metaEl.appendChild(dateEl);
       }
@@ -576,13 +619,68 @@ document.addEventListener("DOMContentLoaded", function () {
     postEl.appendChild(contentEl);
 
     const linkEl = document.createElement("a");
-    linkEl.href = post.post_url || "#";
+    linkEl.href = safeUrl(post.post_url) || "#";
     linkEl.target = "_blank";
     linkEl.rel = "noopener noreferrer";
     linkEl.className = "profeedwp-feed-post-link";
     linkEl.appendChild(postEl);
-    suppressDraggedPostLink(linkEl);
     return linkEl;
+  }
+
+  function enhancePosts(postsEl, options) {
+    postsEl.querySelectorAll(".profeedwp-feed-post-link").forEach(suppressDraggedPostLink);
+    postsEl.querySelectorAll(".profeedwp-feed-post-date[data-date]").forEach((dateEl) => {
+      dateEl.textContent = formatDate(dateEl.dataset.date);
+    });
+    postsEl.querySelectorAll(".profeedwp-feed-post-avatar img").forEach((imageEl) => {
+      if (interactionCleanups.has(imageEl)) return;
+      const hideBrokenAvatar = () => { imageEl.style.display = "none"; };
+      listen(imageEl, imageEl, "error", hideBrokenAvatar);
+      if (imageEl.complete && imageEl.naturalWidth === 0) hideBrokenAvatar();
+    });
+    postsEl.querySelectorAll(".profeedwp-feed-post-image--carousel").forEach((imageWrap) => {
+      const carousel = imageWrap.querySelector(".profeedwp-feed-post-media-carousel");
+      const track = imageWrap.querySelector(".profeedwp-feed-post-media-track");
+      const count = imageWrap.querySelector(".profeedwp-feed-post-media-count");
+      const previousArrow = imageWrap.querySelector(".profeedwp-feed-post-media-arrow--previous");
+      const nextArrow = imageWrap.querySelector(".profeedwp-feed-post-media-arrow--next");
+      if (carousel && track && count && previousArrow && nextArrow) {
+        initPostMediaCarousel(carousel, track, count, previousArrow, nextArrow, track.children.length);
+      }
+    });
+    if (options.layout !== "carousel" || postsEl.swiper || !postsEl.querySelector(".swiper-slide")) return;
+    postsEl.classList.add("swiper");
+    postsEl.classList.toggle("profeedwp-carousel--no-scrollbar", !options.carouselShowScrollbar);
+    const swiperOptions = {
+      modules: [FreeMode, Scrollbar],
+      slidesPerView: "auto",
+      spaceBetween: Math.max(0, options.gridGap),
+      freeMode: true,
+      freeModeSticky: false,
+      freeModeMinimumVelocity: 0.02,
+      freeModeMomentum: true,
+      freeModeMomentumBounce: false,
+      allowTouchMove: options.carouselDraggable,
+      noSwipingSelector:
+        ".profeedwp-feed-post-image--carousel, .profeedwp-feed-post-media-carousel, .profeedwp-feed-post-media-track",
+    };
+    if (options.carouselShowScrollbar) {
+      let scrollbar = postsEl.querySelector(":scope > .swiper-scrollbar");
+      if (!scrollbar) {
+        scrollbar = document.createElement("div");
+        scrollbar.className = "swiper-scrollbar";
+        postsEl.appendChild(scrollbar);
+      }
+      swiperOptions.scrollbar = { el: scrollbar, draggable: true };
+    }
+    try {
+      postsEl.swiper = new Swiper(postsEl, swiperOptions);
+      postsEl.style.overflow = options.carouselHideOverflow ? "hidden" : "visible";
+    } catch (_error) {
+      // Native scrolling still exposes the cached cards if enhancement fails.
+      postsEl.classList.remove("swiper-initialized");
+      postsEl.style.removeProperty("overflow");
+    }
   }
 
   function initSingleFeed(feed) {
@@ -655,109 +753,114 @@ document.addEventListener("DOMContentLoaded", function () {
     feed.style.setProperty("--columns-lg", options.columnsLg.toString());
     feed.style.setProperty("--lf-grid-gap", `${options.gridGap}px`);
 
-    async function fetchPosts() {
+    const container = feed.querySelector(".profeedwp-feed-container");
+    let settled = container?.dataset.profeedwpRendered === "true";
+    let freshUntil = Number(container?.dataset.freshUntil) || 0;
+    let contentHash = container?.dataset.contentHash || "";
+    let retryTimer = null;
+    let inFlight = false;
+    let disposed = false;
+    const freshnessEnabled = clientSettings.serverRenderEnabled !== false;
+
+    function renderPosts(data) {
+      let postsToDisplay = data.posts;
+      if (options.showOnlyWithImages) {
+        postsToDisplay = postsToDisplay.filter(postHasMedia);
+      }
+      postsToDisplay = postsToDisplay.slice(0, options.postsToShow);
+      // Build first so an invalid response cannot destroy a usable feed.
+      const fragment = document.createDocumentFragment();
+      const target = options.layout === "carousel" ? document.createElement("div") : fragment;
+      if (options.layout === "carousel") {
+        target.className = "swiper-wrapper";
+        fragment.appendChild(target);
+      }
+      postsToDisplay.forEach((post) => {
+        const card = createPostElement(post, options);
+        if (options.layout === "carousel") {
+          const slide = document.createElement("div");
+          slide.className = "swiper-slide";
+          slide.appendChild(card);
+          target.appendChild(slide);
+        } else {
+          target.appendChild(card);
+        }
+      });
+
+      cleanupInteractions(postsEl);
+      postsEl.replaceChildren();
+      postsEl.className = "profeedwp-feed-posts";
+      postsEl.style.removeProperty("overflow");
+      loadingEl.style.display = "none";
+      if (!postsToDisplay.length) {
+        postsEl.style.display = "none";
+        errorEl.style.display = "block";
+        const p = errorEl.querySelector("p");
+        if (p) p.textContent = "No LinkedIn posts found for this company.";
+        return;
+      }
+      postsEl.classList.add(`profeedwp-feed-${options.layout}`);
+      if (options.layout === "list" && options.listMediaLeft) {
+        postsEl.classList.add("profeedwp-feed-list--media-left");
+        if (options.listMediaLeftCover) postsEl.classList.add("profeedwp-feed-list--media-left-cover");
+      }
+      postsEl.appendChild(fragment);
+      postsEl.style.display = "";
+      errorEl.style.display = "none";
+      enhancePosts(postsEl, options);
+    }
+
+    async function fetchPosts(followup = false) {
+      if (disposed || inFlight) return;
+      inFlight = true;
       try {
         const url = buildFeedRequestUrl(apiUrl, {
           company_url: options.companyUrl,
           page_size: options.postsToShow,
         });
-        const response = await fetch(url);
-        const data = await parseFeedResponse(response);
-        if (!data.success || !Array.isArray(data.posts)) {
-          throw new Error("Invalid API response format");
+        const result = await requestFeed(url);
+        if (disposed) return;
+        if (!settled || result.hash !== contentHash) renderPosts(result.data);
+        settled = true;
+        freshUntil = Number(result.freshUntil) || 0;
+        contentHash = result.hash;
+        if (container) {
+          container.dataset.profeedwpRendered = "true";
+          container.dataset.cachedAt = result.cachedAt;
+          container.dataset.freshUntil = result.freshUntil;
+          container.dataset.contentHash = contentHash;
         }
-
-        loadingEl.style.display = "none";
-        errorEl.style.display = "none";
-        postsEl.replaceChildren();
-        postsEl.className = `profeedwp-feed-posts profeedwp-feed-${options.layout}`;
-
-        if (options.layout === "list" && options.listMediaLeft) {
-          postsEl.classList.add("profeedwp-feed-list--media-left");
-          if (options.listMediaLeftCover) {
-            postsEl.classList.add("profeedwp-feed-list--media-left-cover");
-          }
-        }
-
-        if (options.layout === "carousel") {
-          postsEl.classList.add("swiper", "profeedwp-carousel--no-scrollbar");
-          postsEl.style.overflow = options.carouselHideOverflow
-            ? "hidden"
-            : "visible";
-          const wrapper = document.createElement("div");
-          wrapper.className = "swiper-wrapper";
-          postsEl.appendChild(wrapper);
-        }
-
-        let postsToDisplay = data.posts;
-        if (options.showOnlyWithImages) {
-          postsToDisplay = postsToDisplay.filter((post) => postHasMedia(post));
-        }
-        postsToDisplay = postsToDisplay.slice(0, options.postsToShow);
-
-        if (!postsToDisplay.length) {
-          postsEl.style.display = "none";
-          errorEl.style.display = "block";
-          const p = errorEl.querySelector("p");
-          if (p) p.textContent = "No LinkedIn posts found for this company.";
-          return;
-        }
-
-        postsToDisplay.forEach((post) => {
-          const postEl = createPostElement(post, options);
-          if (options.layout === "carousel") {
-            const slideEl = document.createElement("div");
-            slideEl.className = "swiper-slide";
-            slideEl.appendChild(postEl);
-            postsEl.querySelector(".swiper-wrapper").appendChild(slideEl);
-          } else {
-            postsEl.appendChild(postEl);
-          }
-        });
-
-        postsEl.style.display = "";
-
-        if (options.layout === "carousel") {
-          if (postsEl.swiper) postsEl.swiper.destroy(true, true);
-          const swiperOptions = {
-            modules: [FreeMode, Scrollbar],
-            slidesPerView: "auto",
-            spaceBetween: Math.max(0, options.gridGap),
-            freeMode: true,
-            freeModeSticky: false,
-            freeModeMinimumVelocity: 0.02,
-            freeModeMomentum: true,
-            freeModeMomentumBounce: false,
-            allowTouchMove: options.carouselDraggable,
-            noSwipingSelector:
-              ".profeedwp-feed-post-image--carousel, .profeedwp-feed-post-media-carousel, .profeedwp-feed-post-media-track",
-          };
-
-          if (options.carouselShowScrollbar) {
-            const scrollbarEl = document.createElement("div");
-            scrollbarEl.className = "swiper-scrollbar";
-            postsEl.appendChild(scrollbarEl);
-            swiperOptions.scrollbar = {
-              el: ".swiper-scrollbar",
-              draggable: true,
-            };
-          }
-
-          postsEl.swiper = new Swiper(postsEl, swiperOptions);
+        if (!followup && !retryTimer && ["QUEUED", "LOCKED"].includes(result.refresh)) {
+          retryTimer = window.setTimeout(() => {
+            retryTimer = null;
+            fetchPosts(true);
+          }, 30000);
         }
       } catch (error) {
+        if (disposed || settled) return;
         loadingEl.style.display = "none";
         postsEl.style.display = "none";
         errorEl.style.display = "block";
         const p = errorEl.querySelector("p");
         if (p) p.textContent = getPublicFeedErrorMessage(error);
+      } finally {
+        inFlight = false;
       }
     }
 
-    fetchPosts();
-    if (options.refreshInterval > 0) {
-      setInterval(fetchPosts, options.refreshInterval * 1000);
-    }
+    if (settled) enhancePosts(postsEl, options);
+    const checkFreshness = () => {
+      if (!freshnessEnabled || !settled || freshUntil <= Date.now() / 1000) fetchPosts();
+    };
+    checkFreshness();
+    const interval = window.setInterval(checkFreshness, options.refreshInterval * 1000);
+    lifecycles.set(feed, () => {
+      disposed = true;
+      window.clearInterval(interval);
+      window.clearTimeout(retryTimer);
+      cleanupInteractions(postsEl);
+      feed.removeAttribute(INIT_ATTR);
+    });
   }
 
   initAllFeeds();
@@ -774,6 +877,12 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       });
     }
+    lifecycles.forEach((cleanup, feed) => {
+      if (!feed.isConnected) {
+        cleanup();
+        lifecycles.delete(feed);
+      }
+    });
   });
 
   try {
@@ -781,4 +890,10 @@ document.addEventListener("DOMContentLoaded", function () {
   } catch (_error) {
     // MutationObserver can fail if document.body is unavailable.
   }
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initializeProfeed, { once: true });
+} else {
+  initializeProfeed();
+}

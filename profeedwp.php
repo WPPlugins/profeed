@@ -5,7 +5,7 @@
  * Description:       Display posts from LinkedIn Company and Showcase Pages in a customizable feed.
  * Requires at least: 5.8
  * Requires PHP:      7.0
- * Version:           1.6.14
+ * Version:           1.6.15
  * Author:            ProFeed Team
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -274,7 +274,7 @@ if ( !function_exists( 'profeedwp_fs' ) ) {
 }
 // Define plugin constants
 if ( !defined( 'PROFEEDWP_VERSION' ) ) {
-    define( 'PROFEEDWP_VERSION', '1.6.14' );
+    define( 'PROFEEDWP_VERSION', '1.6.15' );
 }
 if ( !function_exists( 'profeedwp_get_active_package_conflicts' ) ) {
     function profeedwp_get_active_package_conflicts(  $current_file  ) {
@@ -441,6 +441,25 @@ if ( !function_exists( 'profeedwp_render_admin_page' ) ) {
 				<h2><?php 
         esc_html_e( 'Settings', 'profeed' );
         ?></h2>
+				<form method="post" action="<?php 
+        echo esc_url( admin_url( 'admin-post.php' ) );
+        ?>">
+					<input type="hidden" name="action" value="profeedwp_save_render_settings">
+					<?php 
+        wp_nonce_field( 'profeedwp_render_settings' );
+        ?>
+					<p><label><input type="checkbox" name="profeedwp_server_render_enabled" value="1" <?php 
+        checked( profeedwp_server_render_enabled() );
+        ?>> <?php 
+        esc_html_e( 'Show cached feeds immediately', 'profeed' );
+        ?></label></p>
+					<p class="description"><?php 
+        esc_html_e( 'Include cached posts when the page loads. Turn this off to load feeds in the browser. Clear your page cache after changing this setting.', 'profeed' );
+        ?></p>
+					<?php 
+        submit_button();
+        ?>
+				</form>
 				<p><?php 
         esc_html_e( 'ProFeed displays posts from LinkedIn Company and Showcase Pages through the local WordPress REST proxy and transient cache. LinkedIn School Pages are not supported yet.', 'profeed' );
         ?></p>
@@ -545,7 +564,14 @@ if ( !function_exists( 'profeedwp_plugin_info_sections' ) ) {
 <li>Basic styling controls for images, dates, text, columns, and image aspect ratio</li>
 <li>Local feed caching through WordPress transients</li>
 </ul>',
-            'changelog'   => '<h4>1.6.14</h4>
+            'changelog'   => '<h4>1.6.15</h4>
+<ul>
+<li>Display locally cached feed posts in the initial page HTML without waiting for an API request.</li>
+<li>Keep existing posts visible during background refreshes and temporary feed errors.</li>
+<li>Add a setting to restore browser loading without changing existing blocks or cached feeds.</li>
+<li>Verified compatibility with WordPress 7.1.3.</li>
+</ul>
+<h4>1.6.14</h4>
 <ul>
 <li>Fixed a block recovery prompt when inserting the included LinkedIn feed patterns.</li>
 <li>Updated WordPress compatibility information to 7.1.2.</li>
@@ -681,7 +707,7 @@ if ( !function_exists( 'profeedwp_plugin_info_fallback' ) ) {
         $data->author = 'ProFeed Team';
         $data->requires = '5.8';
         $data->requires_php = '7.0';
-        $data->tested = '7.1.2';
+        $data->tested = '7.1.3';
         $data->sections = profeedwp_plugin_info_sections();
         return $data;
     }
@@ -696,12 +722,13 @@ add_filter(
 if ( !function_exists( 'profeedwp_get_client_settings' ) ) {
     function profeedwp_get_client_settings() {
         return array(
-            'version'          => PROFEEDWP_VERSION,
-            'isPremiumPackage' => profeedwp_is_premium_package(),
-            'showProMarketing' => profeedwp_should_show_pro_marketing(),
-            'proFeaturesUrl'   => PROFEEDWP_PRO_FEATURES_URL,
-            'restBaseUrl'      => rest_url( 'profeedwp/v1/' ),
-            'feedSmartUrl'     => rest_url( 'profeedwp/v1/linkedin/company-posts/smart' ),
+            'version'             => PROFEEDWP_VERSION,
+            'isPremiumPackage'    => profeedwp_is_premium_package(),
+            'serverRenderEnabled' => profeedwp_server_render_enabled(),
+            'showProMarketing'    => profeedwp_should_show_pro_marketing(),
+            'proFeaturesUrl'      => PROFEEDWP_PRO_FEATURES_URL,
+            'restBaseUrl'         => rest_url( 'profeedwp/v1/' ),
+            'feedSmartUrl'        => rest_url( 'profeedwp/v1/linkedin/company-posts/smart' ),
         );
     }
 
@@ -746,7 +773,9 @@ add_action( 'init', function () {
     $DIR = untrailingslashit( plugin_dir_path( __FILE__ ) );
     $block_dir = "{$DIR}/build/blocks/profeedwp";
     if ( file_exists( $block_dir . '/block.json' ) && is_readable( $block_dir . '/block.json' ) ) {
-        register_block_type( $block_dir );
+        register_block_type( $block_dir, array(
+            'render_callback' => 'profeedwp_render_block',
+        ) );
     } else {
         // Show admin notice if build files are missing
         add_action( 'admin_notices', function () {

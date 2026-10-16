@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
  */
 if (!function_exists('profeedwp_register_block')) {
     function profeedwp_register_block() {
-        register_block_type(__DIR__, []);
+        register_block_type(__DIR__, array('render_callback' => 'profeedwp_render_block'));
     }
 }
 

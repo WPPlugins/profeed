@@ -44,11 +44,30 @@
     }
   }
   
-  .profeedwp-feed-posts {
-    display: none; // Initially hidden, shown by JavaScript
+  .profeedwp-feed-posts:empty {
+    display: none;
   }
   
   // Frontend-specific hover effects are now defined in individual theme files
+}
+
+// Cached carousels remain usable while JavaScript is delayed or unavailable.
+.profeedwp-feed .profeedwp-feed-posts.profeedwp-feed-carousel.swiper:not(.swiper-initialized) {
+  overflow-x: auto;
+
+  > .swiper-wrapper {
+    gap: var(--lf-grid-gap, 20px) !important;
+  }
+}
+
+.profeedwp-feed .profeedwp-feed-post .profeedwp-feed-post-image .profeedwp-feed-post-media-carousel:not([data-profeedwp-media-enhanced]) {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+
+  .profeedwp-feed-post-media-item {
+    scroll-snap-align: start;
+    touch-action: auto;
+  }
 }
 
 // Loading animation

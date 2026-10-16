@@ -7,7 +7,7 @@
   "icon": "rss",
   "description": "Display posts from LinkedIn Company and Showcase Pages in a customizable feed.",
   "keywords": ["linkedin", "feed", "social", "posts", "company", "showcase"],
-  "version": "1.6.14",
+  "version": "1.6.15",
   "textdomain": "profeed",
   "attributes": {
     "companyUrl": {

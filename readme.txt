@@ -2,9 +2,9 @@
 Contributors: accomplicehq
 Tags: linkedin, linkedin feed, linkedin posts, linkedin company, company feed
 Requires at least: 5.8
-Tested up to: 7.1.2
+Tested up to: 7.1.3
 Requires PHP: 7.0
-Stable tag: 1.6.14
+Stable tag: 1.6.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,6 +23,7 @@ See a live demo at [profeedwp.com/demo](https://profeedwp.com/demo/).
 = Features =
 
 - One LinkedIn Company or Showcase feed with up to 6 posts
+- SEO-friendly feeds with posts built into your page
 - Responsive Gutenberg block
 - Shortcode support for Classic Editor and popular page builders
 - Grid and list layouts
@@ -126,6 +127,10 @@ The free ProFeed plugin includes one LinkedIn Company or Showcase feed, up to 6 
 
 View [Pro features](https://profeedwp.com/pricing/).
 
+= Are ProFeedWP feeds SEO-friendly? =
+
+Yes. When cached posts are available, ProFeedWP includes them in your page’s HTML when it loads. Search engines can read the content without waiting for JavaScript. This works with both the block and shortcode.
+
 == External Services ==
 
 ProFeed connects to external services to retrieve and display public posts from LinkedIn Company and Showcase Pages.
@@ -159,6 +164,13 @@ Terms: https://freemius.com/terms/
 - profeedwp/profeedwp
 
 == Changelog ==
+
+= 1.6.15 =
+
+- Display cached feed posts in the initial page HTML without waiting for an API request.
+- Keep existing posts visible during background refreshes and temporary feed errors.
+- Add a setting to restore browser loading without changing existing blocks or cached feeds.
+- Verified compatibility with WordPress 7.1.3.
 
 = 1.6.14 =
 
@@ -262,6 +274,10 @@ Terms: https://freemius.com/terms/
 - Security update.
 
 == Upgrade Notice ==
+
+= 1.6.15 =
+
+Displays cached feeds immediately and keeps posts visible during background refreshes. Existing blocks do not need to be saved again. Clear page and asset caches after updating.
 
 = 1.6.14 =
 

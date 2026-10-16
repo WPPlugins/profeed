@@ -4,7 +4,7 @@ A WordPress plugin that displays posts from LinkedIn Company and Showcase Pages 
 
 ## Version
 
-Current: 1.6.14
+Current: 1.6.15
 
 ## Features
 
@@ -14,6 +14,9 @@ Current: 1.6.14
 - Additional layouts, more themes, faster refreshes, advanced styling, and agency use in Pro
 - Image, date, text, and engagement display toggles
 - Local feed caching through WordPress transients
+- Cached feed posts included in the initial page HTML, with background refresh and browser loading fallback
+
+Cached feeds display immediately by default. In **Settings → ProFeed**, turn off **Show cached feeds immediately** to restore browser loading. Clear page and asset caches after updating or changing this setting. Existing blocks and shortcodes do not need to be saved again.
 
 ## Installation
 
@@ -79,6 +82,13 @@ Privacy policy: https://profeedwp.com/privacy-policy/
 Terms: https://profeedwp.com/terms-and-conditions/
 
 ## Changelog
+
+### 1.6.15
+
+- Display cached feed posts in the initial page HTML without waiting for an API request.
+- Keep existing posts visible during background refreshes and temporary feed errors.
+- Add a setting to restore browser loading without changing existing blocks or cached feeds.
+- Verified compatibility with WordPress 7.1.3.
 
 ### 1.6.14
 

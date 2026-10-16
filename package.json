@@ -1,6 +1,6 @@
 {
   "name": "profeedwp",
-  "version": "1.6.14",
+  "version": "1.6.15",
   "description": "Display posts from LinkedIn Company and Showcase Pages in a customizable feed.",
   "author": "accomplice",
   "license": "GPL-2.0-or-later",
@@ -17,6 +17,8 @@
   ],
   "scripts": {
     "test:patterns": "node scripts/test-patterns.cjs",
+    "test:rendering": "node scripts/test-rendering.cjs",
+    "test:rendering:browser": "node scripts/test-rendering-browser.cjs",
     "build": "wp-scripts build --source-path=src/blocks --output-path=build/blocks --webpack-copy-php --blocks-manifest",
     "format": "wp-scripts format",
     "lint:css": "wp-scripts lint-style",
