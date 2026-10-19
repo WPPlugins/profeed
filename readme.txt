@@ -4,7 +4,7 @@ Tags: linkedin, linkedin feed, linkedin posts, linkedin company, company feed
 Requires at least: 5.8
 Tested up to: 7.1.3
 Requires PHP: 7.0
-Stable tag: 1.6.15
+Stable tag: 1.6.16
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -165,6 +165,11 @@ Terms: https://freemius.com/terms/
 
 == Changelog ==
 
+= 1.6.16 =
+
+- Fix excessive minimum card heights in the default theme when list layout uses an image aspect ratio.
+- Clarify shortcode options for horizontal lists and desktop column counts.
+
 = 1.6.15 =
 
 - Display cached feed posts in the initial page HTML without waiting for an API request.
@@ -274,6 +279,10 @@ Terms: https://freemius.com/terms/
 - Security update.
 
 == Upgrade Notice ==
+
+= 1.6.16 =
+
+Fixes excessive card heights in the default theme's list layout. For images beside text, use list_media_left="true". Clear page and asset caches after updating.
 
 = 1.6.15 =
 

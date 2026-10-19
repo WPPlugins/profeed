@@ -48,6 +48,10 @@ List layout:
 [profeedwp company_url="https://www.linkedin.com/company/ibm/" posts="6" layout="list" list_media_left="true"]
 ```
 
+Use `list_media_left="true"` to place images beside the text on screens at least 768px wide. Without this option, list cards stack their images above the text. Cards stack vertically on smaller screens in either case.
+
+For grid, masonry, and carousel layouts, set `columns_lg` to control columns on desktop screens at least 1024px wide. `columns` applies from 768px to 1023px, and `columns_sm` applies below 768px. For example, use `columns="2" columns_lg="2"` for two columns on both tablet and desktop.
+
 ## Pro Examples
 
 ProFeed Pro adds additional layouts, more themes, faster refreshes, and advanced styling controls.

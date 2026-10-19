@@ -50,9 +50,9 @@
   }
 
   // In list layout, allow natural heights (no forced min-height or aspect ratio)
-  &.profeedwp-feed-list .profeedwp-feed-post {
+  .profeedwp-feed-list .profeedwp-feed-post {
     height: auto;
     min-height: auto;
     aspect-ratio: unset;
   }
-} 
+}

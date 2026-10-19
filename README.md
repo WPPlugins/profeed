@@ -4,7 +4,7 @@ A WordPress plugin that displays posts from LinkedIn Company and Showcase Pages 
 
 ## Version
 
-Current: 1.6.15
+Current: 1.6.16
 
 ## Features
 
@@ -82,6 +82,11 @@ Privacy policy: https://profeedwp.com/privacy-policy/
 Terms: https://profeedwp.com/terms-and-conditions/
 
 ## Changelog
+
+### 1.6.16
+
+- Fix excessive minimum card heights in the default theme when list layout uses an image aspect ratio.
+- Clarify shortcode options for horizontal lists and desktop column counts.
 
 ### 1.6.15
 
