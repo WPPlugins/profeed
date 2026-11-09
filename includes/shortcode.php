@@ -217,6 +217,7 @@ if (!function_exists('profeedwp_shortcode_normalize_atts')) {
 			'show_date' => true,
 			'date' => '',
 			'show_text' => true,
+			'show_linkedin_logo' => '',
 			'text' => '',
 			'show_only_with_images' => false,
 			'only_images' => '',
@@ -307,6 +308,7 @@ if (!function_exists('profeedwp_shortcode_normalize_atts')) {
 			'show_images' => profeedwp_shortcode_bool(profeedwp_shortcode_get_alias($atts, array('images', 'show_images'), true), true),
 			'show_date' => profeedwp_shortcode_bool(profeedwp_shortcode_get_alias($atts, array('date', 'show_date'), true), true),
 			'show_text' => profeedwp_shortcode_bool(profeedwp_shortcode_get_alias($atts, array('text', 'show_text'), true), true),
+			'show_linkedin_logo' => $atts['show_linkedin_logo'] === '' || $atts['show_linkedin_logo'] === null ? null : profeedwp_shortcode_bool($atts['show_linkedin_logo']),
 			'show_only_with_images' => $is_premium_package && profeedwp_shortcode_bool(profeedwp_shortcode_get_alias($atts, array('only_images', 'show_only_with_images'), false), false),
 			'text_truncation_type' => $text_truncation_type,
 			'text_truncation_limit' => profeedwp_shortcode_int(profeedwp_shortcode_get_alias($atts, array('text_limit', 'text_truncation_limit'), 30), 30, 1),
@@ -459,6 +461,9 @@ if (!function_exists('profeedwp_render_shortcode')) {
 			'data-list-media-left-cover' => profeedwp_shortcode_bool_attr($atts['list_media_left_cover']),
 		);
 
+		if (is_bool($atts['show_linkedin_logo'])) {
+			$data_attrs['data-show-linkedin-logo'] = profeedwp_shortcode_bool_attr($atts['show_linkedin_logo']);
+		}
 		$attrs_html = '';
 		foreach ($data_attrs as $name => $value) {
 			$attrs_html .= ' ' . $name . '="' . esc_attr((string) $value) . '"';

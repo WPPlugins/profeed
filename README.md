@@ -4,7 +4,7 @@ A WordPress plugin that displays posts from LinkedIn Company and Showcase Pages 
 
 ## Version
 
-Current: 1.6.18
+Current: 1.6.19
 
 ## Features
 
@@ -83,6 +83,12 @@ Privacy policy: https://profeedwp.com/privacy-policy/
 Terms: https://profeedwp.com/terms-and-conditions/
 
 ## Changelog
+
+### 1.6.19
+
+- Add a Show LinkedIn Logo block toggle and show_linkedin_logo shortcode option in Free and Pro, preserving existing theme defaults.
+- Place enabled logos at the bottom right, opposite the date, in Default, Barebone, Gallery, and Vibrant.
+- Recover stale feeds when background refreshes cannot run, with improved refresh locking and retry backoff while keeping cached posts visible.
 
 ### 1.6.18
 

@@ -12,6 +12,7 @@ function createSave(columnCssUnit = '', legacyFontSize = false) {
       showImages,
       showDate,
       showText,
+      showLinkedInLogo,
       showLikeCount,
       showCommentCount,
       showOnlyWithImages,
@@ -72,6 +73,7 @@ function createSave(columnCssUnit = '', legacyFontSize = false) {
         data-show-images={showImages}
         data-show-date={showDate}
         data-show-text={showText}
+        data-show-linkedin-logo={showLinkedInLogo}
         data-show-like-count={effectiveShowLikeCount}
         data-show-comment-count={effectiveShowCommentCount}
         data-show-only-with-images={isPremiumPackage && showOnlyWithImages}

@@ -26,6 +26,7 @@ import React from "react";
 import ThemePreview from "./components/ThemePreview";
 import FlipPostsPreview from "./components/FlipPostsPreview";
 import { isFlipTheme } from "./flip-cards";
+import { linkedInPath, shouldShowLinkedInLogo, usesFooterLinkedInLogo } from "./linkedin-logo";
 import { getFeedErrorMessage as publicFeedErrorMessage } from "./feed-errors";
 import { getFontSizeStyles } from "./typography";
 
@@ -92,6 +93,7 @@ export default function Edit(props) {
     showImages,
     showDate,
     showText,
+    showLinkedInLogo,
     showLikeCount,
     showCommentCount,
     showOnlyWithImages,
@@ -128,6 +130,8 @@ export default function Edit(props) {
       ? theme || "default"
       : "default";
   const usesFlipCards = isFlipTheme(effectiveTheme);
+  const effectiveShowLinkedInLogo = shouldShowLinkedInLogo(showLinkedInLogo, effectiveTheme);
+  const showFooterLogo = effectiveShowLinkedInLogo && usesFooterLinkedInLogo(effectiveTheme);
   const isFan = effectiveTheme === "fan";
   const effectiveLayout =
     isPremiumPackage || freeLayouts.includes(layout || "grid")
@@ -398,7 +402,7 @@ export default function Edit(props) {
     >
       <path
         fill="currentColor"
-        d="M22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0zM7.114 20.452H3.559V9h3.555v11.452zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286z"
+        d={linkedInPath}
       />
     </svg>
   );
@@ -852,6 +856,11 @@ export default function Edit(props) {
               )}
             />
           )}
+          <ToggleControl
+            label={__("Show LinkedIn Logo", "profeed")}
+            checked={effectiveShowLinkedInLogo}
+            onChange={(value) => setAttributes({ showLinkedInLogo: value })}
+          />
           {!usesFlipCards && <>
           <ToggleControl
             label={__("Show Images", "profeed")}
@@ -1420,7 +1429,7 @@ export default function Edit(props) {
         )}
 
         {!loading && !scraping && posts.length > 0 && usesFlipCards && (
-          <FlipPostsPreview posts={posts} theme={effectiveTheme} count={effectivePostsToShow} layout={effectiveLayout} />
+          <FlipPostsPreview posts={posts} theme={effectiveTheme} count={effectivePostsToShow} layout={effectiveLayout} showLinkedInLogo={effectiveShowLinkedInLogo} />
         )}
         {!loading && !scraping && posts.length > 0 && !usesFlipCards && (
           <CarouselOrPosts
@@ -1462,6 +1471,39 @@ export default function Edit(props) {
                 const avatarUrl = getPostAvatarUrl(post);
                 const authorName = getPostAuthorName(post);
                 const avatarInitials = getAvatarInitials(authorName);
+                const postText = showText && post.text && (
+                  <div
+                    className={`profeedwp-feed-post-text${fontSizeSlug ? ` has-${fontSizeSlug}-font-size` : ""}`}
+                    style={postTextStyle}
+                  >
+                    {truncateText(post.text, hasImage)}
+                  </div>
+                );
+                const postMeta = (showDate || showLikeCount || showCommentCount) && (
+                  <div className="profeedwp-feed-post-meta">
+                    {showDate && post.date_published && (
+                      <div className="profeedwp-feed-post-date" style={postTextStyle}>
+                        {formatDate(post.date_published)}
+                      </div>
+                    )}
+                    {showLikeCount && (
+                      <span className="profeedwp-feed-post-likes" title={__("Likes", "profeed")}>
+                        👍
+                        <span className="profeedwp-count">
+                          {post.engagement_likes ?? post.likes ?? "-"}
+                        </span>
+                      </span>
+                    )}
+                    {showCommentCount && (
+                      <span className="profeedwp-feed-post-comments" title={__("Comments", "profeed")}>
+                        💬
+                        <span className="profeedwp-count">
+                          {post.engagement_comments ?? post.comments_count ?? "-"}
+                        </span>
+                      </span>
+                    )}
+                  </div>
+                );
 
                 return (
                   <div
@@ -1496,58 +1538,22 @@ export default function Edit(props) {
                                 />
                               )}
                             </div>
+                            {effectiveShowLinkedInLogo && <LinkedInLogo />}
+                          </div>
+                        )}
+                        {effectiveTheme !== "social" && effectiveShowLinkedInLogo && !showFooterLogo ? (
+                          <div className="profeedwp-feed-post-body">
+                            {postText}
                             <LinkedInLogo />
                           </div>
-                        )}
-                        {showText && post.text && (
-                          <div
-                            className={`profeedwp-feed-post-text${fontSizeSlug ? ` has-${fontSizeSlug}-font-size` : ""}`}
-                            style={postTextStyle}
-                          >
-                            {truncateText(post.text, hasImage)}
-                          </div>
-                        )}
+                        ) : postText}
 
-                        {(showDate || showLikeCount || showCommentCount) && (
-                          <div className="profeedwp-feed-post-meta">
-                            {showDate && post.date_published && (
-                              <div
-                                className="profeedwp-feed-post-date"
-                                style={postTextStyle}
-                              >
-                                {formatDate(post.date_published)}
-                              </div>
-                            )}
-                            {showLikeCount && (
-                              <span
-                                className="profeedwp-feed-post-likes"
-                                title={__("Likes", "profeed")}
-                              >
-                                <>
-                                  👍
-                                  <span className="profeedwp-count">
-                                    {post.engagement_likes ?? post.likes ?? "-"}
-                                  </span>
-                                </>
-                              </span>
-                            )}
-                            {showCommentCount && (
-                              <span
-                                className="profeedwp-feed-post-comments"
-                                title={__("Comments", "profeed")}
-                              >
-                                <>
-                                  💬
-                                  <span className="profeedwp-count">
-                                    {post.engagement_comments ??
-                                      post.comments_count ??
-                                      "-"}
-                                  </span>
-                                </>
-                              </span>
-                            )}
+                        {showFooterLogo ? (
+                          <div className="profeedwp-feed-post-footer">
+                            {postMeta}
+                            <LinkedInLogo />
                           </div>
-                        )}
+                        ) : postMeta}
                       </div>
                     </div>
                   </div>

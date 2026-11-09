@@ -1,8 +1,9 @@
 import { useEffect, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { createFlipCard, enhanceFlipCards, selectFlipPosts } from '../flip-cards';
+import { shouldShowLinkedInLogo } from '../linkedin-logo';
 
-export default function FlipPostsPreview({ posts, theme, count, layout }) {
+export default function FlipPostsPreview({ posts, theme, count, layout, showLinkedInLogo }) {
   const root = useRef(null);
   const activeLayout = theme === 'fan' ? 'fan' : layout;
   useEffect(() => {
@@ -14,7 +15,8 @@ export default function FlipPostsPreview({ posts, theme, count, layout }) {
       empty: __('No post text available.', 'profeed'),
       text: __('LinkedIn post text', 'profeed'),
     };
-    element.replaceChildren(...selected.map(post => createFlipCard(post, element.ownerDocument, labels)));
+    const showLogo = shouldShowLinkedInLogo(showLinkedInLogo, theme);
+    element.replaceChildren(...selected.map(post => createFlipCard(post, element.ownerDocument, labels, showLogo)));
     // The preview uses native scrolling; the public carousel receives Swiper enhancement.
     element.classList.toggle('profeedwp-editor-carousel', activeLayout === 'carousel');
     if (!selected.length)
@@ -28,6 +30,6 @@ export default function FlipPostsPreview({ posts, theme, count, layout }) {
       cleanup();
       element.removeEventListener('click', preventNavigation);
     };
-  }, [posts, theme, count, activeLayout]);
+  }, [posts, theme, count, activeLayout, showLinkedInLogo]);
   return <div ref={root} className={`profeedwp-feed-posts profeedwp-feed-${activeLayout}`} />;
 }

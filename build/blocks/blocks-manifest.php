@@ -17,7 +17,7 @@ return array(
 			'company',
 			'showcase'
 		),
-		'version' => '1.6.18',
+		'version' => '1.6.19',
 		'textdomain' => 'profeed',
 		'attributes' => array(
 			'companyUrl' => array(
@@ -39,6 +39,9 @@ return array(
 			'showText' => array(
 				'type' => 'boolean',
 				'default' => true
+			),
+			'showLinkedInLogo' => array(
+				'type' => 'boolean'
 			),
 			'showOnlyWithImages' => array(
 				'type' => 'boolean',

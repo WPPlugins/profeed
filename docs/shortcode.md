@@ -42,6 +42,16 @@ Hide images:
 [profeedwp company_url="https://www.linkedin.com/company/ibm/" images="false"]
 ```
 
+Show the LinkedIn logo:
+
+```text
+[profeedwp company_url="https://www.linkedin.com/company/ibm/" show_linkedin_logo="true"]
+```
+
+Use `show_linkedin_logo="false"` to hide it. When omitted, Social, Fan, and Flip show the logo and other themes hide it. The block editor's **Show LinkedIn Logo** toggle controls the same setting. It is available in Free and Pro and works independently of text visibility.
+
+In Default, Barebone, Gallery, and Vibrant, the logo appears at the bottom right, opposite the date. It stays at the bottom right when the date is hidden. Other themes retain their own logo placement.
+
 List layout:
 
 ```text
@@ -72,7 +82,7 @@ Flip theme (regular feed layouts):
 
 Flip supports `grid`, `list`, `carousel`, and `masonry` with the normal Pro post count (up to 99). Hover reveals the backside and leaving the card always restores the image. Clicking does not toggle or pin the card open. Keyboard focus also reveals the text; Escape returns to the image. On touchscreens, tap to read and tap outside to return to the image. List displays one column of complete cards; `list_media_left` and `list_media_left_cover` do not apply.
 
-Both themes skip posts without usable images and use only the first image or video thumbnail. The front contains only the image; the back contains full, scrollable post text and a compact header with the LinkedIn logo and an external-link icon. There are no visible action buttons or text links. They always show images and full text, ignoring image/text visibility, truncation, date, engagement, and `only_images` settings. Existing settings are preserved when switching themes. Colors, font size, and corner radius still apply. Filtering happens within the existing fetched response, so fewer cards may appear; no additional pages are requested. Cached content remains readable without JavaScript.
+Both themes skip posts without usable images and use only the first image or video thumbnail. The front contains only the image; the back contains full, scrollable post text and a compact header with the LinkedIn logo and an external-link icon. Set `show_linkedin_logo="false"` to hide the logo while keeping the external-link icon. There are no visible action buttons or text links. They always show images and full text, ignoring image/text visibility, truncation, date, engagement, and `only_images` settings. Existing settings are preserved when switching themes. Colors, font size, and corner radius still apply. Filtering happens within the existing fetched response, so fewer cards may appear; no additional pages are requested. Cached content remains readable without JavaScript.
 
 Carousel layout:
 
@@ -120,6 +130,7 @@ Administrators can also refresh a feed from WordPress Admin > Settings > ProFeed
 | `images` | `show_images` | `true`, `false` | `true` | Show or hide post images. |
 | `date` | `show_date` | `true`, `false` | `true` | Show or hide post dates. |
 | `text` | `show_text` | `true`, `false` | `true` | Show or hide post text. |
+| `show_linkedin_logo` | — | `true`, `false` | Theme default | Show or hide the LinkedIn logo. Defaults to shown in Social, Fan, and Flip, and hidden in other themes. |
 | `only_images` | `show_only_with_images` | `true`, `false` | `false` | Pro-only. Only show posts that have media. |
 | `text_truncation_type` | none | `words`, `characters` | `words` | How post text should be shortened. |
 | `text_limit` | `text_truncation_limit` | Integer, minimum `1` | `30` | Text limit when a post has media, measured using `text_truncation_type`. |

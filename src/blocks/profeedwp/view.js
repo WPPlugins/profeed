@@ -2,6 +2,7 @@ import Swiper from "swiper";
 import { FreeMode, Scrollbar } from "swiper/modules";
 import { isFlipTheme, selectFlipPosts, createFlipCard, enhanceFlipCards } from "./flip-cards";
 import { getFontSizeStyles } from "./typography";
+import { createLinkedInLogo, shouldShowLinkedInLogo, usesFooterLinkedInLogo } from "./linkedin-logo";
 
 function initializeProfeed() {
   const INIT_ATTR = "data-profeedwp-initialized";
@@ -506,26 +507,7 @@ function initializeProfeed() {
       .join("");
   }
 
-  function createLinkedInLogoElement() {
-    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    icon.setAttribute("class", "profeedwp-feed-linkedin-logo");
-    icon.setAttribute("viewBox", "0 0 24 24");
-    icon.setAttribute("aria-label", "LinkedIn");
-    icon.setAttribute("role", "img");
-    icon.setAttribute("focusable", "false");
-
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("fill", "currentColor");
-    path.setAttribute(
-      "d",
-      "M22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0zM7.114 20.452H3.559V9h3.555v11.452zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286z",
-    );
-    icon.appendChild(path);
-
-    return icon;
-  }
-
-  function createSocialHeaderElement(post) {
+  function createSocialHeaderElement(post, showLinkedInLogo) {
     const headerEl = document.createElement("div");
     headerEl.className = "profeedwp-feed-post-social-header";
 
@@ -550,13 +532,13 @@ function initializeProfeed() {
     }
 
     headerEl.appendChild(avatarEl);
-    headerEl.appendChild(createLinkedInLogoElement());
+    if (showLinkedInLogo) headerEl.appendChild(createLinkedInLogo());
 
     return headerEl;
   }
 
   function createPostElement(post, options) {
-    if (isFlipTheme(options.theme)) return createFlipCard(post, document, clientSettings.flipLabels);
+    if (isFlipTheme(options.theme)) return createFlipCard(post, document, clientSettings.flipLabels, options.showLinkedInLogo);
     const postEl = document.createElement("div");
     postEl.className = "profeedwp-feed-post";
     const mediaItems = options.showImages ? getPostMediaItems(post) : [];
@@ -571,16 +553,26 @@ function initializeProfeed() {
     contentEl.className = "profeedwp-feed-post-content";
 
     if (options.theme === "social") {
-      contentEl.appendChild(createSocialHeaderElement(post));
+      contentEl.appendChild(createSocialHeaderElement(post, options.showLinkedInLogo));
     }
 
+    const showFooterLogo = options.showLinkedInLogo && usesFooterLinkedInLogo(options.theme);
+    const bodyEl = options.theme !== "social" && options.showLinkedInLogo && !showFooterLogo
+      ? document.createElement("div") : contentEl;
+    if (bodyEl !== contentEl) bodyEl.className = "profeedwp-feed-post-body";
     if (options.showText && post.text) {
       const textEl = document.createElement("div");
       textEl.className = "profeedwp-feed-post-text";
       appendTruncatedText(textEl, post.text, hasMedia, options);
-      contentEl.appendChild(textEl);
+      bodyEl.appendChild(textEl);
+    }
+    if (bodyEl !== contentEl) {
+      bodyEl.appendChild(createLinkedInLogo());
+      contentEl.appendChild(bodyEl);
     }
 
+    const footerEl = showFooterLogo ? document.createElement("div") : contentEl;
+    if (showFooterLogo) footerEl.className = "profeedwp-feed-post-footer";
     if (options.showDate || options.showLikeCount || options.showCommentCount) {
       const metaEl = document.createElement("div");
       metaEl.className = "profeedwp-feed-post-meta";
@@ -618,7 +610,11 @@ function initializeProfeed() {
         metaEl.appendChild(commentsEl);
       }
 
-      contentEl.appendChild(metaEl);
+      footerEl.appendChild(metaEl);
+    }
+    if (showFooterLogo) {
+      footerEl.appendChild(createLinkedInLogo());
+      contentEl.appendChild(footerEl);
     }
 
     postEl.appendChild(contentEl);
@@ -750,6 +746,10 @@ function initializeProfeed() {
       gridGap: parseInt(feed.dataset.gridGap, 10) || 20,
     };
 
+    options.showLinkedInLogo = shouldShowLinkedInLogo(
+      feed.hasAttribute("data-show-linkedin-logo") ? feed.dataset.showLinkedinLogo === "true" : undefined,
+      options.theme,
+    );
     if (options.theme === "fan") options.layout = "fan";
     if (isFlipTheme(options.theme)) options.listMediaLeft = options.listMediaLeftCover = false;
 

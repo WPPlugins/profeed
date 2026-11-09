@@ -391,6 +391,63 @@
     z-index: 1;
   }
   
+  .profeedwp-feed-post-body {
+    align-items: flex-start;
+    color: var(--lf-text-color);
+    display: flex;
+    flex: 1;
+    gap: 8px;
+    min-width: 0;
+
+    .profeedwp-feed-post-text {
+      min-width: 0;
+    }
+
+    > .profeedwp-feed-linkedin-logo {
+      color: inherit;
+      flex: 0 0 20px;
+      height: 20px;
+      margin-inline-start: auto;
+      width: 20px;
+    }
+  }
+
+  .profeedwp-feed-post-footer {
+    align-items: center;
+    color: var(--lf-text-color);
+    display: flex;
+    gap: 12px;
+    margin-top: auto;
+
+    .profeedwp-feed-post-meta {
+      flex: 1;
+      flex-wrap: wrap;
+      margin: 0;
+      min-width: 0;
+      text-align: left;
+
+      .profeedwp-feed-post-date {
+        margin: 0;
+      }
+    }
+
+    > .profeedwp-feed-linkedin-logo {
+      color: inherit;
+      flex: 0 0 20px;
+      height: 20px;
+      margin-inline-start: auto;
+      width: 20px;
+    }
+  }
+
+  .profeedwp-feed--gallery &,
+  .profeedwp-feed--modern & {
+    .profeedwp-feed-post-body,
+    .profeedwp-feed-post-footer {
+      color: inherit;
+    }
+  }
+
   .profeedwp-feed-post-text {
     font-size: var(--lf-font-size-text-with-image, var(--lf-font-size-base));
     line-height: var(--lf-line-height-base);

@@ -4,7 +4,7 @@ Tags: linkedin, linkedin feed, linkedin posts, linkedin company, company feed
 Requires at least: 5.8
 Tested up to: 7.1.4
 Requires PHP: 7.0
-Stable tag: 1.6.18
+Stable tag: 1.6.19
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -165,6 +165,12 @@ Terms: https://freemius.com/terms/
 
 == Changelog ==
 
+= 1.6.19 =
+
+- Add a Show LinkedIn Logo block toggle and show_linkedin_logo shortcode option in Free and Pro, preserving existing theme defaults.
+- Place enabled logos at the bottom right, opposite the date, in Default, Barebone, Gallery, and Vibrant.
+- Recover stale feeds when background refreshes cannot run, with improved refresh locking and retry backoff while keeping cached posts visible.
+
 = 1.6.18 =
 
 - Fix inspector font sizes across all themes, including Default, Fan, and Flip.
@@ -294,6 +300,9 @@ Terms: https://freemius.com/terms/
 - Security update.
 
 == Upgrade Notice ==
+
+= 1.6.19 =
+Adds LinkedIn logo visibility controls and recovers feeds stalled by unavailable background refreshes. Existing theme defaults are preserved. Clear page and asset caches after updating.
 
 = 1.6.18 =
 Fixes font-size controls for all themes. Existing saved feeds pick up their configured size after updating. Clear page and asset caches after updating.

@@ -362,6 +362,22 @@ if (!function_exists('profeedwp_cache_lock_key')) {
 	}
 }
 
+/** Claim a short-lived lock across requests, including sites without an external cache. */
+function profeedwp_acquire_feed_cache_lock($lock_key, $ttl = 300)
+{
+	if (wp_using_ext_object_cache()) {
+		return wp_cache_add($lock_key, 1, 'transient', $ttl);
+	}
+	if (false !== get_transient($lock_key)) {
+		return false;
+	}
+	// Insert the value atomically. Write its expiry first so an interrupted request
+	// cannot leave a permanent lock. Contenders cannot replace an existing value.
+	update_option('_transient_timeout_' . $lock_key, time() + $ttl, false);
+	// A constant value also makes add_option's duplicate-key update a no-op.
+	return add_option('_transient_' . $lock_key, 1, '', false);
+}
+
 if (!function_exists('profeedwp_cache_envelope')) {
 	function profeedwp_cache_envelope($data, $ttl)
 	{
@@ -563,17 +579,19 @@ if (!function_exists('profeedwp_schedule_feed_cache_refresh')) {
 		}
 
 		$args = array($cache_key, $endpoint, is_array($query) ? $query : array(), $company_url);
-		if (function_exists('wp_next_scheduled') && wp_next_scheduled('profeedwp_refresh_feed_cache', $args)) {
+		$next_run = function_exists('wp_next_scheduled') ? wp_next_scheduled('profeedwp_refresh_feed_cache', $args) : false;
+		if ($next_run) {
+			// An existing event is only queued work, not proof that a worker is running.
+			if ($next_run <= time() && function_exists('spawn_cron')) {
+				spawn_cron(time());
+			}
 			return 'LOCKED';
 		}
 
 		$lock_key = profeedwp_cache_lock_key($cache_key);
-		if (get_transient($lock_key)) {
+		if (!profeedwp_acquire_feed_cache_lock($lock_key)) {
 			return 'LOCKED';
 		}
-
-		$lock_ttl = defined('MINUTE_IN_SECONDS') ? 5 * MINUTE_IN_SECONDS : 300;
-		set_transient($lock_key, time(), $lock_ttl);
 
 		$scheduled = wp_schedule_single_event(time(), 'profeedwp_refresh_feed_cache', $args);
 		if (!$scheduled) {
@@ -687,6 +705,19 @@ if (!function_exists('profeedwp_handle_feed_request')) {
 		if (!$no_cache && $cache_entry !== null) {
 			if (!empty($cache_entry['is_fresh'])) {
 				return profeedwp_feed_cache_response($cache_entry['data'], 200, 'HIT', null, $cache_entry);
+			}
+
+			// Give cron five minutes to revalidate normally, then let a REST request
+			// recover an abandoned refresh. Rendering remains cache-only, and failed
+			// attempts retain both the usable feed and a five-minute retry backoff.
+			$lock_key = profeedwp_cache_lock_key($cache_key);
+			if ($cache_entry['fresh_until'] <= time() - 300 && profeedwp_acquire_feed_cache_lock($lock_key)) {
+				$result = profeedwp_fetch_feed_from_upstream($endpoint, $query);
+				if (!is_wp_error($result) && 200 === (int) $result['code'] && profeedwp_is_successful_feed_data($result['data'])) {
+					profeedwp_store_feed_cache($company_url, $cache_key, $endpoint, $query, $result['data'], $ttl);
+					delete_transient($lock_key);
+					return profeedwp_feed_cache_response($result['data'], 200, 'REVALIDATED', null, profeedwp_cache_get_entry($cache_key));
+				}
 			}
 
 			$refresh_status = profeedwp_schedule_feed_cache_refresh($cache_key, $endpoint, $query, $company_url);

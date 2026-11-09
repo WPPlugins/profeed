@@ -1,8 +1,7 @@
 // Shared by the editor preview and browser renderer. No framework or animation dependency.
-export const isFlipTheme = theme => theme === 'fan' || theme === 'flip';
+import { createLinkedInLogo } from './linkedin-logo';
 
-export const linkedInPath =
-  'M22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0zM7.114 20.452H3.559V9h3.555v11.452zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286z';
+export const isFlipTheme = theme => theme === 'fan' || theme === 'flip';
 
 export function safeFlipUrl(value) {
   if (typeof value !== 'string' || !/^https?:\/\/[^\s]+$/i.test(value)) return '';
@@ -41,7 +40,7 @@ export function selectFlipPosts(posts, theme, count) {
   return posts.filter(post => getFlipImage(post)).slice(0, limit);
 }
 
-export function createFlipCard(post, doc = document, labels = {}) {
+export function createFlipCard(post, doc = document, labels = {}, showLinkedInLogo = true) {
   const strings = {
     open: 'Read LinkedIn post',
     link: 'View on LinkedIn',
@@ -69,22 +68,12 @@ export function createFlipCard(post, doc = document, labels = {}) {
   open.setAttribute('aria-expanded', 'false');
   front.append(image, open);
   const back = element('div', 'profeedwp-flip-face profeedwp-flip-back');
-  const logo = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  logo.setAttribute('class', 'profeedwp-feed-linkedin-logo');
-  logo.setAttribute('viewBox', '0 0 24 24');
-  logo.setAttribute('aria-label', 'LinkedIn');
-  logo.setAttribute('role', 'img');
-  logo.setAttribute('focusable', 'false');
-  const path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('fill', 'currentColor');
-  path.setAttribute('d', linkedInPath);
-  logo.append(path);
   const text = element('div', 'profeedwp-flip-text', String(post.text || '').trim() || strings.empty);
   text.tabIndex = 0;
   text.setAttribute('role', 'region');
   text.setAttribute('aria-label', strings.text);
   const header = element('div', 'profeedwp-flip-header');
-  header.append(logo);
+  if (showLinkedInLogo) header.append(createLinkedInLogo(doc));
   const url = safeFlipUrl(post.post_url);
   if (url) {
     const link = element('a', 'profeedwp-flip-link');
@@ -109,7 +98,8 @@ export function createFlipCard(post, doc = document, labels = {}) {
     link.append(icon);
     header.append(link);
   }
-  back.append(header, text);
+  if (header.childNodes.length) back.append(header);
+  back.append(text);
   inner.append(front, back);
   card.append(inner);
   return card;

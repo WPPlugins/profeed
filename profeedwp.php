@@ -5,7 +5,7 @@
  * Description:       Display posts from LinkedIn Company and Showcase Pages in a customizable feed.
  * Requires at least: 5.8
  * Requires PHP:      7.0
- * Version:           1.6.18
+ * Version:           1.6.19
  * Author:            ProFeed Team
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -274,7 +274,7 @@ if ( !function_exists( 'profeedwp_fs' ) ) {
 }
 // Define plugin constants
 if ( !defined( 'PROFEEDWP_VERSION' ) ) {
-    define( 'PROFEEDWP_VERSION', '1.6.18' );
+    define( 'PROFEEDWP_VERSION', '1.6.19' );
 }
 if ( !function_exists( 'profeedwp_get_active_package_conflicts' ) ) {
     function profeedwp_get_active_package_conflicts(  $current_file  ) {
@@ -564,7 +564,13 @@ if ( !function_exists( 'profeedwp_plugin_info_sections' ) ) {
 <li>Basic styling controls for images, dates, text, columns, and image aspect ratio</li>
 <li>Local feed caching through WordPress transients</li>
 </ul>',
-            'changelog'   => '<h4>1.6.18</h4>
+            'changelog'   => '<h4>1.6.19</h4>
+<ul>
+<li>Add a Show LinkedIn Logo block toggle and show_linkedin_logo shortcode option in Free and Pro, preserving existing theme defaults.</li>
+<li>Place enabled logos at the bottom right, opposite the date, in Default, Barebone, Gallery, and Vibrant.</li>
+<li>Recover stale feeds when background refreshes cannot run, with improved refresh locking and retry backoff while keeping cached posts visible.</li>
+</ul>
+<h4>1.6.18</h4>
 <ul>
 <li>Fix inspector font sizes across all themes, including Default, Fan, and Flip.</li>
 <li>Preserve CSS units and responsive theme presets when saving and reopening blocks.</li>
