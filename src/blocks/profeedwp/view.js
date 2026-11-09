@@ -1,6 +1,7 @@
 import Swiper from "swiper";
 import { FreeMode, Scrollbar } from "swiper/modules";
 import { isFlipTheme, selectFlipPosts, createFlipCard, enhanceFlipCards } from "./flip-cards";
+import { getFontSizeStyles } from "./typography";
 
 function initializeProfeed() {
   const INIT_ATTR = "data-profeedwp-initialized";
@@ -766,6 +767,10 @@ function initializeProfeed() {
     feed.style.setProperty("--columns", options.columns.toString());
     feed.style.setProperty("--columns-lg", options.columnsLg.toString());
     feed.style.setProperty("--lf-grid-gap", `${options.gridGap}px`);
+    if (isPremiumPackage) {
+      Object.entries(getFontSizeStyles(feed.dataset.fontSize, feed.dataset.fontSizeSlug))
+        .forEach(([property, value]) => feed.style.setProperty(property, value));
+    }
 
     const container = feed.querySelector(".profeedwp-feed-container");
     let settled = container?.dataset.profeedwpRendered === "true";

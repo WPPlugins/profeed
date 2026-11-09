@@ -13,6 +13,15 @@
 @import 'social';
 @import 'flip';
 
+// An explicit inspector/shortcode size takes precedence over theme typography.
+.profeedwp-feed[style*="--lf-font-size-base:"] {
+  .profeedwp-feed-post-text,
+  .profeedwp-flip-text,
+  .profeedwp-first-paragraph {
+    font-size: var(--lf-font-size-base) !important;
+  }
+}
+
 // Keep the shared media-item frame intact after theme-specific image rules.
 // Some themes intentionally style .profeedwp-feed-post-image img; this restores
 // cover sizing for generated media items, including LinkedIn video thumbnails.

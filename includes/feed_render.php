@@ -4,6 +4,7 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 require_once __DIR__ . '/flip_cards.php';
+require_once __DIR__ . '/typography.php';
 
 function profeedwp_server_render_enabled()
 {
@@ -42,6 +43,7 @@ function profeedwp_feed_render_options($opening_tag)
 		'show-only-with-images' => 'false', 'theme' => 'default', 'layout' => 'grid',
 		'text-truncation-type' => 'words', 'text-truncation-limit' => 30, 'text-truncation-limit-no-image' => 80,
 		'list-media-left' => 'false', 'list-media-left-cover' => 'false',
+		'font-size' => '', 'font-size-slug' => '',
 	);
 	$settings = array_merge($defaults, $settings);
 	foreach (array('show-images', 'show-date', 'show-text') as $key) {
@@ -72,13 +74,18 @@ function profeedwp_feed_render_options($opening_tag)
 function profeedwp_feed_runtime_wrapper($tag, $options)
 {
 	$premium = profeedwp_is_premium_package();
-	$tag = preg_replace_callback('/(\sstyle=")([^"]*)(")/', function ($match) use ($premium) {
+	$font_styles = $premium ? profeedwp_font_size_styles($options['font-size'], $options['font-size-slug']) : array();
+	$tag = preg_replace_callback('/(\sstyle=")([^"]*)(")/', function ($match) use ($premium, $font_styles) {
 		$style = preg_replace('/(--columns(?:-sm|-lg)?:\s*)([0-9]+)px\b/', '$1$2', $match[2]);
 		if (!$premium) {
 			$properties = array_filter(explode(';', $style), function ($property) {
 				return !preg_match('/^\s*--lf-(?:background-color|text-color|hover-background-color|hover-text-color|border-radius|image-border-radius|font-size-base|font-size-text-with-image|font-size-text-no-image)\s*:/', $property);
 			});
 			$style = implode(';', $properties);
+		}
+		foreach ($font_styles as $property => $value) {
+			$style = preg_replace('/(?:^|;)\s*' . preg_quote($property, '/') . '\s*:[^;]*(?=;|$)/', '', $style);
+			$style = rtrim($style, ';') . ';' . $property . ':' . $value;
 		}
 		return $match[1] . $style . $match[3];
 	}, $tag);

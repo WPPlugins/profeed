@@ -27,6 +27,7 @@ import ThemePreview from "./components/ThemePreview";
 import FlipPostsPreview from "./components/FlipPostsPreview";
 import { isFlipTheme } from "./flip-cards";
 import { getFeedErrorMessage as publicFeedErrorMessage } from "./feed-errors";
+import { getFontSizeStyles } from "./typography";
 
 const FREE_REFRESH_INTERVAL_SECONDS = 43200;
 const FALLBACK_FEED_SMART_URL =
@@ -170,11 +171,7 @@ export default function Edit(props) {
         effectiveImageAspectRatio !== "auto" && {
           "--lf-aspect-ratio": effectiveImageAspectRatio,
         }),
-      ...(isPremiumPackage && typeof customFontSize === "number" && {
-        "--lf-font-size-base": `${customFontSize}px`,
-        "--lf-font-size-text-with-image": `${customFontSize}px`,
-        "--lf-font-size-text-no-image": `${customFontSize}px`,
-      }),
+      ...(isPremiumPackage && getFontSizeStyles(customFontSize, fontSizeSlug)),
     },
   });
 
@@ -938,7 +935,9 @@ export default function Edit(props) {
               {__("Font Size", "profeed")}
             </label>
             <FontSizePicker
-              value={customFontSize}
+              value={customFontSize ?? (Array.isArray(themeFontSizes)
+                ? themeFontSizes.find(size => size.slug === fontSizeSlug)?.size
+                : undefined)}
               fontSizes={
                 Array.isArray(themeFontSizes) ? themeFontSizes : undefined
               }
@@ -1317,11 +1316,7 @@ export default function Edit(props) {
             effectiveImageAspectRatio !== "auto" && {
               "--lf-aspect-ratio": effectiveImageAspectRatio,
             }),
-          ...(isPremiumPackage && typeof customFontSize === "number" && {
-            "--lf-font-size-base": `${customFontSize}px`,
-            "--lf-font-size-text-with-image": `${customFontSize}px`,
-            "--lf-font-size-text-no-image": `${customFontSize}px`,
-          }),
+          ...(isPremiumPackage && getFontSizeStyles(customFontSize, fontSizeSlug)),
         }}
       >
         <div className="profeedwp-feed-header">

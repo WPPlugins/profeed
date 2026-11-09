@@ -5,7 +5,7 @@
  * Description:       Display posts from LinkedIn Company and Showcase Pages in a customizable feed.
  * Requires at least: 5.8
  * Requires PHP:      7.0
- * Version:           1.6.17
+ * Version:           1.6.18
  * Author:            ProFeed Team
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -274,7 +274,7 @@ if ( !function_exists( 'profeedwp_fs' ) ) {
 }
 // Define plugin constants
 if ( !defined( 'PROFEEDWP_VERSION' ) ) {
-    define( 'PROFEEDWP_VERSION', '1.6.17' );
+    define( 'PROFEEDWP_VERSION', '1.6.18' );
 }
 if ( !function_exists( 'profeedwp_get_active_package_conflicts' ) ) {
     function profeedwp_get_active_package_conflicts(  $current_file  ) {
@@ -564,7 +564,13 @@ if ( !function_exists( 'profeedwp_plugin_info_sections' ) ) {
 <li>Basic styling controls for images, dates, text, columns, and image aspect ratio</li>
 <li>Local feed caching through WordPress transients</li>
 </ul>',
-            'changelog'   => '<h4>1.6.17</h4>
+            'changelog'   => '<h4>1.6.18</h4>
+<ul>
+<li>Fix inspector font sizes across all themes, including Default, Fan, and Flip.</li>
+<li>Preserve CSS units and responsive theme presets when saving and reopening blocks.</li>
+<li>Apply saved typography to cached and browser-rendered feeds, including existing blocks, and honor shortcode font sizes.</li>
+</ul>
+<h4>1.6.17</h4>
 <ul>
 <li>Add Portrait (4:5) to the block and shortcode image aspect-ratio choices in Free and Pro.</li>
 <li>Add the Pro-only Fan theme: up to six image cards with click-to-flip post text and a swipeable row on narrow screens.</li>

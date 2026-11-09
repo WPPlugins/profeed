@@ -1,9 +1,10 @@
 // Save
 import { useBlockProps } from '@wordpress/block-editor';
+import { getFontSizeStyles } from './typography';
 
 const FREE_REFRESH_INTERVAL_SECONDS = 43200;
 
-function createSave(columnCssUnit = '') {
+function createSave(columnCssUnit = '', legacyFontSize = false) {
   return function save({ attributes }) {
     const {
       companyUrl,
@@ -127,11 +128,12 @@ function createSave(columnCssUnit = '') {
             effectiveImageAspectRatio !== 'auto' && {
               '--lf-aspect-ratio': effectiveImageAspectRatio,
             }),
-          ...(isPremiumPackage &&
+          ...(isPremiumPackage && legacyFontSize &&
             customFontSize !== undefined &&
             customFontSize !== null && {
               '--lf-font-size-base': `${customFontSize}px`,
             }),
+          ...(isPremiumPackage && !legacyFontSize && getFontSizeStyles(customFontSize, fontSizeSlug)),
         }}
       >
         <div className="profeedwp-feed-container">
@@ -151,6 +153,7 @@ function createSave(columnCssUnit = '') {
   };
 }
 
-export const saveWithPxColumnVariables = createSave('px');
+export const saveWithLegacyFontSizes = createSave('', true);
+export const saveWithPxColumnVariables = createSave('px', true);
 
 export default createSave();

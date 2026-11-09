@@ -4,7 +4,7 @@ A WordPress plugin that displays posts from LinkedIn Company and Showcase Pages 
 
 ## Version
 
-Current: 1.6.17
+Current: 1.6.18
 
 ## Features
 
@@ -83,6 +83,12 @@ Privacy policy: https://profeedwp.com/privacy-policy/
 Terms: https://profeedwp.com/terms-and-conditions/
 
 ## Changelog
+
+### 1.6.18
+
+- Fix inspector font sizes across all themes, including Default, Fan, and Flip.
+- Preserve CSS units and responsive theme presets when saving and reopening blocks.
+- Apply saved typography to cached and browser-rendered feeds, including existing blocks, and honor shortcode font sizes.
 
 ### 1.6.17
 

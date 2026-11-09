@@ -4,7 +4,7 @@ Tags: linkedin, linkedin feed, linkedin posts, linkedin company, company feed
 Requires at least: 5.8
 Tested up to: 7.1.4
 Requires PHP: 7.0
-Stable tag: 1.6.17
+Stable tag: 1.6.18
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -165,6 +165,12 @@ Terms: https://freemius.com/terms/
 
 == Changelog ==
 
+= 1.6.18 =
+
+- Fix inspector font sizes across all themes, including Default, Fan, and Flip.
+- Preserve CSS units and responsive theme presets when saving and reopening blocks.
+- Apply saved typography to cached and browser-rendered feeds, including existing blocks, and honor shortcode font sizes.
+
 = 1.6.17 =
 
 - Add Portrait (4:5) to the block and shortcode image aspect-ratio choices in Free and Pro.
@@ -288,6 +294,9 @@ Terms: https://freemius.com/terms/
 - Security update.
 
 == Upgrade Notice ==
+
+= 1.6.18 =
+Fixes font-size controls for all themes. Existing saved feeds pick up their configured size after updating. Clear page and asset caches after updating.
 
 = 1.6.17 =
 Adds Pro-only Fan and Flip themes. Select either theme in the block or shortcode. Clear page and asset caches after updating.

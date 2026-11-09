@@ -14,7 +14,7 @@
     "company",
     "showcase"
   ],
-  "version": "1.6.17",
+  "version": "1.6.18",
   "textdomain": "profeed",
   "attributes": {
     "companyUrl": {
@@ -132,7 +132,10 @@
       "default": false
     },
     "customFontSize": {
-      "type": "number"
+      "type": [
+        "number",
+        "string"
+      ]
     },
     "fontSizeSlug": {
       "type": "string"

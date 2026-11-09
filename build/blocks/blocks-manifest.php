@@ -17,7 +17,7 @@ return array(
 			'company',
 			'showcase'
 		),
-		'version' => '1.6.17',
+		'version' => '1.6.18',
 		'textdomain' => 'profeed',
 		'attributes' => array(
 			'companyUrl' => array(
@@ -135,7 +135,10 @@ return array(
 				'default' => false
 			),
 			'customFontSize' => array(
-				'type' => 'number'
+				'type' => array(
+					'number',
+					'string'
+				)
 			),
 			'fontSizeSlug' => array(
 				'type' => 'string'

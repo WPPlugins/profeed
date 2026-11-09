@@ -8,6 +8,7 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
+require_once __DIR__ . '/typography.php';
 
 if (!function_exists('profeedwp_register_frontend_assets')) {
 	function profeedwp_register_frontend_assets()
@@ -385,8 +386,8 @@ if (!function_exists('profeedwp_shortcode_style_attr')) {
 			$styles[] = '--lf-aspect-ratio:' . $atts['image_aspect_ratio'];
 		}
 
-		if ($atts['custom_font_size'] !== '') {
-			$styles[] = '--lf-font-size-base:' . (int) $atts['custom_font_size'] . 'px';
+		foreach (profeedwp_font_size_styles($atts['custom_font_size'], $atts['font_size_slug']) as $property => $value) {
+			$styles[] = $property . ':' . $value;
 		}
 
 		return safecss_filter_attr(implode(';', $styles));
