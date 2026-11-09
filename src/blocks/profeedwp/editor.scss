@@ -2,6 +2,13 @@
 @import 'shared';
 @import 'themes/index';
 
+// Keep the new preview cards interactive while navigation stays disabled.
+.profeedwp-feed .profeedwp-feed-post-link.profeedwp-flip-card {
+  pointer-events: auto;
+  &::after { display: none; }
+  .profeedwp-flip-link { pointer-events: none; }
+}
+
 // Editor-specific styles
 .profeedwp-feed {
   // Disable link functionality in editor

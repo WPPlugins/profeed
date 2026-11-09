@@ -259,13 +259,13 @@ if (!function_exists('profeedwp_shortcode_normalize_atts')) {
 		$is_premium_package = function_exists('profeedwp_is_premium_package') && profeedwp_is_premium_package();
 		$free_refresh_interval = 43200;
 		$allowed_themes = $is_premium_package
-			? array('default', 'dark', 'minimal', 'corporate', 'barebone', 'vibrant', 'gallery', 'modern', 'linkedin', 'social')
+			? array('default', 'dark', 'minimal', 'corporate', 'barebone', 'vibrant', 'gallery', 'modern', 'linkedin', 'social', 'fan', 'flip')
 			: array('default', 'minimal', 'barebone', 'social');
 		$allowed_layouts = $is_premium_package
 			? array('grid', 'list', 'carousel', 'masonry')
 			: array('grid', 'list');
 		$allowed_text_truncation_types = array('words', 'characters');
-		$allowed_image_aspect_ratios = array('auto', '1', '4/3', '16/9', '3/2', '2/1');
+		$allowed_image_aspect_ratios = array('auto', '1', '4/5', '4/3', '16/9', '3/2', '2/1');
 
 		$company_url = profeedwp_shortcode_get_alias($atts, array('company_url', 'company', 'url'), '');
 		if (function_exists('profeedwp_normalize_linkedin_company_url')) {

@@ -14,6 +14,8 @@ const ThemePreview = ({ theme, isSelected, onClick }) => {
     };
 
     const themeStyles = {
+      fan: { background: 'linear-gradient(135deg, #e9e2d8, #c3d4d4)', color: '#193c43' },
+      flip: { background: 'linear-gradient(135deg, #183945, #37636b)', color: '#fff' },
       default: {
         background: 'linear-gradient(135deg, #0077b5 0%, #005885 100%)',
         color: '#fff',
@@ -69,6 +71,8 @@ const ThemePreview = ({ theme, isSelected, onClick }) => {
 
   const getThemeName = () => {
     const names = {
+      fan: __('Fan', 'profeed'),
+      flip: __('Flip', 'profeed'),
       default: __('Default'),
       dark: __('Dark'),
       minimal: __('Minimal'),
@@ -101,6 +105,9 @@ const ThemePreview = ({ theme, isSelected, onClick }) => {
       </div>
       
       {/* Theme preview elements */}
+      {(theme === 'fan' || theme === 'flip') && <div style={{ position: 'absolute', left: '35%', bottom: '10px', display: 'flex' }}>
+        {[0, 1, 2].map((index) => <span key={index} style={{ display: 'block', width: '24px', height: '34px', background: index === 1 ? '#f2e7d7' : '#6d969c', border: '1px solid #fff', borderRadius: '4px', marginLeft: theme === 'fan' ? '-8px' : '3px', transform: theme === 'fan' ? `translateY(${index === 1 ? -4 : 0}px) rotate(${(index - 1) * 16}deg)` : 'none' }} />)}
+      </div>}
       <div style={{
         position: 'absolute',
         bottom: '8px',

@@ -2,9 +2,9 @@
 Contributors: accomplicehq
 Tags: linkedin, linkedin feed, linkedin posts, linkedin company, company feed
 Requires at least: 5.8
-Tested up to: 7.1.3
+Tested up to: 7.1.4
 Requires PHP: 7.0
-Stable tag: 1.6.16
+Stable tag: 1.6.17
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -165,6 +165,15 @@ Terms: https://freemius.com/terms/
 
 == Changelog ==
 
+= 1.6.17 =
+
+- Add Portrait (4:5) to the block and shortcode image aspect-ratio choices in Free and Pro.
+- Add Pro-only Fan and Flip themes with image fronts, full-text backs, and LinkedIn links.
+- Fan shows up to six cards, with a curved desktop fan and a swipeable row on narrow screens.
+- Flip supports grid, list, carousel, and masonry, with hover, touch, and keyboard controls.
+- Keep cached content readable without JavaScript and respect reduced motion.
+- Verified compatibility with WordPress 7.1.4.
+
 = 1.6.16 =
 
 - Fix excessive minimum card heights in the default theme when list layout uses an image aspect ratio.
@@ -279,6 +288,9 @@ Terms: https://freemius.com/terms/
 - Security update.
 
 == Upgrade Notice ==
+
+= 1.6.17 =
+Adds Pro-only Fan and Flip themes. Select either theme in the block or shortcode. Clear page and asset caches after updating.
 
 = 1.6.16 =
 

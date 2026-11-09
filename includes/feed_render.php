@@ -3,6 +3,7 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
+require_once __DIR__ . '/flip_cards.php';
 
 function profeedwp_server_render_enabled()
 {
@@ -62,6 +63,8 @@ function profeedwp_feed_render_options($opening_tag)
 	if (!$premium && !in_array($settings['theme'], array('default', 'minimal', 'barebone', 'social'), true)) {
 		$settings['theme'] = 'default';
 	}
+	if ($settings['theme'] === 'fan') { $settings['layout'] = 'fan'; }
+	if (profeedwp_is_flip_theme($settings['theme'])) { $settings['list-media-left'] = false; $settings['list-media-left-cover'] = false; }
 	return $settings;
 }
 
@@ -83,7 +86,7 @@ function profeedwp_feed_runtime_wrapper($tag, $options)
 		return $tag;
 	}
 	return preg_replace_callback('/(\sclass=")([^"]*)(")/', function ($match) use ($options) {
-		$classes = preg_replace('/(^|\s+)profeedwp-feed--(?:dark|corporate|vibrant|gallery|modern|linkedin)(?=\s|$)/', '$1', $match[2]);
+		$classes = preg_replace('/(^|\s+)profeedwp-feed--(?:dark|corporate|vibrant|gallery|modern|linkedin|fan|flip)(?=\s|$)/', '$1', $match[2]);
 		if ($options['theme'] !== 'default' && !in_array('profeedwp-feed--' . $options['theme'], preg_split('/\s+/', $classes), true)) {
 			$classes .= ' profeedwp-feed--' . $options['theme'];
 		}
@@ -123,10 +126,12 @@ function profeedwp_render_cached_feed($content)
 		profeedwp_schedule_feed_cache_refresh($key, $endpoint, $query, $query['company_url']);
 	}
 	$posts = $entry['data']['posts'];
-	if ($options['show-only-with-images']) {
+	if (profeedwp_is_flip_theme($options['theme'])) {
+		$posts = array_values(array_filter($posts, function ($post) { return profeedwp_flip_image($post) !== ''; }));
+	} elseif ($options['show-only-with-images']) {
 		$posts = array_values(array_filter($posts, function ($post) { return count(profeedwp_render_media_items($post)) > 0; }));
 	}
-	$posts = array_slice($posts, 0, $options['posts-to-show']);
+	$posts = array_slice($posts, 0, $options['theme'] === 'fan' ? min(6, $options['posts-to-show']) : $options['posts-to-show']);
 	$classes = 'profeedwp-feed-posts';
 	$cards = '';
 	if ($posts) {
@@ -149,7 +154,8 @@ function profeedwp_render_cached_feed($content)
 	$metadata = profeedwp_feed_cache_metadata($entry['data'], $entry);
 	$container = '<div class="profeedwp-feed-container" data-profeedwp-rendered="true" data-cached-at="' . esc_attr($metadata['cached_at']) . '" data-fresh-until="' . esc_attr($metadata['fresh_until']) . '" data-content-hash="' . esc_attr($metadata['content_hash']) . '">';
 	$container .= '<div class="profeedwp-feed-loading" style="display:none"><div class="profeedwp-feed-spinner"></div><p>' . esc_html__('Loading LinkedIn posts...', 'profeed') . '</p></div>';
-	$container .= '<div class="profeedwp-feed-error" style="display:' . ($posts ? 'none' : 'block') . '"><p>' . esc_html__('No LinkedIn posts found for this company.', 'profeed') . '</p></div>';
+	$empty_message = profeedwp_is_flip_theme($options['theme']) ? __('No LinkedIn posts with images found.', 'profeed') : __('No LinkedIn posts found for this company.', 'profeed');
+	$container .= '<div class="profeedwp-feed-error" style="display:' . ($posts ? 'none' : 'block') . '"><p>' . esc_html($empty_message) . '</p></div>';
 	$container .= '<div class="' . esc_attr($classes) . '"' . ($posts ? '' : ' style="display:none"') . '>' . $cards . '</div></div>';
 	return profeedwp_feed_runtime_wrapper($parts[1], $options) . $container . $parts[3];
 }
@@ -284,6 +290,7 @@ function profeedwp_render_social_header($post)
 
 function profeedwp_render_post($post, $options)
 {
+	if (profeedwp_is_flip_theme($options['theme'])) { return profeedwp_render_flip_card($post); }
 	$media = $options['show-images'] ? profeedwp_render_media_items($post) : array();
 	$url = !empty($post['post_url']) ? esc_url(profeedwp_render_string($post['post_url'])) : '';
 	$html = '<a href="' . ($url ?: '#') . '" target="_blank" rel="noopener noreferrer" class="profeedwp-feed-post-link"><div class="profeedwp-feed-post' . (!$media ? ' profeedwp-feed-post--no-image' : '') . '">';

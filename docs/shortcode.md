@@ -56,6 +56,24 @@ For grid, masonry, and carousel layouts, set `columns_lg` to control columns on 
 
 ProFeed Pro adds additional layouts, more themes, faster refreshes, and advanced styling controls.
 
+Fan theme (up to six cards):
+
+```text
+[profeedwp company_url="https://www.linkedin.com/company/ibm/" theme="fan" posts="6"]
+```
+
+Fan arranges portrait image cards in an overlapping fan when its container is at least 768px wide. Hover or keyboard focus raises a card; click or tap anywhere on the card to turn it over, then click again to return to the image. The external-link icon opens the LinkedIn post without turning the card over. Narrow containers use a swipeable row. Fan displays at most six cards, even when `posts` is higher, and manages its own layout and image ratio.
+
+Flip theme (regular feed layouts):
+
+```text
+[profeedwp company_url="https://www.linkedin.com/company/ibm/" theme="flip" posts="9" layout="grid" columns_lg="3" image_aspect_ratio="4/5"]
+```
+
+Flip supports `grid`, `list`, `carousel`, and `masonry` with the normal Pro post count (up to 99). Hover reveals the backside and leaving the card always restores the image. Clicking does not toggle or pin the card open. Keyboard focus also reveals the text; Escape returns to the image. On touchscreens, tap to read and tap outside to return to the image. List displays one column of complete cards; `list_media_left` and `list_media_left_cover` do not apply.
+
+Both themes skip posts without usable images and use only the first image or video thumbnail. The front contains only the image; the back contains full, scrollable post text and a compact header with the LinkedIn logo and an external-link icon. There are no visible action buttons or text links. They always show images and full text, ignoring image/text visibility, truncation, date, engagement, and `only_images` settings. Existing settings are preserved when switching themes. Colors, font size, and corner radius still apply. Filtering happens within the existing fetched response, so fewer cards may appear; no additional pages are requested. Cached content remains readable without JavaScript.
+
 Carousel layout:
 
 ```text
@@ -93,41 +111,45 @@ Administrators can also refresh a feed from WordPress Admin > Settings > ProFeed
 | Attribute | Alias | Values | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `company_url` | `company`, `url` | LinkedIn Company or Showcase Page URL | none | Required. School Pages are not supported yet. |
-| `posts` | `posts_to_show` | Number | `6` | Number of posts to request. Free is capped at 6. |
+| `posts` | `posts_to_show` | `1` to `99` | `6` | Number of posts to request. Free is capped at 6; Pro at 99. |
 | `layout` | none | `grid`, `list`, `carousel`, `masonry` | `grid` | Feed layout. Free supports grid and list. |
-| `theme` | none | `default`, `dark`, `minimal`, `corporate`, `barebone`, `vibrant`, `gallery`, `modern`, `linkedin`, `social` | `default` | Feed theme. Free supports default, minimal, barebone, and social. |
-| `columns` | none | `1` to `6` | `3` | Main responsive column count. |
-| `columns_sm` | none | `1` to `3` | `1` | Small-screen column count. |
-| `columns_lg` | none | `1` to `6` | `3` | Large-screen column count. |
+| `theme` | none | `default`, `dark`, `minimal`, `corporate`, `barebone`, `vibrant`, `gallery`, `modern`, `linkedin`, `social`, `fan`, `flip` | `default` | Feed theme. Free supports default, minimal, barebone, and social. Fan and Flip require Pro; see their behavior above. |
+| `columns` | none | `1` to `6` | `3` | Columns from 768px to 1023px in grid, masonry, and carousel layouts. |
+| `columns_sm` | none | `1` to `3` | `1` | Columns below 768px in grid, masonry, and carousel layouts. |
+| `columns_lg` | none | `1` to `6` | `3` | Columns at 1024px and wider in grid, masonry, and carousel layouts. Set separately from `columns`. |
 | `images` | `show_images` | `true`, `false` | `true` | Show or hide post images. |
 | `date` | `show_date` | `true`, `false` | `true` | Show or hide post dates. |
 | `text` | `show_text` | `true`, `false` | `true` | Show or hide post text. |
-| `only_images` | `show_only_with_images` | `true`, `false` | `false` | Pro-only. Only show posts that have images. |
+| `only_images` | `show_only_with_images` | `true`, `false` | `false` | Pro-only. Only show posts that have media. |
 | `text_truncation_type` | none | `words`, `characters` | `words` | How post text should be shortened. |
-| `text_limit` | `text_truncation_limit` | Number | `30` | Text limit when a post has an image. |
-| `text_limit_no_image` | `text_truncation_limit_no_image` | Number | `80` | Text limit when a post has no image. |
-| `refresh_interval` | none | Seconds | `3600` | Pro-only. Free refreshes about every 12 hours. |
+| `text_limit` | `text_truncation_limit` | Integer, minimum `1` | `30` | Text limit when a post has media, measured using `text_truncation_type`. |
+| `text_limit_no_image` | `text_truncation_limit_no_image` | Integer, minimum `1` | `80` | Text limit when a post has no media, measured using `text_truncation_type`. |
+| `refresh_interval` | none | Seconds, minimum `300` | `3600` in Pro; `43200` in Free | Pro-only customization of the frontend freshness-check interval. Does not override the shared feed cache lifetime. |
 | `show_like_count` | `likes` | `true`, `false` | `false` | Pro-only. Shows like counts when available in the feed response. |
 | `show_comment_count` | `comments` | `true`, `false` | `false` | Pro-only. Shows comment counts when available in the feed response. |
 | `carousel_show_scrollbar` | none | `true`, `false` | `true` | Pro-only carousel scrollbar option. |
 | `carousel_draggable` | none | `true`, `false` | `true` | Pro-only carousel drag option. |
 | `carousel_hide_overflow` | none | `true`, `false` | `true` | Pro-only carousel overflow option. |
-| `list_media_left` | none | `true`, `false` | `false` | Places media on the left in list layout. |
-| `list_media_left_cover` | none | `true`, `false` | `false` | Makes left media cover its side in list layout. |
+| `list_media_left` | none | `true`, `false` | `false` | Places media on the left in list layout from 768px; cards stack below that. |
+| `list_media_left_cover` | none | `true`, `false` | `false` | Makes left media cover its side in list layout. Requires `layout="list"` and `list_media_left="true"`. |
 | `card_background_color` | `custom_card_background_color` | CSS color | empty | Pro-only card background color. |
-| `card_background_gradient` | `custom_card_background_gradient` | CSS gradient | empty | Pro-only card background gradient. |
+| `card_background_gradient` | `custom_card_background_gradient` | CSS gradient | empty | Pro-only card background gradient. Overrides `card_background_color` when both are set. |
 | `text_color` | `custom_text_color` | CSS color | empty | Pro-only text color. |
 | `hover_background_color` | `custom_hover_background_color` | CSS color | empty | Pro-only hover background color. |
 | `hover_text_color` | `custom_hover_text_color` | CSS color | empty | Pro-only hover text color. |
-| `border_radius` | `custom_border_radius` | Number | empty | Pro-only border radius in pixels. |
-| `font_size` | `custom_font_size` | Number | empty | Pro-only font size in pixels. |
-| `font_size_slug` | none | WordPress font size slug | empty | Pro-only saved font size slug data. |
-| `image_aspect_ratio` | none | `auto`, `1`, `4/3`, `16/9`, `3/2`, `2/1` | `3/2` | Controls image shape. |
+| `border_radius` | `custom_border_radius` | Integer, minimum `0` | empty | Pro-only card and image border radius in pixels. Unset uses theme styling. |
+| `font_size` | `custom_font_size` | Integer, minimum `1` | empty | Pro-only base font size in pixels. Unset uses theme styling. |
+| `font_size_slug` | none | WordPress font size slug | empty | Pro-only saved data. Does not apply a font size by itself; use `font_size` to set the size. |
+| `image_aspect_ratio` | none | `auto`, `1`, `4/5`, `4/3`, `16/9`, `3/2`, `2/1` | `3/2` | Controls image shape. `1` is square; `4/5` is portrait (available in Free and Pro); `auto` omits the shortcode aspect-ratio override. |
 | `grid_gap` | none | `0` to `60` | `20` | Pro-only grid gap in pixels. |
-| `align` | none | `wide`, `full` | empty | Adds WordPress alignment classes. |
+| `align` | none | `wide`, `full` | empty | Adds WordPress alignment classes; the surrounding theme/layout must support them. |
 | `class` | `class_name` | CSS class | empty | Adds one custom class to the feed wrapper. |
 
 Boolean attributes accept `true`, `false`, `1`, `0`, `yes`, `no`, `on`, and `off`.
+
+Aliases are alternative names for the same setting. Use one name per setting. If both are supplied, the main attribute above takes precedence, except `likes` and `comments`, which take precedence over `show_like_count` and `show_comment_count`.
+
+Current frontend limitation: `grid_gap="0"` is accepted by the shortcode, but becomes 20px when the frontend initializes. Use 1–60 for a custom gap.
 
 ## PHP Template Usage
 

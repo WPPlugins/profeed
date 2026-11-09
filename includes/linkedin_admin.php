@@ -6,6 +6,8 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
+require_once __DIR__ . '/feed_errors.php';
+
 if (class_exists('ProFeedWP_Admin')) {
 	return;
 }
@@ -70,7 +72,7 @@ class ProFeedWP_Admin
 		));
 
 		if (is_wp_error($response)) {
-			wp_send_json_error(array('message' => 'Request failed: ' . $response->get_error_message()), 502);
+			wp_send_json_error(array('message' => profeedwp_temporary_feed_failure_message()), 502);
 		}
 
 		$response_code = wp_remote_retrieve_response_code($response);
@@ -79,7 +81,7 @@ class ProFeedWP_Admin
 		$has_valid_json = !($data === null && json_last_error() !== JSON_ERROR_NONE);
 
 		if (!$has_valid_json && $response_code === 200) {
-			wp_send_json_error(array('message' => 'Invalid API response'), 502);
+			wp_send_json_error(array('message' => profeedwp_temporary_feed_failure_message()), 502);
 		}
 
 		if (!$has_valid_json) {
@@ -106,13 +108,13 @@ class ProFeedWP_Admin
 				));
 			} else {
 				wp_send_json_error(array(
-					'message' => isset($data['message']) ? $data['message'] : 'Unknown API error',
+					'message' => profeedwp_public_feed_error_message($data, 502),
 					'error' => isset($data['error']) ? $data['error'] : null,
 					'code' => isset($data['code']) ? $data['code'] : $response_code,
 				), 502);
 			}
 		} else {
-			$message = isset($data['message']) ? $data['message'] : 'API request failed with status code: ' . $response_code;
+			$message = profeedwp_public_feed_error_message($data, $response_code);
 
 			if ($this->is_refresh_cooldown_response($response_code, $data) && $this->is_local_testing_environment()) {
 				if (function_exists('profeedwp_schedule_company_cache_refresh')) {

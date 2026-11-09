@@ -24,6 +24,9 @@ import { __ } from "@wordpress/i18n";
 import React from "react";
 
 import ThemePreview from "./components/ThemePreview";
+import FlipPostsPreview from "./components/FlipPostsPreview";
+import { isFlipTheme } from "./flip-cards";
+import { getFeedErrorMessage as publicFeedErrorMessage } from "./feed-errors";
 
 const FREE_REFRESH_INTERVAL_SECONDS = 43200;
 const FALLBACK_FEED_SMART_URL =
@@ -40,22 +43,7 @@ function buildFeedRequestUrl(baseUrl, params) {
 }
 
 function getFeedErrorMessage(error) {
-  const code = error?.error || error?.code || error?.data?.error;
-
-  if (code === "REFRESH_COOLDOWN_ACTIVE") {
-    return __(
-      "Refresh cooldown is active. Please wait before forcing another refresh.",
-      "profeed",
-    );
-  }
-
-  return (
-    error?.message ||
-    __(
-      "Our LinkedIn feed is currently unavailable. Don't worry, it'll be back shortly.",
-      "profeed",
-    )
-  );
+  return publicFeedErrorMessage(error, __);
 }
 
 function isRefreshCooldownError(error) {
@@ -138,6 +126,8 @@ export default function Edit(props) {
     isPremiumPackage || freeThemes.includes(theme || "default")
       ? theme || "default"
       : "default";
+  const usesFlipCards = isFlipTheme(effectiveTheme);
+  const isFan = effectiveTheme === "fan";
   const effectiveLayout =
     isPremiumPackage || freeLayouts.includes(layout || "grid")
       ? layout || "grid"
@@ -250,7 +240,7 @@ export default function Edit(props) {
         // After successful scrape, fetch the updated posts
         await fetchPosts();
       } else {
-        throw new Error(data.message || "Scraping failed");
+        throw new Error(data.message || getFeedErrorMessage({}));
       }
     } catch (err) {
       setError(getFeedErrorMessage(err));
@@ -561,6 +551,8 @@ export default function Edit(props) {
     "modern",
     "linkedin",
     "social",
+    "fan",
+    "flip",
   ];
   const allThemes = isPremiumPackage ? premiumThemes : freeThemes;
   const themeOptions = allThemes.map((themeOption) => ({
@@ -760,12 +752,12 @@ export default function Edit(props) {
           </Button>
           <RangeControl
             label={__("Posts to Show", "profeed")}
-            value={postsToShow}
+            value={isFan ? Math.min(postsToShow || 5, 6) : postsToShow}
             onChange={(value) => setAttributes({ postsToShow: value })}
             min={1}
-            max={isPremiumPackage ? 99 : 6}
+            max={isFan ? 6 : isPremiumPackage ? 99 : 6}
             help={
-              isPremiumPackage
+              isFan ? __("Fan shows up to six posts with images.", "profeed") : isPremiumPackage
                 ? __("Number of posts to display", "profeed")
                 : __("Free feeds can show up to 6 posts.", "profeed")
             }
@@ -829,7 +821,8 @@ export default function Edit(props) {
           title={__("Display Settings", "profeed")}
           initialOpen={false}
         >
-          <SelectControl
+          {isFan && <p>{__("Fan uses image fronts and full-text backs, with up to six cards. On narrow screens, cards scroll horizontally.", "profeed")}</p>}
+          {!isFan && <SelectControl
             label={__("Layout", "profeed")}
             value={effectiveLayout}
             options={layoutOptions}
@@ -839,8 +832,8 @@ export default function Edit(props) {
                 ? __("Get masonry and carousel layouts with Pro.", "profeed")
                 : undefined
             }
-          />
-          {effectiveLayout === "list" && (
+          />}
+          {!usesFlipCards && effectiveLayout === "list" && (
             <ToggleControl
               label={__("Show media on the left", "profeed")}
               checked={!!listMediaLeft}
@@ -851,7 +844,7 @@ export default function Edit(props) {
               )}
             />
           )}
-          {effectiveLayout === "list" && listMediaLeft && (
+          {!usesFlipCards && effectiveLayout === "list" && listMediaLeft && (
             <ToggleControl
               label={__("Cover left side with media", "profeed")}
               checked={!!listMediaLeftCover}
@@ -862,6 +855,7 @@ export default function Edit(props) {
               )}
             />
           )}
+          {!usesFlipCards && <>
           <ToggleControl
             label={__("Show Images", "profeed")}
             checked={showImages}
@@ -904,12 +898,15 @@ export default function Edit(props) {
               )}
             />
           )}
-          <SelectControl
+          </>}
+          {usesFlipCards && !isFan && <p>{__("Hover to read; move away to return to the image. On touchscreens, tap to read and tap outside to close.", "profeed")}</p>}
+          {!isFan && <SelectControl
             label={__("Image Aspect Ratio", "profeed")}
             value={effectiveImageAspectRatio}
             options={[
               { label: __("Auto (Original)", "profeed"), value: "auto" },
               { label: __("Square (1:1)", "profeed"), value: "1" },
+              { label: __("Portrait (4:5)", "profeed"), value: "4/5" },
               { label: __("Classic (4:3)", "profeed"), value: "4/3" },
               { label: __("Widescreen (16:9)", "profeed"), value: "16/9" },
               { label: __("Photo (3:2)", "profeed"), value: "3/2" },
@@ -917,7 +914,7 @@ export default function Edit(props) {
             ]}
             onChange={(value) => setAttributes({ imageAspectRatio: value })}
             help={__("Choose the aspect ratio for post images", "profeed")}
-          />
+          />}
         </PanelBody>
         {isPremiumPackage && (
         <PanelBody title={__("Design", "profeed")} initialOpen={false}>
@@ -1152,7 +1149,7 @@ export default function Edit(props) {
         </PanelBody>
         )}
         {isPremiumPackage && (
-        <PanelBody title={__("Text Settings", "profeed")} initialOpen={false}>
+        !usesFlipCards && <PanelBody title={__("Text Settings", "profeed")} initialOpen={false}>
           <>
           <SelectControl
             label={__("Text Truncation Type", "profeed")}
@@ -1198,7 +1195,7 @@ export default function Edit(props) {
         </PanelBody>
         )}
 
-        <PanelBody
+        {!isFan && <PanelBody
           title={
             layout === "carousel"
               ? __("Grid Settings (Controls Visible Cards)", "profeed")
@@ -1244,9 +1241,9 @@ export default function Edit(props) {
             min={1}
             max={6}
           />
-        </PanelBody>
+        </PanelBody>}
 
-        {isPremiumPackage && layout === "carousel" && (
+        {!isFan && isPremiumPackage && layout === "carousel" && (
           <PanelBody
             title={__("Carousel Settings", "profeed")}
             initialOpen={false}
@@ -1427,7 +1424,10 @@ export default function Edit(props) {
           </div>
         )}
 
-        {!loading && !scraping && posts.length > 0 && (
+        {!loading && !scraping && posts.length > 0 && usesFlipCards && (
+          <FlipPostsPreview posts={posts} theme={effectiveTheme} count={effectivePostsToShow} layout={effectiveLayout} />
+        )}
+        {!loading && !scraping && posts.length > 0 && !usesFlipCards && (
           <CarouselOrPosts
             layout={effectiveLayout}
             carouselShowScrollbar={carouselShowScrollbar}

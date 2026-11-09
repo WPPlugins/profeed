@@ -5,7 +5,7 @@
  * Description:       Display posts from LinkedIn Company and Showcase Pages in a customizable feed.
  * Requires at least: 5.8
  * Requires PHP:      7.0
- * Version:           1.6.16
+ * Version:           1.6.17
  * Author:            ProFeed Team
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -274,7 +274,7 @@ if ( !function_exists( 'profeedwp_fs' ) ) {
 }
 // Define plugin constants
 if ( !defined( 'PROFEEDWP_VERSION' ) ) {
-    define( 'PROFEEDWP_VERSION', '1.6.16' );
+    define( 'PROFEEDWP_VERSION', '1.6.17' );
 }
 if ( !function_exists( 'profeedwp_get_active_package_conflicts' ) ) {
     function profeedwp_get_active_package_conflicts(  $current_file  ) {
@@ -564,7 +564,15 @@ if ( !function_exists( 'profeedwp_plugin_info_sections' ) ) {
 <li>Basic styling controls for images, dates, text, columns, and image aspect ratio</li>
 <li>Local feed caching through WordPress transients</li>
 </ul>',
-            'changelog'   => '<h4>1.6.16</h4>
+            'changelog'   => '<h4>1.6.17</h4>
+<ul>
+<li>Add Portrait (4:5) to the block and shortcode image aspect-ratio choices in Free and Pro.</li>
+<li>Add the Pro-only Fan theme: up to six image cards with click-to-flip post text and a swipeable row on narrow screens.</li>
+<li>Add the Pro-only Flip theme: hover-to-flip image cards across grid, list, carousel, and masonry, with touch and keyboard controls.</li>
+<li>Show full post text, LinkedIn links, and accessible static cached content in both themes.</li>
+<li>Verified compatibility with WordPress 7.1.4.</li>
+</ul>
+<h4>1.6.16</h4>
 <ul>
 <li>Fix excessive minimum card heights in the default theme when list layout uses an image aspect ratio.</li>
 <li>Clarify shortcode options for horizontal lists and desktop column counts.</li>
@@ -712,7 +720,7 @@ if ( !function_exists( 'profeedwp_plugin_info_fallback' ) ) {
         $data->author = 'ProFeed Team';
         $data->requires = '5.8';
         $data->requires_php = '7.0';
-        $data->tested = '7.1.3';
+        $data->tested = '7.1.4';
         $data->sections = profeedwp_plugin_info_sections();
         return $data;
     }
@@ -730,6 +738,12 @@ if ( !function_exists( 'profeedwp_get_client_settings' ) ) {
             'version'             => PROFEEDWP_VERSION,
             'isPremiumPackage'    => profeedwp_is_premium_package(),
             'serverRenderEnabled' => profeedwp_server_render_enabled(),
+            'flipLabels'          => array(
+                'open'  => __( 'Read LinkedIn post', 'profeed' ),
+                'link'  => __( 'View on LinkedIn', 'profeed' ),
+                'empty' => __( 'No post text available.', 'profeed' ),
+                'text'  => __( 'LinkedIn post text', 'profeed' ),
+            ),
             'showProMarketing'    => profeedwp_should_show_pro_marketing(),
             'proFeaturesUrl'      => PROFEEDWP_PRO_FEATURES_URL,
             'restBaseUrl'         => rest_url( 'profeedwp/v1/' ),

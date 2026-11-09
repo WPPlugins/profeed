@@ -1,5 +1,6 @@
 import Swiper from "swiper";
 import { FreeMode, Scrollbar } from "swiper/modules";
+import { isFlipTheme, selectFlipPosts, createFlipCard, enhanceFlipCards } from "./flip-cards";
 
 function initializeProfeed() {
   const INIT_ATTR = "data-profeedwp-initialized";
@@ -47,6 +48,8 @@ function initializeProfeed() {
     "profeedwp-feed--modern",
     "profeedwp-feed--linkedin",
     "profeedwp-feed--social",
+    "profeedwp-feed--fan",
+    "profeedwp-feed--flip",
   ];
   const premiumStyleProperties = [
     "--lf-background-color",
@@ -552,6 +555,7 @@ function initializeProfeed() {
   }
 
   function createPostElement(post, options) {
+    if (isFlipTheme(options.theme)) return createFlipCard(post, document, clientSettings.flipLabels);
     const postEl = document.createElement("div");
     postEl.className = "profeedwp-feed-post";
     const mediaItems = options.showImages ? getPostMediaItems(post) : [];
@@ -628,6 +632,9 @@ function initializeProfeed() {
   }
 
   function enhancePosts(postsEl, options) {
+    if (isFlipTheme(options.theme) && !interactionCleanups.has(postsEl)) {
+      interactionCleanups.set(postsEl, [enhanceFlipCards(postsEl, options.theme)]);
+    }
     postsEl.querySelectorAll(".profeedwp-feed-post-link").forEach(suppressDraggedPostLink);
     postsEl.querySelectorAll(".profeedwp-feed-post-date[data-date]").forEach((dateEl) => {
       dateEl.textContent = formatDate(dateEl.dataset.date);
@@ -662,8 +669,12 @@ function initializeProfeed() {
       freeModeMomentumBounce: false,
       allowTouchMove: options.carouselDraggable,
       noSwipingSelector:
-        ".profeedwp-feed-post-image--carousel, .profeedwp-feed-post-media-carousel, .profeedwp-feed-post-media-track",
+        ".profeedwp-feed-post-image--carousel, .profeedwp-feed-post-media-carousel, .profeedwp-feed-post-media-track, .profeedwp-flip-back",
     };
+    if (options.theme === "flip") {
+      // The image button fills the front; it must still allow a carousel swipe.
+      swiperOptions.focusableElements = "input, select, option, textarea, button:not(.profeedwp-flip-open), video, label";
+    }
     if (options.carouselShowScrollbar) {
       let scrollbar = postsEl.querySelector(":scope > .swiper-scrollbar");
       if (!scrollbar) {
@@ -738,6 +749,9 @@ function initializeProfeed() {
       gridGap: parseInt(feed.dataset.gridGap, 10) || 20,
     };
 
+    if (options.theme === "fan") options.layout = "fan";
+    if (isFlipTheme(options.theme)) options.listMediaLeft = options.listMediaLeftCover = false;
+
     if (!isPremiumPackage) {
       themeClasses.forEach((className) => feed.classList.remove(className));
       if (options.theme !== "default") {
@@ -764,7 +778,9 @@ function initializeProfeed() {
 
     function renderPosts(data) {
       let postsToDisplay = data.posts;
-      if (options.showOnlyWithImages) {
+      if (isFlipTheme(options.theme)) {
+        postsToDisplay = selectFlipPosts(postsToDisplay, options.theme, options.postsToShow);
+      } else if (options.showOnlyWithImages) {
         postsToDisplay = postsToDisplay.filter(postHasMedia);
       }
       postsToDisplay = postsToDisplay.slice(0, options.postsToShow);
@@ -796,7 +812,7 @@ function initializeProfeed() {
         postsEl.style.display = "none";
         errorEl.style.display = "block";
         const p = errorEl.querySelector("p");
-        if (p) p.textContent = "No LinkedIn posts found for this company.";
+        if (p) p.textContent = isFlipTheme(options.theme) ? "No LinkedIn posts with images found." : "No LinkedIn posts found for this company.";
         return;
       }
       postsEl.classList.add(`profeedwp-feed-${options.layout}`);

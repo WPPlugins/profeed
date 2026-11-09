@@ -4,7 +4,7 @@ A WordPress plugin that displays posts from LinkedIn Company and Showcase Pages 
 
 ## Version
 
-Current: 1.6.16
+Current: 1.6.17
 
 ## Features
 
@@ -12,6 +12,7 @@ Current: 1.6.16
 - Responsive Gutenberg block and Classic Editor shortcode
 - Grid/list layouts, Default/Minimal/Barebone/Social themes, image aspect ratio, and basic styling in the free package
 - Additional layouts, more themes, faster refreshes, advanced styling, and agency use in Pro
+- Pro-only Fan and Flip themes with image fronts, full-text backs, and LinkedIn links
 - Image, date, text, and engagement display toggles
 - Local feed caching through WordPress transients
 - Cached feed posts included in the initial page HTML, with background refresh and browser loading fallback
@@ -82,6 +83,15 @@ Privacy policy: https://profeedwp.com/privacy-policy/
 Terms: https://profeedwp.com/terms-and-conditions/
 
 ## Changelog
+
+### 1.6.17
+
+- Add Portrait (4:5) to the block and shortcode image aspect-ratio choices in Free and Pro.
+- Add Pro-only Fan and Flip themes with image fronts, full-text backs, and LinkedIn links.
+- Fan shows up to six cards, with a curved desktop fan and a swipeable row on narrow screens.
+- Flip supports grid, list, carousel, and masonry, with hover, touch, and keyboard controls.
+- Keep cached content readable without JavaScript and respect reduced motion.
+- Verified compatibility with WordPress 7.1.4.
 
 ### 1.6.16
 

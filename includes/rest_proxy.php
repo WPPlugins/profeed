@@ -4,6 +4,8 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
+require_once __DIR__ . '/feed_errors.php';
+
 /** ProFeedWP REST proxy to upstream LinkedIn API */
 
 /**
@@ -521,14 +523,14 @@ if (!function_exists('profeedwp_fetch_feed_from_upstream')) {
 		));
 
 		if (is_wp_error($response)) {
-			return $response;
+			return new WP_Error('upstream_error', profeedwp_temporary_feed_failure_message(), array('status' => 502));
 		}
 
 		$code = wp_remote_retrieve_response_code($response);
 		$body = wp_remote_retrieve_body($response);
 		$data = json_decode($body, true);
 		if ($data === null && json_last_error() !== JSON_ERROR_NONE) {
-			return new WP_Error('invalid_upstream_json', 'Invalid upstream response', array('status' => 502));
+			return new WP_Error('invalid_upstream_json', profeedwp_temporary_feed_failure_message(), array('status' => 502));
 		}
 
 		return array(
@@ -703,6 +705,10 @@ if (!function_exists('profeedwp_handle_feed_request')) {
 
 		$code = isset($result['code']) ? (int) $result['code'] : 200;
 		$data = isset($result['data']) ? $result['data'] : null;
+		if ($code >= 400) {
+			$data = is_array($data) ? $data : array();
+			$data['message'] = profeedwp_public_feed_error_message($data, $code);
+		}
 
 		if (200 === $code && profeedwp_is_successful_feed_data($data)) {
 			profeedwp_store_feed_cache($company_url, $cache_key, $endpoint, $query, $data, $ttl);
@@ -764,13 +770,17 @@ add_action('rest_api_init', function () {
 				'timeout' => 30,
 			));
 			if (is_wp_error($response)) {
-				return new WP_Error('upstream_error', $response->get_error_message(), array('status' => 502));
+				return new WP_Error('upstream_error', profeedwp_temporary_feed_failure_message(), array('status' => 502));
 			}
 			$code = wp_remote_retrieve_response_code($response);
 			$resp_body = wp_remote_retrieve_body($response);
 			$data = json_decode($resp_body, true);
 			if ($data === null && json_last_error() !== JSON_ERROR_NONE) {
-				return new WP_Error('invalid_upstream_json', 'Invalid upstream response', array('status' => 502));
+				return new WP_Error('invalid_upstream_json', profeedwp_temporary_feed_failure_message(), array('status' => 502));
+			}
+			if ($code >= 400 || (is_array($data) && isset($data['success']) && !$data['success'])) {
+				$data = is_array($data) ? $data : array();
+				$data['message'] = profeedwp_public_feed_error_message($data, $code);
 			}
 			// On successful scrape, refresh known cached variants in the background
 			// without deleting the last usable payload shown to visitors.
