@@ -589,13 +589,14 @@ if (!function_exists('profeedwp_schedule_feed_cache_refresh')) {
 		}
 
 		$lock_key = profeedwp_cache_lock_key($cache_key);
-		if (!profeedwp_acquire_feed_cache_lock($lock_key)) {
+		// Queued work is not an active worker. Only workers hold the fetch lock,
+		// so a stalled cron event cannot block request-time recovery.
+		if (false !== get_transient($lock_key)) {
 			return 'LOCKED';
 		}
 
 		$scheduled = wp_schedule_single_event(time(), 'profeedwp_refresh_feed_cache', $args);
 		if (!$scheduled) {
-			delete_transient($lock_key);
 			return 'LOCKED';
 		}
 
@@ -608,7 +609,7 @@ if (!function_exists('profeedwp_schedule_feed_cache_refresh')) {
 }
 
 if (!function_exists('profeedwp_schedule_company_cache_refresh')) {
-	function profeedwp_schedule_company_cache_refresh($company_url)
+	function profeedwp_schedule_company_cache_refresh($company_url, $force = false)
 	{
 		$scheduled = array(
 			'queued' => 0,
@@ -616,6 +617,19 @@ if (!function_exists('profeedwp_schedule_company_cache_refresh')) {
 		);
 
 		foreach (profeedwp_cache_get_company_index($company_url) as $entry) {
+			if ($force && !empty($entry['cache_key'])) {
+				$cached = profeedwp_cache_get_entry($entry['cache_key']);
+				if ($cached !== null) {
+					// Keep usable posts, but make the next REST request revalidate now,
+					// including legacy entries that have no query metadata yet.
+					$value = profeedwp_cache_envelope($cached['data'], 0);
+					$value['cached_at'] = $cached['cached_at'];
+					$value['fresh_until'] = time() - 301;
+					$ttl = profeedwp_cache_ttl_seconds();
+					set_transient($entry['cache_key'], $value, max(300, $ttl + profeedwp_cache_stale_ttl_seconds($ttl)));
+				}
+				delete_transient(profeedwp_cache_lock_key($entry['cache_key']));
+			}
 			if (empty($entry['cache_key']) || empty($entry['endpoint']) || empty($entry['query']) || !is_array($entry['query'])) {
 				continue;
 			}
@@ -636,6 +650,10 @@ if (!function_exists('profeedwp_refresh_feed_cache_event')) {
 	function profeedwp_refresh_feed_cache_event($cache_key, $endpoint, $query, $company_url)
 	{
 		$lock_key = profeedwp_cache_lock_key($cache_key);
+		if (!profeedwp_acquire_feed_cache_lock($lock_key)) {
+			return;
+		}
+		$refreshed = false;
 
 		try {
 			$ttl = profeedwp_cache_ttl_seconds();
@@ -645,11 +663,15 @@ if (!function_exists('profeedwp_refresh_feed_cache_event')) {
 				return;
 			}
 
-			if (200 === (int) $result['code']) {
+			if (200 === (int) $result['code'] && profeedwp_is_successful_feed_data($result['data'])) {
 				profeedwp_store_feed_cache($company_url, $cache_key, $endpoint, $query, $result['data'], $ttl);
+				$refreshed = true;
 			}
 		} finally {
-			delete_transient($lock_key);
+			// Failed workers retain the same bounded retry backoff as REST recovery.
+			if ($refreshed) {
+				delete_transient($lock_key);
+			}
 		}
 	}
 }
@@ -815,8 +837,9 @@ add_action('rest_api_init', function () {
 			}
 			// On successful scrape, refresh known cached variants in the background
 			// without deleting the last usable payload shown to visitors.
-			if ($code === 200 && is_array($data)) {
-				profeedwp_schedule_company_cache_refresh($company_url);
+			$cooldown = 403 === (int) $code && is_array($data) && isset($data['error']) && 'REFRESH_COOLDOWN_ACTIVE' === $data['error'];
+			if (($code === 200 && profeedwp_is_successful_feed_data($data)) || $cooldown) {
+				profeedwp_schedule_company_cache_refresh($company_url, true);
 			}
 			return new WP_REST_Response($data, $code ?: 200);
 		},

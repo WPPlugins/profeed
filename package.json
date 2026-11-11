@@ -1,6 +1,6 @@
 {
   "name": "profeedwp",
-  "version": "1.6.19",
+  "version": "1.6.20",
   "description": "Display posts from LinkedIn Company and Showcase Pages in a customizable feed.",
   "author": "accomplice",
   "license": "GPL-2.0-or-later",
@@ -16,6 +16,7 @@
     "readme.txt"
   ],
   "scripts": {
+    "test:admin-refresh": "node scripts/test-admin-refresh.cjs",
     "test:cache": "php tests/feed-cache.php",
     "test:errors": "node scripts/test-errors.cjs",
     "test:patterns": "node scripts/test-patterns.cjs",

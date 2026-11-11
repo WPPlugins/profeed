@@ -8,9 +8,9 @@ if (!defined('ABSPATH')) {
 
 require_once __DIR__ . '/feed_errors.php';
 
-if (class_exists('ProFeedWP_Admin')) {
-	return;
-}
+// Keep the declaration conditional: an unconditional class is registered by PHP
+// before this file executes, which made the old class_exists guard skip booting it.
+if (!class_exists('ProFeedWP_Admin')) {
 
 class ProFeedWP_Admin
 {
@@ -92,7 +92,7 @@ class ProFeedWP_Admin
 			if ($data && isset($data['success']) && $data['success']) {
 				// Keep the last usable cache visible while known variants refresh in the background.
 				if (function_exists('profeedwp_schedule_company_cache_refresh')) {
-					profeedwp_schedule_company_cache_refresh($company_url);
+					profeedwp_schedule_company_cache_refresh($company_url, true);
 				}
 				$posts_count = 0;
 				if (isset($data['new_posts']) && is_numeric($data['new_posts'])) {
@@ -116,13 +116,13 @@ class ProFeedWP_Admin
 		} else {
 			$message = profeedwp_public_feed_error_message($data, $response_code);
 
-			if ($this->is_refresh_cooldown_response($response_code, $data) && $this->is_local_testing_environment()) {
+			if ($this->is_refresh_cooldown_response($response_code, $data)) {
 				if (function_exists('profeedwp_schedule_company_cache_refresh')) {
-					profeedwp_schedule_company_cache_refresh($company_url);
+					profeedwp_schedule_company_cache_refresh($company_url, true);
 				}
 
 				wp_send_json_success(array(
-					'message' => 'Refresh cooldown is active upstream. Existing cache was kept visible.',
+					'message' => 'LinkedIn refresh cooldown is active. The WordPress feed cache will revalidate on its next request; existing posts stay visible.',
 					'warning' => $message,
 					'error' => 'REFRESH_COOLDOWN_ACTIVE',
 					'company_url' => $company_url,
@@ -203,11 +203,14 @@ class ProFeedWP_Admin
 			return;
 		}
 
-		wp_enqueue_script('jquery');
-		wp_add_inline_script('jquery', $this->get_admin_js());
+		// A dedicated footer handle also works when another plugin has already
+		// printed jQuery before this enqueue hook runs.
+		wp_register_script('profeedwp-admin-refresh', false, array('jquery'), PROFEEDWP_VERSION, true);
+		wp_enqueue_script('profeedwp-admin-refresh');
+		wp_add_inline_script('profeedwp-admin-refresh', $this->get_admin_js());
 
 		// Add nonce for AJAX security
-		wp_localize_script('jquery', 'profeedwp_ajax', array(
+		wp_localize_script('profeedwp-admin-refresh', 'profeedwp_ajax', array(
 			'ajax_url' => admin_url('admin-ajax.php'),
 			'nonce' => wp_create_nonce('profeedwp_refresh_nonce')
 		));
@@ -267,7 +270,7 @@ class ProFeedWP_Admin
                     container
                         .append(jQuery('<p>').append(
                             jQuery('<strong>').text(label + ': '),
-                            document.createTextNode(String(value || ''))
+                            document.createTextNode(String(value == null ? '' : value))
                         ));
                 }
 
@@ -333,3 +336,4 @@ class ProFeedWP_Admin
 
 // Initialize the admin class
 new ProFeedWP_Admin();
+}

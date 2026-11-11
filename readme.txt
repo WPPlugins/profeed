@@ -4,19 +4,19 @@ Tags: linkedin, linkedin feed, linkedin posts, linkedin company, company feed
 Requires at least: 5.8
 Tested up to: 7.1.4
 Requires PHP: 7.0
-Stable tag: 1.6.19
+Stable tag: 1.6.20
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Display a LinkedIn Company or Showcase Page feed in WordPress with a Gutenberg block or shortcode.
+Embed a LinkedIn Company or Showcase Page feed in WordPress with a Gutenberg block or shortcode.
 
 == Description ==
 
-ProFeedWP lets you display posts from a public LinkedIn Company or Showcase Page on any WordPress site without setting up a LinkedIn API app. Add a native Gutenberg block or shortcode, paste the LinkedIn Page URL, choose a layout, and your feed is ready. LinkedIn School Pages are not supported yet.
+Use ProFeedWP to display your company's latest LinkedIn posts on your WordPress site. Paste the URL of a public LinkedIn Company or Showcase Page into the ProFeed block, then choose a grid or list layout. In Elementor, Divi, or the Classic Editor, add the feed with a shortcode. You do not need to set up a LinkedIn API app.
 
 Feeds are cached locally for faster loading and better reliability.
 
-Learn more at [ProFeedWP.com](https://profeedwp.com/).
+Follow the [step-by-step guide to embedding a LinkedIn company feed in WordPress](https://profeedwp.com/resources/linkedin-feed-wordpress-without-api-key/).
 
 See a live demo at [profeedwp.com/demo](https://profeedwp.com/demo/).
 
@@ -50,9 +50,10 @@ Swiper is bundled locally from the GPL-compatible npm package declared in `packa
 
 == Installation ==
 
-1. Upload the `profeed` folder to the `/wp-content/plugins/` directory, or install the ZIP via Plugins > Add New > Upload Plugin.
-2. Activate the plugin through the Plugins menu in WordPress.
-3. In the block editor, add the ProFeed block and configure its settings, or add the `[profeedwp]` shortcode in the Classic Editor, a page builder, a widget, or a template.
+1. In WordPress, go to Plugins > Add New Plugin, search for ProFeedWP, and install and activate it. If you downloaded the ZIP, use Upload Plugin.
+2. Edit the page where the feed should appear and insert the ProFeed block. Paste your public LinkedIn Company or Showcase Page URL into the block settings.
+3. If you use a page builder or the Classic Editor, use the `[profeedwp]` shortcode with your Page URL as shown below.
+4. Preview your feed and publish or update the page.
 
 == Shortcode Usage ==
 
@@ -164,6 +165,12 @@ Terms: https://freemius.com/terms/
 - profeedwp/profeedwp
 
 == Changelog ==
+
+= 1.6.20 =
+
+- Fix the Settings page Force Refresh button and restore its authenticated refresh handler.
+- Let manual refresh revalidate all cached variants of a LinkedIn Page, including older cache entries, while keeping posts visible.
+- Prevent stalled background jobs from holding worker locks, retain retry backoff after failures, and refresh the WordPress cache even during an upstream refresh cooldown.
 
 = 1.6.19 =
 
@@ -300,6 +307,9 @@ Terms: https://freemius.com/terms/
 - Security update.
 
 == Upgrade Notice ==
+
+= 1.6.20 =
+Fixes manual refresh and stale feed variants blocked by stalled background jobs. After updating, use Force Refresh once for affected feeds and clear your host page cache.
 
 = 1.6.19 =
 Adds LinkedIn logo visibility controls and recovers feeds stalled by unavailable background refreshes. Existing theme defaults are preserved. Clear page and asset caches after updating.

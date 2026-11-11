@@ -4,7 +4,7 @@ A WordPress plugin that displays posts from LinkedIn Company and Showcase Pages 
 
 ## Version
 
-Current: 1.6.19
+Current: 1.6.20
 
 ## Features
 
@@ -83,6 +83,12 @@ Privacy policy: https://profeedwp.com/privacy-policy/
 Terms: https://profeedwp.com/terms-and-conditions/
 
 ## Changelog
+
+### 1.6.20
+
+- Fix the Settings page Force Refresh button and restore its authenticated refresh handler.
+- Let manual refresh revalidate all cached variants of a LinkedIn Page, including older cache entries, while keeping posts visible.
+- Prevent stalled background jobs from holding worker locks, retain retry backoff after failures, and refresh the WordPress cache even during an upstream refresh cooldown.
 
 ### 1.6.19
 

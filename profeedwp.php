@@ -5,7 +5,7 @@
  * Description:       Display posts from LinkedIn Company and Showcase Pages in a customizable feed.
  * Requires at least: 5.8
  * Requires PHP:      7.0
- * Version:           1.6.19
+ * Version:           1.6.20
  * Author:            ProFeed Team
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -274,7 +274,7 @@ if ( !function_exists( 'profeedwp_fs' ) ) {
 }
 // Define plugin constants
 if ( !defined( 'PROFEEDWP_VERSION' ) ) {
-    define( 'PROFEEDWP_VERSION', '1.6.19' );
+    define( 'PROFEEDWP_VERSION', '1.6.20' );
 }
 if ( !function_exists( 'profeedwp_get_active_package_conflicts' ) ) {
     function profeedwp_get_active_package_conflicts(  $current_file  ) {
@@ -564,7 +564,13 @@ if ( !function_exists( 'profeedwp_plugin_info_sections' ) ) {
 <li>Basic styling controls for images, dates, text, columns, and image aspect ratio</li>
 <li>Local feed caching through WordPress transients</li>
 </ul>',
-            'changelog'   => '<h4>1.6.19</h4>
+            'changelog'   => '<h4>1.6.20</h4>
+<ul>
+<li>Fix the Settings page Force Refresh button and restore its authenticated refresh handler.</li>
+<li>Let manual refresh revalidate all cached variants of a LinkedIn Page, including older cache entries, while keeping posts visible.</li>
+<li>Prevent stalled background jobs from holding worker locks, retain retry backoff after failures, and refresh the WordPress cache even during an upstream refresh cooldown.</li>
+</ul>
+<h4>1.6.19</h4>
 <ul>
 <li>Add a Show LinkedIn Logo block toggle and show_linkedin_logo shortcode option in Free and Pro, preserving existing theme defaults.</li>
 <li>Place enabled logos at the bottom right, opposite the date, in Default, Barebone, Gallery, and Vibrant.</li>
