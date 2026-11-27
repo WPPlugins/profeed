@@ -765,6 +765,43 @@
   pointer-events: none !important;
 }
 
+.profeedwp-feed .profeedwp-carousel-arrows {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-top: 4px;
+
+  &[hidden] { display: none; }
+
+  .profeedwp-carousel-arrow {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #c3c4c7;
+    border-radius: 50%;
+    background: #fff;
+    color: #1d2327;
+    cursor: pointer;
+
+    &::before {
+      content: '';
+      width: 7px;
+      height: 12px;
+      background: currentColor;
+      clip-path: polygon(0 10%, 18% 0, 100% 50%, 18% 100%, 0 90%, 67% 50%);
+    }
+
+    &--previous::before, &:dir(rtl)::before { transform: scaleX(-1); }
+    &--previous:dir(rtl)::before { transform: none; }
+    &:hover:not(:disabled) { background: #f0f0f1; }
+    &:disabled { opacity: .45; cursor: default; }
+    &:focus-visible { outline: 2px solid #0073aa; outline-offset: 2px; }
+  }
+}
+
 // Swiper integration for carousel
 .profeedwp-feed-carousel.swiper {
   padding-bottom: var(--lf-spacing-md);

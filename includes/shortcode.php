@@ -242,6 +242,7 @@ if (!function_exists('profeedwp_shortcode_normalize_atts')) {
 			'image_aspect_ratio' => '3/2',
 			'grid_gap' => 20,
 			'carousel_show_scrollbar' => true,
+			'carousel_show_arrows' => false,
 			'carousel_draggable' => true,
 			'carousel_hide_overflow' => true,
 			'show_like_count' => false,
@@ -328,6 +329,7 @@ if (!function_exists('profeedwp_shortcode_normalize_atts')) {
 			'image_aspect_ratio' => $image_aspect_ratio,
 			'grid_gap' => $is_premium_package ? profeedwp_shortcode_int($atts['grid_gap'], 20, 0, 60) : 20,
 			'carousel_show_scrollbar' => profeedwp_shortcode_bool($atts['carousel_show_scrollbar'], true),
+			'carousel_show_arrows' => $is_premium_package && $layout === 'carousel' && $theme !== 'fan' && profeedwp_shortcode_bool($atts['carousel_show_arrows']),
 			'carousel_draggable' => profeedwp_shortcode_bool($atts['carousel_draggable'], true),
 			'carousel_hide_overflow' => profeedwp_shortcode_bool($atts['carousel_hide_overflow'], true),
 			'show_like_count' => $is_premium_package && profeedwp_shortcode_bool(profeedwp_shortcode_get_alias($atts, array('likes', 'show_like_count'), false), false),
@@ -463,6 +465,9 @@ if (!function_exists('profeedwp_render_shortcode')) {
 
 		if (is_bool($atts['show_linkedin_logo'])) {
 			$data_attrs['data-show-linkedin-logo'] = profeedwp_shortcode_bool_attr($atts['show_linkedin_logo']);
+		}
+		if ($atts['carousel_show_arrows']) {
+			$data_attrs['data-carousel-show-arrows'] = 'true';
 		}
 		$attrs_html = '';
 		foreach ($data_attrs as $name => $value) {

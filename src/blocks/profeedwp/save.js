@@ -36,6 +36,7 @@ function createSave(columnCssUnit = '', legacyFontSize = false) {
       imageAspectRatio,
       gridGap,
       carouselShowScrollbar,
+      carouselShowArrows,
       carouselDraggable,
       carouselHideOverflow,
       listMediaLeft,
@@ -97,6 +98,7 @@ function createSave(columnCssUnit = '', legacyFontSize = false) {
         data-font-size-slug={isPremiumPackage ? fontSizeSlug || '' : ''}
         data-grid-gap={isPremiumPackage && gridGap !== undefined ? gridGap : 20}
         data-carousel-show-scrollbar={isPremiumPackage && carouselShowScrollbar}
+        data-carousel-show-arrows={isPremiumPackage && effectiveLayout === 'carousel' && effectiveTheme !== 'fan' && carouselShowArrows ? 'true' : undefined}
         data-carousel-draggable={isPremiumPackage && carouselDraggable}
         data-carousel-hide-overflow={isPremiumPackage && carouselHideOverflow}
         data-list-media-left={!!listMediaLeft}

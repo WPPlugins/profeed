@@ -139,6 +139,7 @@ Administrators can also refresh a feed from WordPress Admin > Settings > ProFeed
 | `show_like_count` | `likes` | `true`, `false` | `false` | Pro-only. Shows like counts when available in the feed response. |
 | `show_comment_count` | `comments` | `true`, `false` | `false` | Pro-only. Shows comment counts when available in the feed response. |
 | `carousel_show_scrollbar` | none | `true`, `false` | `true` | Pro-only carousel scrollbar option. |
+| `carousel_show_arrows` | none | `true`, `false` | `false` | Adds previous and next buttons below the Pro Carousel layout when there are more posts to scroll. Does not apply to Fan. |
 | `carousel_draggable` | none | `true`, `false` | `true` | Pro-only carousel drag option. |
 | `carousel_hide_overflow` | none | `true`, `false` | `true` | Pro-only carousel overflow option. |
 | `list_media_left` | none | `true`, `false` | `false` | Places media on the left in list layout from 768px; cards stack below that. |

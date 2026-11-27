@@ -23,7 +23,8 @@ import { useEffect, useRef, useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
 import React from "react";
 
-import ThemePreview from "./components/ThemePreview";
+import ThemePreview, { allThemes, freeThemes, getThemeName, ProThemeDialog } from "./components/ThemePreview";
+import EditorCarouselArrows from "./components/EditorCarouselArrows";
 import FlipPostsPreview from "./components/FlipPostsPreview";
 import { isFlipTheme } from "./flip-cards";
 import { linkedInPath, shouldShowLinkedInLogo, usesFooterLinkedInLogo } from "./linkedin-logo";
@@ -77,6 +78,7 @@ export default function Edit(props) {
   const [scraping, setScraping] = useState(false);
   const [error, setError] = useState(null);
   const [lastFetchedUrl, setLastFetchedUrl] = useState(null);
+  const [previewTheme, setPreviewTheme] = useState(null);
   const clientSettings = window.profeedwpSettings || {};
   const isPremiumPackage = !!clientSettings.isPremiumPackage;
   const showProMarketing = !!clientSettings.showProMarketing;
@@ -117,13 +119,13 @@ export default function Edit(props) {
     imageAspectRatio,
     gridGap,
     carouselShowScrollbar,
+    carouselShowArrows,
     carouselDraggable,
     carouselHideOverflow,
     listMediaLeft,
     listMediaLeftCover,
   } = attributes;
 
-  const freeThemes = ["default", "minimal", "barebone", "social"];
   const freeLayouts = ["grid", "list"];
   const effectiveTheme =
     isPremiumPackage || freeThemes.includes(theme || "default")
@@ -137,6 +139,7 @@ export default function Edit(props) {
     isPremiumPackage || freeLayouts.includes(layout || "grid")
       ? layout || "grid"
       : "grid";
+  const showCarouselArrows = isPremiumPackage && !isFan && effectiveLayout === "carousel" && carouselShowArrows;
   const effectivePostsToShow = Math.min(
     postsToShow || 6,
     isPremiumPackage ? 99 : 6,
@@ -541,23 +544,9 @@ export default function Edit(props) {
     return theme !== "default" ? `profeedwp-feed--${theme}` : "";
   };
 
-  const premiumThemes = [
-    "default",
-    "dark",
-    "minimal",
-    "corporate",
-    "barebone",
-    "vibrant",
-    "gallery",
-    "modern",
-    "linkedin",
-    "social",
-    "fan",
-    "flip",
-  ];
-  const allThemes = isPremiumPackage ? premiumThemes : freeThemes;
-  const themeOptions = allThemes.map((themeOption) => ({
-    label: themeOption.charAt(0).toUpperCase() + themeOption.slice(1),
+  const themeTiles = isPremiumPackage ? allThemes : [...freeThemes, ...allThemes.filter((item) => !freeThemes.includes(item))];
+  const themeOptions = (isPremiumPackage ? allThemes : freeThemes).map((themeOption) => ({
+    label: getThemeName(themeOption),
     value: themeOption,
   }));
   const layoutOptions = [
@@ -630,7 +619,7 @@ export default function Edit(props) {
   const CarouselOrPosts = ({
     layout,
     carouselShowScrollbar,
-    carouselDraggable,
+    showArrows,
     carouselHideOverflow,
     columns,
     columnsSm,
@@ -703,7 +692,7 @@ export default function Edit(props) {
       };
     }, [columnsSm, columns, columnsLg, gridGap, isCarousel]);
 
-    return (
+    const track = (
       <div ref={containerRef} className={className} style={style}>
         {isCarousel
           ? React.Children.map(children, (child, index) => (
@@ -714,6 +703,7 @@ export default function Edit(props) {
           : children}
       </div>
     );
+    return showArrows ? <>{track}<EditorCarouselArrows trackRef={containerRef} /></> : track;
   };
 
   return (
@@ -800,12 +790,20 @@ export default function Edit(props) {
                 gap: "8px",
               }}
             >
-              {allThemes.map((themeOption) => (
+              {themeTiles.map((themeOption) => (
                 <ThemePreview
                   key={themeOption}
                   theme={themeOption}
                   isSelected={effectiveTheme === themeOption}
-                  onClick={() => setAttributes({ theme: themeOption })}
+                  isProPreview={!isPremiumPackage && !freeThemes.includes(themeOption)}
+                  onClick={(event) => {
+                    if (!isPremiumPackage && !freeThemes.includes(themeOption)) {
+                      event.currentTarget.focus({ preventScroll: true });
+                      setPreviewTheme(themeOption);
+                    } else {
+                      setAttributes({ theme: themeOption });
+                    }
+                  }}
                 />
               ))}
             </div>
@@ -1268,6 +1266,12 @@ export default function Edit(props) {
               )}
             />
             <ToggleControl
+              label={__("Show navigation arrows", "profeed")}
+              checked={!!carouselShowArrows}
+              onChange={(value) => setAttributes({ carouselShowArrows: value })}
+              help={__("Add previous and next buttons below the carousel.", "profeed")}
+            />
+            <ToggleControl
               label={__("Enable Drag to Scroll", "profeed")}
               checked={carouselDraggable}
               onChange={(value) => setAttributes({ carouselDraggable: value })}
@@ -1312,6 +1316,14 @@ export default function Edit(props) {
           </PanelBody>
         )}
       </InspectorControls>
+      {!isPremiumPackage && previewTheme && (
+        <ProThemeDialog
+          theme={previewTheme}
+          previewBaseUrl={clientSettings.themePreviewBaseUrl}
+          upgradeUrl={proFeaturesUrl}
+          onClose={() => setPreviewTheme(null)}
+        />
+      )}
       <div
         {...blockProps}
         data-theme={effectiveTheme}
@@ -1429,13 +1441,13 @@ export default function Edit(props) {
         )}
 
         {!loading && !scraping && posts.length > 0 && usesFlipCards && (
-          <FlipPostsPreview posts={posts} theme={effectiveTheme} count={effectivePostsToShow} layout={effectiveLayout} showLinkedInLogo={effectiveShowLinkedInLogo} />
+          <FlipPostsPreview posts={posts} theme={effectiveTheme} count={effectivePostsToShow} layout={effectiveLayout} showLinkedInLogo={effectiveShowLinkedInLogo} showArrows={showCarouselArrows} />
         )}
         {!loading && !scraping && posts.length > 0 && !usesFlipCards && (
           <CarouselOrPosts
             layout={effectiveLayout}
             carouselShowScrollbar={carouselShowScrollbar}
-            carouselDraggable={carouselDraggable}
+            showArrows={showCarouselArrows}
             carouselHideOverflow={carouselHideOverflow}
             columns={columns}
             columnsSm={columnsSm}

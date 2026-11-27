@@ -2,8 +2,9 @@ import { useEffect, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { createFlipCard, enhanceFlipCards, selectFlipPosts } from '../flip-cards';
 import { shouldShowLinkedInLogo } from '../linkedin-logo';
+import EditorCarouselArrows from './EditorCarouselArrows';
 
-export default function FlipPostsPreview({ posts, theme, count, layout, showLinkedInLogo }) {
+export default function FlipPostsPreview({ posts, theme, count, layout, showLinkedInLogo, showArrows }) {
   const root = useRef(null);
   const activeLayout = theme === 'fan' ? 'fan' : layout;
   useEffect(() => {
@@ -31,5 +32,6 @@ export default function FlipPostsPreview({ posts, theme, count, layout, showLink
       element.removeEventListener('click', preventNavigation);
     };
   }, [posts, theme, count, activeLayout, showLinkedInLogo]);
-  return <div ref={root} className={`profeedwp-feed-posts profeedwp-feed-${activeLayout}`} />;
+  const track = <div ref={root} className={`profeedwp-feed-posts profeedwp-feed-${activeLayout}`} />;
+  return showArrows && activeLayout === 'carousel' ? <>{track}<EditorCarouselArrows trackRef={root} /></> : track;
 }

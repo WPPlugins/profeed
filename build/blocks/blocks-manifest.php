@@ -17,7 +17,7 @@ return array(
 			'company',
 			'showcase'
 		),
-		'version' => '1.6.20',
+		'version' => '1.6.21',
 		'textdomain' => 'profeed',
 		'attributes' => array(
 			'companyUrl' => array(
@@ -112,6 +112,10 @@ return array(
 			'carouselShowScrollbar' => array(
 				'type' => 'boolean',
 				'default' => true
+			),
+			'carouselShowArrows' => array(
+				'type' => 'boolean',
+				'default' => false
 			),
 			'carouselDraggable' => array(
 				'type' => 'boolean',

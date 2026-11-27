@@ -2,6 +2,63 @@
 @import 'shared';
 @import 'themes/index';
 
+.profeedwp-theme-tile {
+  &:hover { filter: brightness(1.08); }
+
+  &:focus-visible {
+    outline: 2px solid var(--wp-admin-theme-color, #007cba);
+    outline-offset: 2px;
+  }
+}
+
+.profeedwp-theme-tile__badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #fff;
+  color: #343745;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.components-modal__frame.profeedwp-theme-dialog {
+  box-sizing: border-box;
+
+  @media (min-width: 600px) {
+    width: min(740px, calc(100% - 32px));
+  }
+}
+
+.profeedwp-theme-dialog__sample {
+  margin: 16px 0;
+
+  figcaption { margin-bottom: 6px; color: #50575e; font-weight: 600; }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    box-sizing: border-box;
+  }
+}
+
+.profeedwp-theme-dialog__upgrade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid #dcdcde;
+
+  p { margin: 0; }
+}
+
 // Keep the new preview cards interactive while navigation stays disabled.
 .profeedwp-feed .profeedwp-feed-post-link.profeedwp-flip-card {
   pointer-events: auto;

@@ -628,6 +628,39 @@ function initializeProfeed() {
     return linkEl;
   }
 
+  function addCarouselArrows(postsEl, swiper) {
+    const doc = postsEl.ownerDocument;
+    const labels = clientSettings.carouselLabels || {};
+    const controls = doc.createElement('div');
+    controls.className = 'profeedwp-carousel-arrows';
+    function addButton(direction, label, move) {
+      const button = doc.createElement('button');
+      button.type = 'button';
+      button.className = `profeedwp-carousel-arrow profeedwp-carousel-arrow--${direction}`;
+      button.setAttribute('aria-label', label);
+      listen(postsEl, button, 'click', () => {
+        const reducedMotion = doc.defaultView.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        move(reducedMotion ? 0 : swiper.params.speed);
+      });
+      controls.appendChild(button);
+      return button;
+    }
+    const previous = addButton('previous', labels.previous || 'Previous post', speed => swiper.slidePrev(speed));
+    const next = addButton('next', labels.next || 'Next post', speed => swiper.slideNext(speed));
+    const sync = () => {
+      controls.hidden = !!swiper.isLocked;
+      previous.disabled = swiper.isBeginning;
+      next.disabled = swiper.isEnd;
+    };
+    swiper.on('progress lock unlock update', sync);
+    sync();
+    postsEl.after(controls);
+    interactionCleanups.get(postsEl).push(() => {
+      if (!swiper.destroyed) swiper.off('progress lock unlock update', sync);
+      controls.remove();
+    });
+  }
+
   function enhancePosts(postsEl, options) {
     if (isFlipTheme(options.theme) && !interactionCleanups.has(postsEl)) {
       interactionCleanups.set(postsEl, [enhanceFlipCards(postsEl, options.theme)]);
@@ -688,7 +721,9 @@ function initializeProfeed() {
       // Native scrolling still exposes the cached cards if enhancement fails.
       postsEl.classList.remove("swiper-initialized");
       postsEl.style.removeProperty("overflow");
+      return;
     }
+    if (options.carouselShowArrows) addCarouselArrows(postsEl, postsEl.swiper);
   }
 
   function initSingleFeed(feed) {
@@ -739,6 +774,7 @@ function initializeProfeed() {
         ? Math.max(300, parseInt(feed.dataset.refreshInterval, 10) || 3600)
         : 43200,
       carouselShowScrollbar: feed.dataset.carouselShowScrollbar !== "false",
+      carouselShowArrows: isPremiumPackage && feed.dataset.carouselShowArrows === "true",
       carouselDraggable: feed.dataset.carouselDraggable !== "false",
       carouselHideOverflow: feed.dataset.carouselHideOverflow !== "false",
       listMediaLeft: feed.dataset.listMediaLeft === "true",

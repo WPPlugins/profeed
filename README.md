@@ -4,7 +4,7 @@ A WordPress plugin that displays posts from LinkedIn Company and Showcase Pages 
 
 ## Version
 
-Current: 1.6.20
+Current: 1.6.21
 
 ## Features
 
@@ -83,6 +83,11 @@ Privacy policy: https://profeedwp.com/privacy-policy/
 Terms: https://profeedwp.com/terms-and-conditions/
 
 ## Changelog
+
+### 1.6.21
+
+- Preview Pro themes in the Free block editor without changing your active theme.
+- Add optional navigation arrows to the Pro Carousel layout.
 
 ### 1.6.20
 

@@ -14,7 +14,7 @@
     "company",
     "showcase"
   ],
-  "version": "1.6.20",
+  "version": "1.6.21",
   "textdomain": "profeed",
   "attributes": {
     "companyUrl": {
@@ -109,6 +109,10 @@
     "carouselShowScrollbar": {
       "type": "boolean",
       "default": true
+    },
+    "carouselShowArrows": {
+      "type": "boolean",
+      "default": false
     },
     "carouselDraggable": {
       "type": "boolean",

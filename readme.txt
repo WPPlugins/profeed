@@ -2,9 +2,9 @@
 Contributors: accomplicehq
 Tags: linkedin, linkedin feed, linkedin posts, linkedin company, company feed
 Requires at least: 5.8
-Tested up to: 7.1.4
+Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 1.6.20
+Stable tag: 1.6.21
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -166,6 +166,11 @@ Terms: https://freemius.com/terms/
 
 == Changelog ==
 
+= 1.6.21 =
+
+- Preview Pro themes in the Free block editor without changing your active theme.
+- Add optional navigation arrows to the Pro Carousel layout.
+
 = 1.6.20 =
 
 - Fix the Settings page Force Refresh button and restore its authenticated refresh handler.
@@ -307,6 +312,9 @@ Terms: https://freemius.com/terms/
 - Security update.
 
 == Upgrade Notice ==
+
+= 1.6.21 =
+Adds Pro theme previews in the Free block editor and optional navigation arrows for the Pro Carousel layout.
 
 = 1.6.20 =
 Fixes manual refresh and stale feed variants blocked by stalled background jobs. After updating, use Force Refresh once for affected feeds and clear your host page cache.
