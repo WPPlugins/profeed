@@ -220,7 +220,7 @@ function profeedwp_render_media($items)
 {
 	$html = '';
 	foreach ($items as $item) {
-		$html .= '<div class="profeedwp-feed-post-media-item"><img src="' . esc_url($item['url']) . '" alt="LinkedIn post" draggable="false" loading="lazy">';
+		$html .= '<div class="profeedwp-feed-post-media-item"><img src="' . esc_url($item['url']) . '" alt="' . esc_attr__('LinkedIn post', 'profeed') . '" draggable="false" loading="lazy">';
 		if ($item['video']) {
 			$html .= '<div class="profeedwp-feed-post-video-overlay" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background-color:rgba(0,0,0,.6);border-radius:50%;padding:10px;display:flex;align-items:center;justify-content:center;color:white;pointer-events:none;z-index:1;"><svg class="profeedwp-feed-post-play-icon" viewBox="0 0 24 24" fill="currentColor" width="30" height="30" style="margin-left:2px;"><path d="M8 5v14l11-7z"></path></svg></div>';
 		}
@@ -230,7 +230,7 @@ function profeedwp_render_media($items)
 		return '<div class="profeedwp-feed-post-image">' . $html . '</div>';
 	}
 	$html = '<div class="profeedwp-feed-post-image profeedwp-feed-post-image--carousel"><div class="profeedwp-feed-post-media-carousel"><div class="profeedwp-feed-post-media-track">' . $html . '</div></div><span class="profeedwp-feed-post-media-count">1/' . count($items) . '</span>';
-	foreach (array('previous' => 'Previous image', 'next' => 'Next image') as $direction => $label) {
+	foreach (array('previous' => esc_attr__('Previous image', 'profeed'), 'next' => esc_attr__('Next image', 'profeed')) as $direction => $label) {
 		$html .= '<span class="profeedwp-feed-post-media-arrow profeedwp-feed-post-media-arrow--' . $direction . '" aria-label="' . $label . '" role="button" tabindex="0"></span>';
 	}
 	return $html . '</div>';
@@ -292,7 +292,7 @@ function profeedwp_render_social_header($post, $show_linkedin_logo = true)
 		$initials .= isset($first[0]) ? $first[0] : '';
 	}
 	$initials = $initials ? (function_exists('mb_strtoupper') ? mb_strtoupper($initials, 'UTF-8') : strtoupper($initials)) : 'in';
-	$html = '<div class="profeedwp-feed-post-social-header"><div class="profeedwp-feed-post-avatar" aria-label="' . esc_attr($name ?: 'LinkedIn page') . '"><span class="profeedwp-feed-post-avatar-fallback">' . esc_html($initials) . '</span>';
+	$html = '<div class="profeedwp-feed-post-social-header"><div class="profeedwp-feed-post-avatar" aria-label="' . esc_attr($name ?: __('LinkedIn page', 'profeed')) . '"><span class="profeedwp-feed-post-avatar-fallback">' . esc_html($initials) . '</span>';
 	if (!empty($post['company_avatar_url']) && esc_url(profeedwp_render_string($post['company_avatar_url']))) {
 		$html .= '<img src="' . esc_url($post['company_avatar_url']) . '" alt="" loading="lazy">';
 	}
@@ -323,12 +323,12 @@ function profeedwp_render_post($post, $options)
 		if ($options['show-date'] && !empty($post['date_published'])) {
 			$date = profeedwp_render_string($post['date_published']);
 			$timestamp = strtotime($date);
-			$html .= '<div class="profeedwp-feed-post-date" data-date="' . esc_attr($date) . '">' . esc_html($timestamp === false ? 'Invalid Date' : gmdate('M j, Y', $timestamp)) . '</div>';
+			$html .= '<div class="profeedwp-feed-post-date" data-date="' . esc_attr($date) . '">' . esc_html($timestamp === false ? __('Invalid date', 'profeed') : wp_date(get_option('date_format'), $timestamp)) . '</div>';
 		}
-		foreach (array('like' => array('engagement_likes', 'likes', 'Likes'), 'comment' => array('engagement_comments', 'comments_count', 'Comments')) as $type => $fields) {
+		foreach (array('like' => array('engagement_likes', 'likes', __('Likes', 'profeed')), 'comment' => array('engagement_comments', 'comments_count', __('Comments', 'profeed'))) as $type => $fields) {
 			if ($options['show-' . $type . '-count']) {
 				$count = isset($post[$fields[0]]) ? $post[$fields[0]] : (isset($post[$fields[1]]) ? $post[$fields[1]] : '-');
-				$html .= '<span class="profeedwp-feed-post-' . $type . 's" title="' . $fields[2] . '">' . $fields[2] . ' <span class="profeedwp-count">' . esc_html(profeedwp_render_string($count)) . '</span></span>';
+				$html .= '<span class="profeedwp-feed-post-' . $type . 's" title="' . esc_attr($fields[2]) . '">' . esc_html($fields[2]) . ' <span class="profeedwp-count">' . esc_html(profeedwp_render_string($count)) . '</span></span>';
 			}
 		}
 		$html .= '</div>';

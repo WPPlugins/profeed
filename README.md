@@ -4,7 +4,7 @@ A WordPress plugin that displays posts from LinkedIn Company and Showcase Pages 
 
 ## Version
 
-Current: 1.6.21
+Current: 1.6.22
 
 ## Features
 
@@ -83,6 +83,9 @@ Privacy policy: https://profeedwp.com/privacy-policy/
 Terms: https://profeedwp.com/terms-and-conditions/
 
 ## Changelog
+
+### 1.6.22
+- Add Dutch, French, German, Italian, Spanish, and Swedish translations and expand translation coverage in the editor and feeds.
 
 ### 1.6.21
 

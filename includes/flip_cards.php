@@ -43,7 +43,7 @@ function profeedwp_render_flip_card($post, $show_linkedin_logo = true) {
 	$url = profeedwp_flip_url(isset($post['post_url']) ? $post['post_url'] : '');
 	$text = preg_replace('/^\s+|\s+$/u', '', profeedwp_render_string(isset($post['text']) ? $post['text'] : ''));
 	$html = '<article class="profeedwp-feed-post-link profeedwp-flip-card"><div class="profeedwp-flip-inner"><div class="profeedwp-flip-face profeedwp-flip-front">';
-	$html .= '<img class="profeedwp-flip-image" src="' . $image . '" alt="LinkedIn post" loading="lazy" draggable="false">';
+	$html .= '<img class="profeedwp-flip-image" src="' . $image . '" alt="' . esc_attr__('LinkedIn post', 'profeed') . '" loading="lazy" draggable="false">';
 	$html .= '<button class="profeedwp-flip-open" type="button" aria-label="' . esc_attr__('Read LinkedIn post', 'profeed') . '" aria-expanded="false"></button></div>';
 	$html .= '<div class="profeedwp-flip-face profeedwp-flip-back">';
 	if ($show_linkedin_logo || $url) {

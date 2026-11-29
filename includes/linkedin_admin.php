@@ -30,7 +30,7 @@ class ProFeedWP_Admin
 		// Check user permissions
 		$capability = function_exists('profeedwp_get_refresh_capability') ? profeedwp_get_refresh_capability() : 'manage_options';
 		if (!current_user_can($capability)) {
-			wp_send_json_error(array('message' => 'Insufficient permissions'), 403);
+			wp_send_json_error(array('message' => __('Insufficient permissions', 'profeed')), 403);
 		}
 
 		$company_url = isset($_POST['company_url']) ? sanitize_url(wp_unslash($_POST['company_url'])) : '';
@@ -47,7 +47,7 @@ class ProFeedWP_Admin
 		}
 
 		if (empty($company_url)) {
-			wp_send_json_error(array('message' => 'LinkedIn Page URL is required'), 400);
+			wp_send_json_error(array('message' => __('LinkedIn Page URL is required', 'profeed')), 400);
 		}
 
 		// Make POST request directly to upstream with proxy auth headers
@@ -101,7 +101,7 @@ class ProFeedWP_Admin
 					$posts_count = count($data['posts']);
 				}
 				wp_send_json_success(array(
-					'message' => 'LinkedIn feed refreshed successfully!',
+					'message' => __('LinkedIn feed refreshed successfully!', 'profeed'),
 					'posts_count' => $posts_count,
 					'company_url' => $company_url,
 					'timestamp' => current_time('mysql'),
@@ -122,7 +122,7 @@ class ProFeedWP_Admin
 				}
 
 				wp_send_json_success(array(
-					'message' => 'LinkedIn refresh cooldown is active. The WordPress feed cache will revalidate on its next request; existing posts stay visible.',
+					'message' => __('LinkedIn refresh cooldown is active. The WordPress feed cache will revalidate on its next request; existing posts stay visible.', 'profeed'),
 					'warning' => $message,
 					'error' => 'REFRESH_COOLDOWN_ACTIVE',
 					'company_url' => $company_url,
@@ -212,7 +212,20 @@ class ProFeedWP_Admin
 		// Add nonce for AJAX security
 		wp_localize_script('profeedwp-admin-refresh', 'profeedwp_ajax', array(
 			'ajax_url' => admin_url('admin-ajax.php'),
-			'nonce' => wp_create_nonce('profeedwp_refresh_nonce')
+			'nonce' => wp_create_nonce('profeedwp_refresh_nonce'),
+			'labels' => array(
+				'unknown' => __('Unknown response', 'profeed'),
+				'cooldown' => __('Cooldown active', 'profeed'),
+				'success' => __('Success', 'profeed'),
+				'upstream' => __('Upstream message', 'profeed'),
+				'newPosts' => __('New posts found', 'profeed'),
+				'refreshedAt' => __('Refreshed at', 'profeed'),
+				'lastRefresh' => __('Last refresh', 'profeed'),
+				'pageUrl' => __('LinkedIn Page URL', 'profeed'),
+				'postsCount' => __('Posts count', 'profeed'),
+				'error' => __('Error', 'profeed'),
+				'requestFailed' => __('Request failed', 'profeed'),
+			),
 		));
 	}
 
@@ -230,6 +243,7 @@ class ProFeedWP_Admin
                 var spinner = \$('#refresh-spinner');
                 var result = \$('#refresh-result');
                 var companyUrl = \$('#company_url').val();
+                var labels = profeedwp_ajax.labels;
 
                 // Show loading state
                 btn.prop('disabled', true);
@@ -245,7 +259,7 @@ class ProFeedWP_Admin
                         return value.message;
                     }
 
-                    return 'Unknown response';
+                    return labels.unknown;
                 }
 
                 function getResponsePayload(xhr) {
@@ -295,32 +309,32 @@ class ProFeedWP_Admin
                     success: function(response) {
                         if (response.success) {
                             var noticeType = response.data.warning ? 'warning' : 'success';
-                            var noticeTitle = response.data.warning ? 'Cooldown active' : 'Success';
+                            var noticeTitle = response.data.warning ? labels.cooldown : labels.success;
                             var successNotice = renderNotice(result, noticeType, noticeTitle, response.data.message);
 
                             if (response.data.warning) {
-                                addField(successNotice, 'Upstream message', response.data.warning);
+                                addField(successNotice, labels.upstream, response.data.warning);
                             } else {
-                                addField(successNotice, 'New posts found', response.data.posts_count);
+                                addField(successNotice, labels.newPosts, response.data.posts_count);
                             }
 
-                            addField(successNotice, 'Refreshed at', response.data.timestamp);
+                            addField(successNotice, labels.refreshedAt, response.data.timestamp);
 
                             // Update feed status
                             var feedStatus = \$('#feed-status').empty();
-                            addField(feedStatus, 'Last refresh', response.data.timestamp);
-                            addField(feedStatus, 'LinkedIn Page URL', response.data.company_url);
+                            addField(feedStatus, labels.lastRefresh, response.data.timestamp);
+                            addField(feedStatus, labels.pageUrl, response.data.company_url);
 
                             if (!response.data.warning) {
-                                addField(feedStatus, 'Posts count', response.data.posts_count);
+                                addField(feedStatus, labels.postsCount, response.data.posts_count);
                             }
                         } else {
-                            renderNotice(result, getNoticeType(response.data), 'Error', getMessage(response.data));
+                            renderNotice(result, getNoticeType(response.data), labels.error, getMessage(response.data));
                         }
                     },
                     error: function(xhr, status, error) {
                         var payload = getResponsePayload(xhr);
-                        renderNotice(result, getNoticeType(payload), 'Request failed', payload ? getMessage(payload) : error);
+                        renderNotice(result, getNoticeType(payload), labels.requestFailed, payload ? getMessage(payload) : error);
                     },
                     complete: function() {
                         // Hide loading state

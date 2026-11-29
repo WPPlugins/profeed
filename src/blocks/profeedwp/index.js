@@ -12,6 +12,7 @@ import metadata from './block.json';
 
 registerBlockType(metadata.name, {
   ...metadata,
+  ...window.profeedwpSettings?.blockMetadata,
   edit: Edit,
   save,
   deprecated: [

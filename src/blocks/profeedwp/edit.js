@@ -46,7 +46,10 @@ function buildFeedRequestUrl(baseUrl, params) {
 }
 
 function getFeedErrorMessage(error) {
-  return publicFeedErrorMessage(error, __);
+  return publicFeedErrorMessage(error, {
+    temporaryFailure: __("Temporary failure: we could not refresh your LinkedIn feed. Please try again in a few minutes.", "profeed"),
+    cooldown: __("Refresh cooldown is active. Please wait before forcing another refresh.", "profeed"),
+  });
 }
 
 function isRefreshCooldownError(error) {
@@ -281,7 +284,8 @@ export default function Edit(props) {
   // Format date for display
   const formatDate = (dateString) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", {
+    if (Number.isNaN(date.getTime())) return __("Invalid date", "profeed");
+    return date.toLocaleDateString(document.documentElement.lang || "en-US", {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -414,7 +418,7 @@ export default function Edit(props) {
     <div className="profeedwp-feed-post-media-item">
       <img
         src={mediaItem.url}
-        alt="LinkedIn post"
+        alt={__("LinkedIn post", "profeed")}
         onError={(e) => {
           e.target.style.display = "none";
         }}
@@ -550,12 +554,12 @@ export default function Edit(props) {
     value: themeOption,
   }));
   const layoutOptions = [
-    { label: "Grid", value: "grid" },
-    { label: "List", value: "list" },
+    { label: __("Grid", "profeed"), value: "grid" },
+    { label: __("List", "profeed"), value: "list" },
     ...(isPremiumPackage
       ? [
-          { label: "Carousel", value: "carousel" },
-          { label: "Masonry", value: "masonry" },
+          { label: __("Carousel", "profeed"), value: "carousel" },
+          { label: __("Masonry", "profeed"), value: "masonry" },
         ]
       : []),
   ];
@@ -1161,8 +1165,8 @@ export default function Edit(props) {
             label={__("Text Truncation Type", "profeed")}
             value={textTruncationType}
             options={[
-              { label: "Words", value: "words" },
-              { label: "Characters", value: "characters" },
+              { label: __("Words", "profeed"), value: "words" },
+              { label: __("Characters", "profeed"), value: "characters" },
             ]}
             onChange={(value) => setAttributes({ textTruncationType: value })}
             help={__("Choose how to limit the text length", "profeed")}
@@ -1174,12 +1178,9 @@ export default function Edit(props) {
             min={10}
             max={textTruncationType === "words" ? 200 : 1000}
             step={textTruncationType === "words" ? 5 : 50}
-            help={__(
-              textTruncationType === "words"
-                ? "Maximum words for cards with images (less space available)"
-                : "Maximum characters for cards with images (less space available)",
-              "profeed",
-            )}
+            help={textTruncationType === "words"
+              ? __("Maximum words for cards with images (less space available)", "profeed")
+              : __("Maximum characters for cards with images (less space available)", "profeed")}
           />
           <RangeControl
             label={__("Text Limit (Text-Only Cards)", "profeed")}
@@ -1190,12 +1191,9 @@ export default function Edit(props) {
             min={10}
             max={textTruncationType === "words" ? 200 : 1000}
             step={textTruncationType === "words" ? 5 : 50}
-            help={__(
-              textTruncationType === "words"
-                ? "Maximum words for text-only cards (more space available)"
-                : "Maximum characters for text-only cards (more space available)",
-              "profeed",
-            )}
+            help={textTruncationType === "words"
+              ? __("Maximum words for text-only cards (more space available)", "profeed")
+              : __("Maximum characters for text-only cards (more space available)", "profeed")}
           />
           </>
         </PanelBody>
@@ -1522,7 +1520,7 @@ export default function Edit(props) {
                     key={post.id || index}
                     className="profeedwp-feed-post-link"
                     style={{ cursor: "default", position: "relative" }}
-                    title="Preview only - links are disabled in editor"
+                    title={__("Preview only - links are disabled in editor", "profeed")}
                   >
                     <div
                       className={`profeedwp-feed-post ${!hasImage ? "profeedwp-feed-post--no-image" : ""}`}

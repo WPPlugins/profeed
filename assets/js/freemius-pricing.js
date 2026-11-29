@@ -1,25 +1,20 @@
 (function () {
-	const assets = window.profeedwpFreemiusPricing || {};
+	const assets = window.profeedwpFreemiusPricing;
+	if (!assets?.plans) return;
 	const plans = [
 		{
 			key: "single",
-			title: "Single site",
-			description: "Add unlimited LinkedIn feeds to one WordPress site.",
-			feature: "Use on 1 website",
+			...assets.plans.single,
 			icon: assets.singleIcon,
 		},
 		{
 			key: "freelancer",
-			title: "Freelancer",
-			description: "Use ProFeedWP on up to 5 client sites or projects.",
-			feature: "Use on 5 websites",
+			...assets.plans.freelancer,
 			icon: assets.freelancerIcon,
 		},
 		{
 			key: "agency",
-			title: "Agency",
-			description: "Unlimited sites and feeds. Perfect for teams managing multiple clients.",
-			feature: "Unlimited number of websites",
+			...assets.plans.agency,
 			icon: assets.agencyIcon,
 		},
 	];
@@ -114,8 +109,8 @@
 			return false;
 		}
 
-		setText(root, ".fs-page-title h1", "Plans and Pricing");
-		setText(root, ".fs-page-title h3", "Choose the plan that fits your site or client work.");
+		setText(root, ".fs-page-title h1", assets.heading);
+		setText(root, ".fs-page-title h3", assets.intro);
 
 		const packages = root.querySelector(".fs-section--packages .fs-packages");
 
@@ -137,7 +132,7 @@
 			card.classList.add("profeedwp-pricing-card", "profeedwp-pricing-card--" + plan.key);
 			setText(card, ".fs-plan-title", plan.title);
 			setText(card, ".fs-plan-description", plan.description);
-			setText(card, ".fs-upgrade-button", "Buy now");
+			setText(card, ".fs-upgrade-button", assets.buy);
 			addPlanArt(card, plan);
 			normalizeFeature(card, plan);
 			normalizeCardStyles(card, plan);

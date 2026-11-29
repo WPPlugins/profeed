@@ -1,6 +1,6 @@
 {
   "name": "profeedwp",
-  "version": "1.6.21",
+  "version": "1.6.22",
   "description": "Display posts from LinkedIn Company and Showcase Pages in a customizable feed.",
   "author": "accomplice",
   "license": "GPL-2.0-or-later",
@@ -12,6 +12,7 @@
     "docs/**",
     "vendor/**",
     "includes/**",
+    "languages/**",
     "*.php",
     "readme.txt"
   ],

@@ -7,6 +7,7 @@ import { createLinkedInLogo, shouldShowLinkedInLogo, usesFooterLinkedInLogo } fr
 function initializeProfeed() {
   const INIT_ATTR = "data-profeedwp-initialized";
   const clientSettings = window.profeedwpSettings || {};
+  const feedLabels = clientSettings.feedLabels || {};
   const isPremiumPackage = !!clientSettings.isPremiumPackage;
   const pendingRequests = new Map();
   const lifecycles = new Map();
@@ -67,10 +68,10 @@ function initializeProfeed() {
 
   function getPublicFeedErrorMessage(error) {
     if (error?.code === "REFRESH_COOLDOWN_ACTIVE") {
-      return "The LinkedIn feed is updating. Please check back shortly.";
+      return feedLabels.updating || "The LinkedIn feed is updating. Please check back shortly.";
     }
 
-    return "Our LinkedIn feed is currently unavailable.";
+    return feedLabels.unavailable || "Our LinkedIn feed is currently unavailable.";
   }
 
   function buildFeedRequestUrl(baseUrl, params) {
@@ -164,7 +165,8 @@ function initializeProfeed() {
 
   function formatDate(dateString) {
     const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", {
+    if (Number.isNaN(date.getTime())) return feedLabels.invalidDate || "Invalid Date";
+    return date.toLocaleDateString(document.documentElement.lang || "en-US", {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -254,7 +256,7 @@ function initializeProfeed() {
 
     const image = document.createElement("img");
     image.src = mediaItem.url;
-    image.alt = "LinkedIn post";
+    image.alt = feedLabels.imageAlt || "LinkedIn post";
     image.draggable = false;
     image.loading = "lazy";
     mediaEl.appendChild(image);
@@ -269,7 +271,10 @@ function initializeProfeed() {
   function createMediaCarouselArrow(direction) {
     const arrow = document.createElement("span");
     arrow.className = `profeedwp-feed-post-media-arrow profeedwp-feed-post-media-arrow--${direction}`;
-    arrow.setAttribute("aria-label", direction === "previous" ? "Previous image" : "Next image");
+    const label = direction === "previous"
+      ? feedLabels.previousImage || "Previous image"
+      : feedLabels.nextImage || "Next image";
+    arrow.setAttribute("aria-label", label);
     arrow.setAttribute("role", "button");
     arrow.setAttribute("tabindex", "0");
 
@@ -515,7 +520,7 @@ function initializeProfeed() {
     avatarEl.className = "profeedwp-feed-post-avatar";
 
     const authorName = getPostAuthorName(post);
-    avatarEl.setAttribute("aria-label", authorName || "LinkedIn page");
+    avatarEl.setAttribute("aria-label", authorName || feedLabels.page || "LinkedIn page");
 
     const fallbackEl = document.createElement("span");
     fallbackEl.className = "profeedwp-feed-post-avatar-fallback";
@@ -588,8 +593,8 @@ function initializeProfeed() {
       if (options.showLikeCount) {
         const likesEl = document.createElement("span");
         likesEl.className = "profeedwp-feed-post-likes";
-        likesEl.title = "Likes";
-        likesEl.appendChild(document.createTextNode("Likes "));
+        likesEl.title = feedLabels.likes || "Likes";
+        likesEl.appendChild(document.createTextNode(likesEl.title + " "));
         const countEl = document.createElement("span");
         countEl.className = "profeedwp-count";
         countEl.textContent = post.engagement_likes ?? post.likes ?? "-";
@@ -600,8 +605,8 @@ function initializeProfeed() {
       if (options.showCommentCount) {
         const commentsEl = document.createElement("span");
         commentsEl.className = "profeedwp-feed-post-comments";
-        commentsEl.title = "Comments";
-        commentsEl.appendChild(document.createTextNode("Comments "));
+        commentsEl.title = feedLabels.comments || "Comments";
+        commentsEl.appendChild(document.createTextNode(commentsEl.title + " "));
         const countEl = document.createElement("span");
         countEl.className = "profeedwp-count";
         countEl.textContent =
@@ -733,6 +738,8 @@ function initializeProfeed() {
     if (!loadingEl || !postsEl || !errorEl) return;
 
     feed.setAttribute(INIT_ATTR, "true");
+    const loadingMessage = loadingEl.querySelector("p");
+    if (loadingMessage && feedLabels.loading) loadingMessage.textContent = feedLabels.loading;
 
     let apiUrl =
       feed.dataset.apiUrl || clientSettings.feedSmartUrl || fallbackFeedSmartUrl;
@@ -853,7 +860,11 @@ function initializeProfeed() {
         postsEl.style.display = "none";
         errorEl.style.display = "block";
         const p = errorEl.querySelector("p");
-        if (p) p.textContent = isFlipTheme(options.theme) ? "No LinkedIn posts with images found." : "No LinkedIn posts found for this company.";
+        if (p) {
+          p.textContent = isFlipTheme(options.theme)
+            ? feedLabels.emptyWithImages || "No LinkedIn posts with images found."
+            : feedLabels.empty || "No LinkedIn posts found for this company.";
+        }
         return;
       }
       postsEl.classList.add(`profeedwp-feed-${options.layout}`);

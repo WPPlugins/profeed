@@ -4,7 +4,7 @@ Tags: linkedin, linkedin feed, linkedin posts, linkedin company, company feed
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 1.6.21
+Stable tag: 1.6.22
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -166,6 +166,9 @@ Terms: https://freemius.com/terms/
 
 == Changelog ==
 
+= 1.6.22 =
+* Add Dutch, French, German, Italian, Spanish, and Swedish translations and expand translation coverage in the editor and feeds.
+
 = 1.6.21 =
 
 - Preview Pro themes in the Free block editor without changing your active theme.
@@ -312,6 +315,9 @@ Terms: https://freemius.com/terms/
 - Security update.
 
 == Upgrade Notice ==
+
+= 1.6.22 =
+Add Dutch, French, German, Italian, Spanish, and Swedish translations and expand translation coverage in the editor and feeds.
 
 = 1.6.21 =
 Adds Pro theme previews in the Free block editor and optional navigation arrows for the Pro Carousel layout.

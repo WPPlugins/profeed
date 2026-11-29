@@ -11,6 +11,7 @@ export default function FlipPostsPreview({ posts, theme, count, layout, showLink
     const element = root.current;
     const selected = selectFlipPosts(posts, theme, count);
     const labels = {
+      imageAlt: __('LinkedIn post', 'profeed'),
       open: __('Read LinkedIn post', 'profeed'),
       link: __('View on LinkedIn', 'profeed'),
       empty: __('No post text available.', 'profeed'),

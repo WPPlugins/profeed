@@ -44,6 +44,7 @@ export function createFlipCard(post, doc = document, labels = {}, showLinkedInLo
   const strings = {
     open: 'Read LinkedIn post',
     link: 'View on LinkedIn',
+    imageAlt: 'LinkedIn post',
     empty: 'No post text available.',
     text: 'LinkedIn post text',
     ...labels,
@@ -59,7 +60,7 @@ export function createFlipCard(post, doc = document, labels = {}, showLinkedInLo
   const front = element('div', 'profeedwp-flip-face profeedwp-flip-front');
   const image = element('img', 'profeedwp-flip-image');
   image.src = getFlipImage(post);
-  image.alt = 'LinkedIn post';
+  image.alt = strings.imageAlt;
   image.setAttribute('loading', 'lazy');
   image.draggable = false;
   const open = element('button', 'profeedwp-flip-open');

@@ -5,11 +5,12 @@
  * Description:       Display posts from LinkedIn Company and Showcase Pages in a customizable feed.
  * Requires at least: 5.8
  * Requires PHP:      7.0
- * Version:           1.6.21
+ * Version:           1.6.22
  * Author:            ProFeed Team
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       profeed
+ * Domain Path:       /languages
  *
  * @package           profeedwp
  */
@@ -274,7 +275,7 @@ if ( !function_exists( 'profeedwp_fs' ) ) {
 }
 // Define plugin constants
 if ( !defined( 'PROFEEDWP_VERSION' ) ) {
-    define( 'PROFEEDWP_VERSION', '1.6.21' );
+    define( 'PROFEEDWP_VERSION', '1.6.22' );
 }
 if ( !function_exists( 'profeedwp_get_active_package_conflicts' ) ) {
     function profeedwp_get_active_package_conflicts(  $current_file  ) {
@@ -376,6 +377,26 @@ if ( !function_exists( 'profeedwp_enqueue_freemius_pricing_branding' ) ) {
             'singleIcon'     => PROFEEDWP_PLUGIN_URL . 'assets/img/pricing-single.png',
             'freelancerIcon' => PROFEEDWP_PLUGIN_URL . 'assets/img/pricing-freelancer.png',
             'agencyIcon'     => PROFEEDWP_PLUGIN_URL . 'assets/img/pricing-agency.png',
+            'heading'        => __( 'Plans and Pricing', 'profeed' ),
+            'intro'          => __( 'Choose the plan that fits your site or client work.', 'profeed' ),
+            'buy'            => __( 'Buy now', 'profeed' ),
+            'plans'          => array(
+                'single'     => array(
+                    'title'       => __( 'Single site', 'profeed' ),
+                    'description' => __( 'Add unlimited LinkedIn feeds to one WordPress site.', 'profeed' ),
+                    'feature'     => __( 'Use on 1 website', 'profeed' ),
+                ),
+                'freelancer' => array(
+                    'title'       => __( 'Freelancer', 'profeed' ),
+                    'description' => __( 'Use ProFeedWP on up to 5 client sites or projects.', 'profeed' ),
+                    'feature'     => __( 'Use on 5 websites', 'profeed' ),
+                ),
+                'agency'     => array(
+                    'title'       => __( 'Agency', 'profeed' ),
+                    'description' => __( 'Unlimited sites and feeds. Perfect for teams managing multiple clients.', 'profeed' ),
+                    'feature'     => __( 'Unlimited number of websites', 'profeed' ),
+                ),
+            ),
         ) );
     }
 
@@ -564,7 +585,7 @@ if ( !function_exists( 'profeedwp_plugin_info_sections' ) ) {
 <li>Basic styling controls for images, dates, text, columns, and image aspect ratio</li>
 <li>Local feed caching through WordPress transients</li>
 </ul>',
-            'changelog'   => '<h4>1.6.21</h4>
+            'changelog'   => '<h4>1.6.22</h4><ul><li>Add Dutch, French, German, Italian, Spanish, and Swedish translations and expand translation coverage in the editor and feeds.</li></ul><h4>1.6.21</h4>
 <ul>
 <li>Preview Pro themes in the Free block editor without changing your active theme.</li>
 <li>Add optional navigation arrows to the Pro Carousel layout.</li>
@@ -743,7 +764,7 @@ if ( !function_exists( 'profeedwp_plugin_info_fallback' ) ) {
         $data->author = 'ProFeed Team';
         $data->requires = '5.8';
         $data->requires_php = '7.0';
-        $data->tested = '7.1.4';
+        $data->tested = '7.1.5';
         $data->sections = profeedwp_plugin_info_sections();
         return $data;
     }
@@ -757,15 +778,36 @@ add_filter(
 );
 if ( !function_exists( 'profeedwp_get_client_settings' ) ) {
     function profeedwp_get_client_settings() {
+        $block = WP_Block_Type_Registry::get_instance()->get_registered( 'profeedwp/profeedwp' );
         return array(
+            'blockMetadata'       => ( $block ? array(
+                'title'       => $block->title,
+                'description' => $block->description,
+                'keywords'    => $block->keywords,
+            ) : array() ),
             'version'             => PROFEEDWP_VERSION,
             'isPremiumPackage'    => profeedwp_is_premium_package(),
             'serverRenderEnabled' => profeedwp_server_render_enabled(),
             'flipLabels'          => array(
-                'open'  => __( 'Read LinkedIn post', 'profeed' ),
-                'link'  => __( 'View on LinkedIn', 'profeed' ),
-                'empty' => __( 'No post text available.', 'profeed' ),
-                'text'  => __( 'LinkedIn post text', 'profeed' ),
+                'imageAlt' => __( 'LinkedIn post', 'profeed' ),
+                'open'     => __( 'Read LinkedIn post', 'profeed' ),
+                'link'     => __( 'View on LinkedIn', 'profeed' ),
+                'empty'    => __( 'No post text available.', 'profeed' ),
+                'text'     => __( 'LinkedIn post text', 'profeed' ),
+            ),
+            'feedLabels'          => array(
+                'loading'         => __( 'Loading LinkedIn posts...', 'profeed' ),
+                'empty'           => __( 'No LinkedIn posts found for this company.', 'profeed' ),
+                'emptyWithImages' => __( 'No LinkedIn posts with images found.', 'profeed' ),
+                'updating'        => __( 'The LinkedIn feed is updating. Please check back shortly.', 'profeed' ),
+                'unavailable'     => __( 'Our LinkedIn feed is currently unavailable.', 'profeed' ),
+                'imageAlt'        => __( 'LinkedIn post', 'profeed' ),
+                'previousImage'   => __( 'Previous image', 'profeed' ),
+                'nextImage'       => __( 'Next image', 'profeed' ),
+                'page'            => __( 'LinkedIn page', 'profeed' ),
+                'likes'           => __( 'Likes', 'profeed' ),
+                'comments'        => __( 'Comments', 'profeed' ),
+                'invalidDate'     => __( 'Invalid date', 'profeed' ),
             ),
             'carouselLabels'      => array(
                 'previous' => __( 'Previous post', 'profeed' ),
@@ -815,14 +857,39 @@ $profeedwp_inc_index_file = PROFEEDWP_PLUGIN_PATH . 'includes/index.php';
 if ( file_exists( $profeedwp_inc_index_file ) ) {
     include_once $profeedwp_inc_index_file;
 }
+// Register translations bundled with Pro before WordPress translates block metadata and patterns.
+add_action( 'init', function () {
+    $languages_dir = PROFEEDWP_PLUGIN_PATH . 'languages';
+    if ( !is_dir( $languages_dir ) ) {
+        return;
+    }
+    // The bundled catalog also covers labels missing from older WordPress.org packs.
+    add_filter(
+        'load_textdomain_mofile',
+        function ( $mofile, $domain ) use($languages_dir) {
+            if ( 'profeed' !== $domain ) {
+                return $mofile;
+            }
+            $bundled_file = $languages_dir . '/' . basename( $mofile );
+            return ( is_readable( $bundled_file ) ? $bundled_file : $mofile );
+        },
+        10,
+        2
+    );
+    load_plugin_textdomain( 'profeed', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+}, 0 );
 /** Initialize the plugin */
 add_action( 'init', function () {
     $DIR = untrailingslashit( plugin_dir_path( __FILE__ ) );
     $block_dir = "{$DIR}/build/blocks/profeedwp";
     if ( file_exists( $block_dir . '/block.json' ) && is_readable( $block_dir . '/block.json' ) ) {
-        register_block_type( $block_dir, array(
+        $block = register_block_type( $block_dir, array(
             'render_callback' => 'profeedwp_render_block',
         ) );
+        $languages_dir = PROFEEDWP_PLUGIN_PATH . 'languages';
+        if ( $block && is_dir( $languages_dir ) ) {
+            wp_set_script_translations( 'profeedwp-profeedwp-editor-script', 'profeed', $languages_dir );
+        }
     } else {
         // Show admin notice if build files are missing
         add_action( 'admin_notices', function () {
