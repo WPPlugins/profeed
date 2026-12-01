@@ -2,6 +2,54 @@
 @import 'shared';
 @import 'themes/index';
 
+// The container toggle is available when WordPress renders a native Dimensions panel.
+.profeedwp-container-panel {
+  display: none;
+}
+
+[role='tabpanel']:has(> .profeedwp-theme-panel, > div > .profeedwp-theme-panel) {
+  display: flex;
+  flex-direction: column;
+  reading-flow: flex-visual;
+
+  > :has(> .profeedwp-theme-panel) {
+    display: contents;
+  }
+
+  .profeedwp-theme-panel {
+    order: -3;
+  }
+
+  &:has(> .dimensions-block-support-panel) {
+    .profeedwp-container-panel {
+      display: block;
+      order: -2;
+
+      &:has(button[aria-expanded='true']) {
+        padding-bottom: 0;
+      }
+    }
+
+    > .dimensions-block-support-panel {
+      order: -1;
+      border-block-start: 0;
+
+      // Preserve the native spacing menu and omit the extra panel title.
+      > .components-tools-panel-header {
+        justify-content: flex-end;
+
+        > h2 {
+          display: none;
+        }
+      }
+    }
+
+    &:not(:has(.profeedwp-container-panel button[aria-expanded='true'])) > .dimensions-block-support-panel {
+      display: none;
+    }
+  }
+}
+
 .profeedwp-theme-tile {
   &:hover { filter: brightness(1.08); }
 
@@ -168,11 +216,17 @@
   padding-right: var(--editor-peek, 40px);
 
   .profeedwp-editor-slide {
+    // Stretch the card to the slide height, as Swiper does on the front end.
+    display: flex;
     flex: 0 0 auto;
     width: var(--editor-slide-width, calc((100% - (var(--columns-sm, 1) - 1) * var(--lf-grid-gap, 20px)) / var(--columns-sm, 1)));
     max-width: 420px;
     min-width: 240px;
     margin-left: var(--lf-grid-gap, 20px);
+
+    > .profeedwp-feed-post-link {
+      width: 100%;
+    }
 
     &:first-child {
       margin-left: 0;

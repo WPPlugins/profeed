@@ -27,13 +27,13 @@ Simple feed:
 Three-column grid using the Minimal theme:
 
 ```text
-[profeedwp company_url="https://www.linkedin.com/company/ibm/" posts="6" theme="minimal" columns="3"]
+[profeedwp company_url="https://www.linkedin.com/company/ibm/" posts="5" theme="minimal" columns="3"]
 ```
 
 Social theme with a widescreen image ratio:
 
 ```text
-[profeedwp company_url="https://www.linkedin.com/company/ibm/" posts="6" theme="social" image_aspect_ratio="16/9"]
+[profeedwp company_url="https://www.linkedin.com/company/ibm/" posts="5" theme="social" image_aspect_ratio="16/9"]
 ```
 
 Hide images:
@@ -55,7 +55,7 @@ In Default, Barebone, Gallery, and Vibrant, the logo appears at the bottom right
 List layout:
 
 ```text
-[profeedwp company_url="https://www.linkedin.com/company/ibm/" posts="6" layout="list" list_media_left="true"]
+[profeedwp company_url="https://www.linkedin.com/company/ibm/" posts="5" layout="list" list_media_left="true"]
 ```
 
 Use `list_media_left="true"` to place images beside the text on screens at least 768px wide. Without this option, list cards stack their images above the text. Cards stack vertically on smaller screens in either case.
@@ -121,7 +121,7 @@ Administrators can also refresh a feed from WordPress Admin > Settings > ProFeed
 | Attribute | Alias | Values | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `company_url` | `company`, `url` | LinkedIn Company or Showcase Page URL | none | Required. School Pages are not supported yet. |
-| `posts` | `posts_to_show` | `1` to `99` | `6` | Number of posts to request. Free is capped at 6; Pro at 99. |
+| `posts` | `posts_to_show` | `1` to `99` | Up to `6` | New Free sites can show up to 5 posts. Sites that fetched a feed before the change keep their 6-post limit. Pro supports up to 99. |
 | `layout` | none | `grid`, `list`, `carousel`, `masonry` | `grid` | Feed layout. Free supports grid and list. |
 | `theme` | none | `default`, `dark`, `minimal`, `corporate`, `barebone`, `vibrant`, `gallery`, `modern`, `linkedin`, `social`, `fan`, `flip` | `default` | Feed theme. Free supports default, minimal, barebone, and social. Fan and Flip require Pro; see their behavior above. |
 | `columns` | none | `1` to `6` | `3` | Columns from 768px to 1023px in grid, masonry, and carousel layouts. |
@@ -139,7 +139,8 @@ Administrators can also refresh a feed from WordPress Admin > Settings > ProFeed
 | `show_like_count` | `likes` | `true`, `false` | `false` | Pro-only. Shows like counts when available in the feed response. |
 | `show_comment_count` | `comments` | `true`, `false` | `false` | Pro-only. Shows comment counts when available in the feed response. |
 | `carousel_show_scrollbar` | none | `true`, `false` | `true` | Pro-only carousel scrollbar option. |
-| `carousel_show_arrows` | none | `true`, `false` | `false` | Adds previous and next buttons below the Pro Carousel layout when there are more posts to scroll. Does not apply to Fan. |
+| `carousel_navigation` | none | `dots`, `arrows`, `none` | empty | Chooses navigation for Pro Carousel. When omitted, the legacy arrow setting applies. |
+| `carousel_show_arrows` | none | `true`, `false` | `false` | Legacy Pro Carousel arrow setting. Applies when `carousel_navigation` is omitted. |
 | `carousel_draggable` | none | `true`, `false` | `true` | Pro-only carousel drag option. |
 | `carousel_hide_overflow` | none | `true`, `false` | `true` | Pro-only carousel overflow option. |
 | `list_media_left` | none | `true`, `false` | `false` | Places media on the left in list layout from 768px; cards stack below that. |
@@ -150,9 +151,10 @@ Administrators can also refresh a feed from WordPress Admin > Settings > ProFeed
 | `hover_background_color` | `custom_hover_background_color` | CSS color | empty | Pro-only hover background color. |
 | `hover_text_color` | `custom_hover_text_color` | CSS color | empty | Pro-only hover text color. |
 | `border_radius` | `custom_border_radius` | Integer, minimum `0` | empty | Pro-only card and image border radius in pixels. Unset uses theme styling. |
+| `border_width` | none | Integer, `0`-`10` | empty | Pro-only card border thickness in pixels. Unset uses theme styling. |
 | `font_size` | `custom_font_size` | Integer, minimum `1` | empty | Pro-only base font size in pixels. Unset uses theme styling. |
 | `font_size_slug` | none | WordPress font size slug | empty | Pro-only saved data. Does not apply a font size by itself; use `font_size` to set the size. |
-| `image_aspect_ratio` | none | `auto`, `1`, `4/5`, `4/3`, `16/9`, `3/2`, `2/1` | `3/2` | Controls image shape. `1` is square; `4/5` is portrait (available in Free and Pro); `auto` omits the shortcode aspect-ratio override. |
+| `image_aspect_ratio` | none | `auto`, `1`, `4/5`, `5/4`, `4/3`, `16/9`, `3/2`, `2/1` | `3/2` | Controls image shape. `1` is square; `4/5` is portrait (available in Free and Pro); `auto` omits the shortcode aspect-ratio override. |
 | `grid_gap` | none | `0` to `60` | `20` | Pro-only grid gap in pixels. |
 | `align` | none | `wide`, `full` | empty | Adds WordPress alignment classes; the surrounding theme/layout must support them. |
 | `class` | `class_name` | CSS class | empty | Adds one custom class to the feed wrapper. |
@@ -161,7 +163,7 @@ Boolean attributes accept `true`, `false`, `1`, `0`, `yes`, `no`, `on`, and `off
 
 Aliases are alternative names for the same setting. Use one name per setting. If both are supplied, the main attribute above takes precedence, except `likes` and `comments`, which take precedence over `show_like_count` and `show_comment_count`.
 
-Current frontend limitation: `grid_gap="0"` is accepted by the shortcode, but becomes 20px when the frontend initializes. Use 1–60 for a custom gap.
+Use `grid_gap="0"` to remove the space between cards.
 
 ## PHP Template Usage
 

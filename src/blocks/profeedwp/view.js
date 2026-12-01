@@ -2,6 +2,9 @@ import Swiper from "swiper";
 import { FreeMode, Scrollbar } from "swiper/modules";
 import { isFlipTheme, selectFlipPosts, createFlipCard, enhanceFlipCards } from "./flip-cards";
 import { getFontSizeStyles } from "./typography";
+import { getCarouselNavigation, mountCarouselNavigation, observeResponsiveCarousel } from "./carousel";
+import { createOutlineIcon, outlinePaths } from "./icons";
+import { truncatePostText } from "./post-text";
 import { createLinkedInLogo, shouldShowLinkedInLogo, usesFooterLinkedInLogo } from "./linkedin-logo";
 
 function initializeProfeed() {
@@ -9,15 +12,20 @@ function initializeProfeed() {
   const clientSettings = window.profeedwpSettings || {};
   const feedLabels = clientSettings.feedLabels || {};
   const isPremiumPackage = !!clientSettings.isPremiumPackage;
+  const postLimit = clientSettings.postLimit ?? (isPremiumPackage ? 99 : 5);
   const pendingRequests = new Map();
   const lifecycles = new Map();
   const interactionCleanups = new WeakMap();
 
+  function rememberCleanup(owner, cleanup) {
+    const cleanups = interactionCleanups.get(owner) || [];
+    cleanups.push(cleanup);
+    interactionCleanups.set(owner, cleanups);
+  }
+
   function listen(owner, target, type, callback, options) {
     target.addEventListener(type, callback, options);
-    const cleanups = interactionCleanups.get(owner) || [];
-    cleanups.push(() => target.removeEventListener(type, callback, options));
-    interactionCleanups.set(owner, cleanups);
+    rememberCleanup(owner, () => target.removeEventListener(type, callback, options));
   }
 
   function cleanupInteractions(root) {
@@ -60,6 +68,7 @@ function initializeProfeed() {
     "--lf-hover-background-color",
     "--lf-hover-text-color",
     "--lf-border-radius",
+    "--lf-custom-border-width",
     "--lf-image-border-radius",
     "--lf-font-size-base",
     "--lf-font-size-text-with-image",
@@ -130,21 +139,10 @@ function initializeProfeed() {
   function appendTruncatedText(target, text, hasImage, settingsForText) {
     if (!text) return;
 
-    const cleanText = String(text).trim();
-    if (!cleanText) return;
-
     const limit = hasImage
       ? settingsForText.textTruncationLimit
       : settingsForText.textTruncationLimitNoImage;
-    let finalText = cleanText;
-
-    if (settingsForText.textTruncationType === "words") {
-      const words = cleanText.split(" ");
-      if (words.length > limit) finalText = `${words.slice(0, limit).join(" ")}...`;
-    } else if (cleanText.length > limit) {
-      const prefix = cleanText.substring(0, limit).replace(/[\uD800-\uDBFF]$/, "\uFFFD");
-      finalText = `${prefix}...`;
-    }
+    const finalText = truncatePostText(text, limit, settingsForText.textTruncationType, settingsForText.compactCards);
 
     const lines = finalText.split("\n");
     if (lines.length > 1 && lines[0].trim()) {
@@ -542,6 +540,19 @@ function initializeProfeed() {
     return headerEl;
   }
 
+  function appendEngagementCount(meta, type, path, label, count) {
+    const item = document.createElement('span');
+    item.className = 'profeedwp-feed-post-' + type;
+    const labelEl = document.createElement('span');
+    labelEl.className = 'profeedwp-visually-hidden';
+    labelEl.textContent = label + ' ';
+    const value = document.createElement('span');
+    value.className = 'profeedwp-count';
+    value.textContent = count;
+    item.append(createOutlineIcon(document, path), labelEl, value);
+    meta.append(item);
+  }
+
   function createPostElement(post, options) {
     if (isFlipTheme(options.theme)) return createFlipCard(post, document, clientSettings.flipLabels, options.showLinkedInLogo);
     const postEl = document.createElement("div");
@@ -591,28 +602,12 @@ function initializeProfeed() {
       }
 
       if (options.showLikeCount) {
-        const likesEl = document.createElement("span");
-        likesEl.className = "profeedwp-feed-post-likes";
-        likesEl.title = feedLabels.likes || "Likes";
-        likesEl.appendChild(document.createTextNode(likesEl.title + " "));
-        const countEl = document.createElement("span");
-        countEl.className = "profeedwp-count";
-        countEl.textContent = post.engagement_likes ?? post.likes ?? "-";
-        likesEl.appendChild(countEl);
-        metaEl.appendChild(likesEl);
+        appendEngagementCount(metaEl, 'likes', outlinePaths.heart, feedLabels.likes || 'Likes',
+          post.engagement_likes ?? post.likes ?? '-');
       }
-
       if (options.showCommentCount) {
-        const commentsEl = document.createElement("span");
-        commentsEl.className = "profeedwp-feed-post-comments";
-        commentsEl.title = feedLabels.comments || "Comments";
-        commentsEl.appendChild(document.createTextNode(commentsEl.title + " "));
-        const countEl = document.createElement("span");
-        countEl.className = "profeedwp-count";
-        countEl.textContent =
-          post.engagement_comments ?? post.comments_count ?? "-";
-        commentsEl.appendChild(countEl);
-        metaEl.appendChild(commentsEl);
+        appendEngagementCount(metaEl, 'comments', outlinePaths.comment, feedLabels.comments || 'Comments',
+          post.engagement_comments ?? post.comments_count ?? '-');
       }
 
       footerEl.appendChild(metaEl);
@@ -633,37 +628,29 @@ function initializeProfeed() {
     return linkEl;
   }
 
-  function addCarouselArrows(postsEl, swiper) {
-    const doc = postsEl.ownerDocument;
+  function addCarouselNavigation(postsEl, swiper, mode) {
     const labels = clientSettings.carouselLabels || {};
-    const controls = doc.createElement('div');
-    controls.className = 'profeedwp-carousel-arrows';
-    function addButton(direction, label, move) {
-      const button = doc.createElement('button');
-      button.type = 'button';
-      button.className = `profeedwp-carousel-arrow profeedwp-carousel-arrow--${direction}`;
-      button.setAttribute('aria-label', label);
-      listen(postsEl, button, 'click', () => {
-        const reducedMotion = doc.defaultView.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        move(reducedMotion ? 0 : swiper.params.speed);
-      });
-      controls.appendChild(button);
-      return button;
-    }
-    const previous = addButton('previous', labels.previous || 'Previous post', speed => swiper.slidePrev(speed));
-    const next = addButton('next', labels.next || 'Next post', speed => swiper.slideNext(speed));
-    const sync = () => {
-      controls.hidden = !!swiper.isLocked;
-      previous.disabled = swiper.isBeginning;
-      next.disabled = swiper.isEnd;
-    };
-    swiper.on('progress lock unlock update', sync);
-    sync();
-    postsEl.after(controls);
-    interactionCleanups.get(postsEl).push(() => {
-      if (!swiper.destroyed) swiper.off('progress lock unlock update', sync);
-      controls.remove();
-    });
+    const events = 'setTranslate update resize lock unlock snapGridLengthChange';
+    rememberCleanup(postsEl, mountCarouselNavigation(postsEl, mode, {
+      getPosition() {
+        return {
+          stops: swiper.isLocked ? [0] : swiper.snapGrid,
+          offset: Math.abs(swiper.translate),
+        };
+      },
+      goTo(index) {
+        const reducedMotion = postsEl.ownerDocument.defaultView.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        swiper.slideTo(index, reducedMotion ? 0 : swiper.params.speed);
+      },
+      subscribe(sync) {
+        swiper.on(events, sync);
+        return () => { if (!swiper.destroyed) swiper.off(events, sync); };
+      },
+    }, {
+      previous: labels.previous || 'Previous post',
+      next: labels.next || 'Next post',
+      position: labels.position || 'Go to carousel position %1$d of %2$d',
+    }));
   }
 
   function enhancePosts(postsEl, options) {
@@ -693,6 +680,11 @@ function initializeProfeed() {
     if (options.layout !== "carousel" || postsEl.swiper || !postsEl.querySelector(".swiper-slide")) return;
     postsEl.classList.add("swiper");
     postsEl.classList.toggle("profeedwp-carousel--no-scrollbar", !options.carouselShowScrollbar);
+    if (options.responsive) {
+      const wrapper = postsEl.querySelector(".swiper-wrapper");
+      rememberCleanup(postsEl, observeResponsiveCarousel(postsEl, options.gridGap, () => wrapper.childElementCount,
+        () => postsEl.swiper?.update()));
+    }
     const swiperOptions = {
       modules: [FreeMode, Scrollbar],
       slidesPerView: "auto",
@@ -728,7 +720,9 @@ function initializeProfeed() {
       postsEl.style.removeProperty("overflow");
       return;
     }
-    if (options.carouselShowArrows) addCarouselArrows(postsEl, postsEl.swiper);
+    if (options.carouselNavigation !== "none") {
+      addCarouselNavigation(postsEl, postsEl.swiper, options.carouselNavigation);
+    }
   }
 
   function initSingleFeed(feed) {
@@ -747,11 +741,12 @@ function initializeProfeed() {
       apiUrl = apiUrl.replace(/\/company-posts\/?$/, "/company-posts/smart");
     }
 
+    const savedGap = parseInt(feed.dataset.gridGap, 10);
     const options = {
       companyUrl: feed.dataset.companyUrl || "",
       postsToShow: Math.min(
         parseInt(feed.dataset.postsToShow, 10) || 6,
-        isPremiumPackage ? 99 : 6,
+        postLimit,
       ),
       showImages: feed.dataset.showImages !== "false",
       showDate: feed.dataset.showDate !== "false",
@@ -781,12 +776,16 @@ function initializeProfeed() {
         ? Math.max(300, parseInt(feed.dataset.refreshInterval, 10) || 3600)
         : 43200,
       carouselShowScrollbar: feed.dataset.carouselShowScrollbar !== "false",
-      carouselShowArrows: isPremiumPackage && feed.dataset.carouselShowArrows === "true",
+      carouselNavigation: isPremiumPackage
+        ? getCarouselNavigation(feed.dataset.carouselNavigation, feed.dataset.carouselShowArrows === "true")
+        : "none",
+      responsive: feed.dataset.columnsMode === "responsive",
+      compactCards: feed.dataset.compactCards === "true",
       carouselDraggable: feed.dataset.carouselDraggable !== "false",
       carouselHideOverflow: feed.dataset.carouselHideOverflow !== "false",
       listMediaLeft: feed.dataset.listMediaLeft === "true",
       listMediaLeftCover: feed.dataset.listMediaLeftCover === "true",
-      gridGap: parseInt(feed.dataset.gridGap, 10) || 20,
+      gridGap: Number.isFinite(savedGap) ? Math.max(0, savedGap) : 20,
     };
 
     options.showLinkedInLogo = shouldShowLinkedInLogo(

@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 require_once __DIR__ . '/typography.php';
+require_once __DIR__ . '/post_limit.php';
 
 if (!function_exists('profeedwp_register_frontend_assets')) {
 	function profeedwp_register_frontend_assets()
@@ -239,10 +240,12 @@ if (!function_exists('profeedwp_shortcode_normalize_atts')) {
 			'hover_text_color' => '',
 			'custom_border_radius' => '',
 			'border_radius' => '',
+			'border_width' => '',
 			'image_aspect_ratio' => '3/2',
 			'grid_gap' => 20,
 			'carousel_show_scrollbar' => true,
 			'carousel_show_arrows' => false,
+			'carousel_navigation' => '',
 			'carousel_draggable' => true,
 			'carousel_hide_overflow' => true,
 			'show_like_count' => false,
@@ -268,7 +271,7 @@ if (!function_exists('profeedwp_shortcode_normalize_atts')) {
 			? array('grid', 'list', 'carousel', 'masonry')
 			: array('grid', 'list');
 		$allowed_text_truncation_types = array('words', 'characters');
-		$allowed_image_aspect_ratios = array('auto', '1', '4/5', '4/3', '16/9', '3/2', '2/1');
+		$allowed_image_aspect_ratios = array('auto', '1', '4/5', '5/4', '4/3', '16/9', '3/2', '2/1');
 
 		$company_url = profeedwp_shortcode_get_alias($atts, array('company_url', 'company', 'url'), '');
 		if (function_exists('profeedwp_normalize_linkedin_company_url')) {
@@ -281,7 +284,7 @@ if (!function_exists('profeedwp_shortcode_normalize_atts')) {
 			profeedwp_shortcode_get_alias($atts, array('posts', 'posts_to_show'), 6),
 			6,
 			1,
-			$is_premium_package ? 99 : 6
+			profeedwp_get_post_limit()
 		);
 		$layout = profeedwp_shortcode_string($atts['layout'], 'grid');
 		if (!in_array($layout, $allowed_layouts, true)) {
@@ -326,10 +329,14 @@ if (!function_exists('profeedwp_shortcode_normalize_atts')) {
 			'custom_hover_background_color' => $is_premium_package ? sanitize_text_field(wp_unslash(profeedwp_shortcode_get_alias($atts, array('hover_background_color', 'custom_hover_background_color'), ''))) : '',
 			'custom_hover_text_color' => $is_premium_package ? sanitize_text_field(wp_unslash(profeedwp_shortcode_get_alias($atts, array('hover_text_color', 'custom_hover_text_color'), ''))) : '',
 			'custom_border_radius' => $is_premium_package ? profeedwp_shortcode_get_alias($atts, array('border_radius', 'custom_border_radius'), '') : '',
+			'border_width' => $is_premium_package && is_numeric($atts['border_width'])
+				? profeedwp_shortcode_int($atts['border_width'], 0, 0, 10) : '',
 			'image_aspect_ratio' => $image_aspect_ratio,
 			'grid_gap' => $is_premium_package ? profeedwp_shortcode_int($atts['grid_gap'], 20, 0, 60) : 20,
 			'carousel_show_scrollbar' => profeedwp_shortcode_bool($atts['carousel_show_scrollbar'], true),
 			'carousel_show_arrows' => $is_premium_package && $layout === 'carousel' && $theme !== 'fan' && profeedwp_shortcode_bool($atts['carousel_show_arrows']),
+			'carousel_navigation' => $is_premium_package && $layout === 'carousel' && $theme !== 'fan' &&
+				in_array($atts['carousel_navigation'], array('dots', 'arrows', 'none'), true) ? $atts['carousel_navigation'] : '',
 			'carousel_draggable' => profeedwp_shortcode_bool($atts['carousel_draggable'], true),
 			'carousel_hide_overflow' => profeedwp_shortcode_bool($atts['carousel_hide_overflow'], true),
 			'show_like_count' => $is_premium_package && profeedwp_shortcode_bool(profeedwp_shortcode_get_alias($atts, array('likes', 'show_like_count'), false), false),
@@ -384,6 +391,10 @@ if (!function_exists('profeedwp_shortcode_style_attr')) {
 		if ($atts['custom_border_radius'] !== '') {
 			$styles[] = '--lf-border-radius:' . (int) $atts['custom_border_radius'] . 'px';
 			$styles[] = '--lf-image-border-radius:' . (int) $atts['custom_border_radius'] . 'px';
+		}
+
+		if ($atts['border_width'] !== '') {
+			$styles[] = '--lf-custom-border-width:' . $atts['border_width'] . 'px';
 		}
 
 		if ($atts['image_aspect_ratio'] !== '' && $atts['image_aspect_ratio'] !== 'auto') {
@@ -466,7 +477,9 @@ if (!function_exists('profeedwp_render_shortcode')) {
 		if (is_bool($atts['show_linkedin_logo'])) {
 			$data_attrs['data-show-linkedin-logo'] = profeedwp_shortcode_bool_attr($atts['show_linkedin_logo']);
 		}
-		if ($atts['carousel_show_arrows']) {
+		if ($atts['carousel_navigation'] !== '') {
+			$data_attrs['data-carousel-navigation'] = $atts['carousel_navigation'];
+		} elseif ($atts['carousel_show_arrows']) {
 			$data_attrs['data-carousel-show-arrows'] = 'true';
 		}
 		$attrs_html = '';

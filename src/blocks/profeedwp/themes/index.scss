@@ -12,14 +12,77 @@
 @import 'linkedin';
 @import 'social';
 @import 'flip';
+@import '../card-layout';
+
+.profeedwp-feed {
+  .profeedwp-feed-posts.profeedwp-feed-list .profeedwp-feed-post {
+    aspect-ratio: auto;
+    height: auto;
+    min-height: 0;
+  }
+
+  // Keep List excerpts visible and let them size the card alongside the media.
+  &:is(.profeedwp-feed--gallery, .profeedwp-feed--modern) .profeedwp-feed-list {
+    .profeedwp-feed-post {
+      background: var(--lf-background-color);
+    }
+
+    .profeedwp-feed-post--no-image {
+      align-items: stretch;
+      padding: 0;
+      text-align: start;
+    }
+
+    .profeedwp-feed-post-image {
+      position: relative;
+      inset: auto;
+      height: auto;
+    }
+
+    .profeedwp-feed-post .profeedwp-feed-post-content {
+      position: relative;
+      inset: auto;
+      padding: var(--lf-spacing-md);
+      background: none;
+      color: var(--lf-text-color);
+      transform: none;
+    }
+
+    .profeedwp-feed-post-text {
+      color: var(--lf-text-color);
+
+      .profeedwp-first-paragraph { text-shadow: none; }
+    }
+
+    .profeedwp-feed-post-meta,
+    .profeedwp-feed-post-meta .profeedwp-feed-post-date {
+      color: var(--lf-text-light);
+    }
+  }
+}
 
 // An explicit inspector/shortcode size takes precedence over theme typography.
 .profeedwp-feed[style*="--lf-font-size-base:"] {
   .profeedwp-feed-post-text,
-  .profeedwp-flip-text,
-  .profeedwp-first-paragraph {
+  .profeedwp-flip-text {
     font-size: var(--lf-font-size-base) !important;
   }
+
+  .profeedwp-first-paragraph {
+    font-size: inherit !important;
+  }
+
+  .profeedwp-feed-post-meta {
+    font-size: calc(var(--lf-font-size-base) * 0.85) !important;
+
+    .profeedwp-feed-post-date { font-size: inherit !important; }
+  }
+}
+
+.profeedwp-feed[style*="--lf-text-color:"] .profeedwp-feed-post-meta {
+  color: var(--lf-text-color);
+
+  .profeedwp-feed-post-date { color: inherit; }
 }
 
 // Keep the shared media-item frame intact after theme-specific image rules.

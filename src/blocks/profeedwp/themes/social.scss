@@ -16,6 +16,11 @@
     gap: var(--lf-grid-gap, 20px);
   }
 
+  .profeedwp-feed-carousel {
+    // Leave room for the card lift inside the carousel's clipping area.
+    padding-block-start: 2px;
+  }
+
   .profeedwp-feed-post-link {
     color: inherit;
     text-decoration: none;
@@ -34,8 +39,9 @@
   }
 
   .profeedwp-feed-post {
+    --lf-excerpt-font-size: var(--lf-font-size-text-with-image, 0.95rem);
     background: var(--lf-background-color);
-    border: 1px solid var(--lf-border-color);
+    border: var(--lf-custom-border-width, 1px) solid var(--lf-border-color);
     border-radius: var(--lf-border-radius);
     box-shadow: var(--lf-shadow-light);
     display: flex;
@@ -101,7 +107,7 @@
   .profeedwp-feed-post-text {
     color: var(--lf-text-color);
     flex: 0 0 auto;
-    font-size: var(--lf-font-size-text-with-image, 0.95rem);
+    font-size: var(--lf-excerpt-font-size);
     line-height: 1.5;
     margin: 0;
     order: 2;
@@ -136,7 +142,7 @@
     color: var(--lf-text-light);
     display: flex;
     flex-wrap: wrap;
-    font-size: 0.82rem;
+    font-size: calc(var(--lf-excerpt-font-size) * 0.85);
     gap: 12px;
     line-height: 1;
     margin: 0;
@@ -165,6 +171,7 @@
   }
 
   .profeedwp-feed-post--no-image {
+    --lf-excerpt-font-size: var(--lf-font-size-text-no-image, 1rem);
     background: var(--lf-background-color);
 
     .profeedwp-feed-post-social-header {
@@ -172,7 +179,6 @@
     }
 
     .profeedwp-feed-post-text {
-      font-size: var(--lf-font-size-text-no-image, 1rem);
       line-height: 1.55;
       padding-bottom: 16px;
     }
@@ -182,15 +188,38 @@
     }
   }
 
-  .profeedwp-feed-list--media-left .profeedwp-feed-post,
-  .profeedwp-feed-list--media-left-cover .profeedwp-feed-post {
-    flex-direction: column;
-  }
+  @media (min-width: 768px) {
+    .profeedwp-feed-posts.profeedwp-feed-list.profeedwp-feed-list--media-left {
+      .profeedwp-feed-post-image {
+        border-top: 0;
+        order: 0;
+        width: min(36%, 300px);
+      }
 
-  .profeedwp-feed-list--media-left .profeedwp-feed-post-image,
-  .profeedwp-feed-list--media-left-cover .profeedwp-feed-post-image {
-    max-width: none;
-    width: 100%;
+      .profeedwp-feed-post-content {
+        // Keep the header, excerpt and footer together beside the media.
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        gap: 10px;
+        justify-content: flex-start;
+        padding: 16px 20px;
+      }
+
+      .profeedwp-feed-post-social-header,
+      .profeedwp-feed-post-text {
+        padding: 0;
+      }
+
+      .profeedwp-feed-post-meta {
+        margin-block-start: auto;
+        padding: 10px 0 0;
+      }
+
+      &.profeedwp-feed-list--media-left-cover .profeedwp-feed-post-image {
+        width: min(36%, 300px);
+      }
+    }
   }
 
   @media (width <= 767px) {
@@ -210,8 +239,11 @@
       width: 24px;
     }
 
+    .profeedwp-feed-post:not(.profeedwp-feed-post--no-image) {
+      --lf-excerpt-font-size: 0.9rem;
+    }
+
     .profeedwp-feed-post-text {
-      font-size: 0.9rem;
       padding: 0 14px 12px;
     }
 

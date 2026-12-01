@@ -28,17 +28,10 @@
     
     // Remove default backgrounds and borders for clean look
     background: none;
-    border: none;
+    border: var(--lf-custom-border-width, 0px) solid var(--lf-border-color);
     box-shadow: none;
   }
 
-  // In list layout, disable fixed heights and aspect ratio
-  &.profeedwp-feed-list .profeedwp-feed-post {
-    aspect-ratio: unset;
-    height: auto;
-    min-height: auto;
-  }
-  
   .profeedwp-feed-post-image {
     position: absolute;
     top: 0;
@@ -244,4 +237,4 @@
       }
     }
   }
-} 
+}

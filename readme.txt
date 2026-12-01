@@ -4,7 +4,7 @@ Tags: linkedin, linkedin feed, linkedin posts, linkedin company, company feed
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 1.6.22
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ See a live demo at [profeedwp.com/demo](https://profeedwp.com/demo/).
 
 = Features =
 
-- One LinkedIn Company or Showcase feed with up to 6 posts
+- One LinkedIn Company or Showcase feed with up to 5 posts on new Free sites
 - SEO-friendly feeds with posts built into your page
 - Responsive Gutenberg block
 - Shortcode support for Classic Editor and popular page builders
@@ -65,9 +65,9 @@ Basic example: [profeedwp company_url="https://www.linkedin.com/company/example/
 
 Showcase example: [profeedwp company_url="https://www.linkedin.com/showcase/example-showcase/"]
 
-Custom grid example: [profeedwp company_url="https://www.linkedin.com/company/example/" posts="6" theme="minimal" columns="3"]
+Custom grid example: [profeedwp company_url="https://www.linkedin.com/company/example/" posts="5" theme="minimal" columns="3"]
 
-List example: [profeedwp company_url="https://www.linkedin.com/company/example/" posts="6" layout="list" list_media_left="true"]
+List example: [profeedwp company_url="https://www.linkedin.com/company/example/" posts="5" layout="list" list_media_left="true"]
 
 == Screenshots ==
 
@@ -124,7 +124,7 @@ Yes. The free plugin includes basic styling controls for grid/list layouts, them
 
 = What is included in the free version vs Pro? =
 
-The free ProFeed plugin includes one LinkedIn Company or Showcase feed, up to 6 posts, grid/list layouts, block and shortcode support, local caching, Default/Minimal/Barebone/Social themes, image aspect ratio, and automatic refresh about every 12 hours. ProFeed Pro is a separate upgrade for more themes, multiple feeds, faster refreshes, agency use, advanced styling, and priority support.
+New Free sites can show up to 5 posts from one LinkedIn Company or Showcase Page. Sites that fetched a feed before this change keep their original 6-post limit. ProFeed Pro supports up to 99 posts per feed, plus more themes, multiple feeds, faster refreshes, agency use, advanced styling, and priority support.
 
 View [Pro features](https://profeedwp.com/pricing/).
 
@@ -165,6 +165,12 @@ Terms: https://freemius.com/terms/
 - profeedwp/profeedwp
 
 == Changelog ==
+
+= 1.7.0 =
+- New blocks start with the Social theme, compact cards, shorter excerpts and responsive columns.
+- Pro carousels support arrows, dots or no navigation. Card design controls live in the WordPress Styles tab.
+- Improve card heights, image placement, text wrapping and footer alignment in the editor and on published pages.
+- New Free sites can show up to five posts per feed. Sites that already fetched a feed keep their original six-post limit. Pro supports up to 99 posts per feed.
 
 = 1.6.22 =
 * Add Dutch, French, German, Italian, Spanish, and Swedish translations and expand translation coverage in the editor and feeds.
@@ -315,6 +321,9 @@ Terms: https://freemius.com/terms/
 - Security update.
 
 == Upgrade Notice ==
+
+= 1.7.0 =
+Adds more compact defaults for new blocks, carousel navigation options and layout fixes. New Free sites can show up to five posts per feed. Existing sites that already fetched a feed keep their original six-post limit.
 
 = 1.6.22 =
 Add Dutch, French, German, Italian, Spanish, and Swedish translations and expand translation coverage in the editor and feeds.

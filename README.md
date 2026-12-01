@@ -4,14 +4,14 @@ A WordPress plugin that displays posts from LinkedIn Company and Showcase Pages 
 
 ## Version
 
-Current: 1.6.22
+Current: 1.7.0
 
 ## Features
 
-- One LinkedIn Company or Showcase feed with up to 6 posts in the free package
+- Up to 5 posts per feed on new Free sites. Existing sites that fetched a feed before the change keep their 6-post limit.
 - Responsive Gutenberg block and Classic Editor shortcode
 - Grid/list layouts, Default/Minimal/Barebone/Social themes, image aspect ratio, and basic styling in the free package
-- Additional layouts, more themes, faster refreshes, advanced styling, and agency use in Pro
+- Up to 99 posts per feed, additional layouts and themes, faster refreshes, advanced styling, and agency use in Pro
 - Pro-only Fan and Flip themes with image fronts, full-text backs, and LinkedIn links
 - Image, date, text, and engagement display toggles
 - Local feed caching through WordPress transients
@@ -41,11 +41,11 @@ See the full shortcode guide in [`docs/shortcode.md`](docs/shortcode.md).
 ```
 
 ```text
-[profeedwp company_url="https://www.linkedin.com/company/example/" posts="6" theme="minimal" columns="3"]
+[profeedwp company_url="https://www.linkedin.com/company/example/" posts="5" theme="minimal" columns="3"]
 ```
 
 ```text
-[profeedwp company_url="https://www.linkedin.com/company/example/" posts="6" theme="social" image_aspect_ratio="16/9"]
+[profeedwp company_url="https://www.linkedin.com/company/example/" posts="5" theme="social" image_aspect_ratio="16/9"]
 ```
 
 ## Development
@@ -83,6 +83,13 @@ Privacy policy: https://profeedwp.com/privacy-policy/
 Terms: https://profeedwp.com/terms-and-conditions/
 
 ## Changelog
+
+### 1.7.0
+
+- New blocks start with the Social theme, compact cards, shorter excerpts and responsive columns.
+- Pro carousels support arrows, dots or no navigation. Card design controls live in the WordPress Styles tab.
+- Improve card heights, image placement, text wrapping and footer alignment in the editor and on published pages.
+- New Free sites can show up to five posts per feed. Sites that already fetched a feed keep their original six-post limit. Pro supports up to 99 posts per feed.
 
 ### 1.6.22
 - Add Dutch, French, German, Italian, Spanish, and Swedish translations and expand translation coverage in the editor and feeds.

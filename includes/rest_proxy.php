@@ -5,6 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 require_once __DIR__ . '/feed_errors.php';
+require_once __DIR__ . '/post_limit.php';
 
 /** ProFeedWP REST proxy to upstream LinkedIn API */
 
@@ -46,6 +47,8 @@ if (!function_exists('profeedwp_get_install_id')) {
 	{
 		$install_id = get_option('profeedwp_install_id');
 		if (!$install_id) {
+			// Record the Free limit before a new site can look like an existing installation.
+			profeedwp_get_free_post_limit();
 			$install_id = wp_generate_uuid4();
 			update_option('profeedwp_install_id', $install_id, false);
 		}
@@ -278,7 +281,7 @@ if (!function_exists('profeedwp_normalize_feed_request')) {
 		$page_param = $request->get_param('page');
 		$page_size_param = $request->get_param('page_size');
 		$page = max(1, (int) (null === $page_param || '' === $page_param ? 1 : $page_param));
-		$page_size = max(1, min((int) (null === $page_size_param || '' === $page_size_param ? 20 : $page_size_param), 99));
+		$page_size = max(1, min((int) (null === $page_size_param || '' === $page_size_param ? 20 : $page_size_param), profeedwp_get_post_limit()));
 		$comments = profeedwp_normalize_bool_param($request->get_param('comments'));
 		$refresh_capability = function_exists('profeedwp_get_refresh_capability') ? profeedwp_get_refresh_capability() : 'manage_options';
 		$can_bypass_cache = is_user_logged_in() && current_user_can($refresh_capability);

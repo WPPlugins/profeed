@@ -54,43 +54,6 @@
     height: 100%;
     min-height: var(--lf-card-min-height, 300px);
   }
-
-  &.profeedwp-feed-list .profeedwp-feed-post {
-    height: auto;
-    min-height: auto;
-    aspect-ratio: unset;
-  }
-
-  &.profeedwp-feed-list {
-    &.profeedwp-feed-list--media-left,
-    &.profeedwp-feed-list--media-left-cover {
-      .profeedwp-feed-post {
-        align-items: stretch;
-        flex-direction: column;
-      }
-
-      .profeedwp-feed-post-image {
-        display: block;
-        flex-shrink: 1;
-        max-width: none;
-        width: 100%;
-
-        img {
-          height: var(--lf-image-height-mobile);
-          object-fit: cover;
-          width: 100%;
-
-          @media (min-width: 768px) {
-            height: var(--lf-image-height-desktop);
-          }
-        }
-      }
-
-      .profeedwp-feed-post-content {
-        width: auto;
-      }
-    }
-  }
 }
 
 /* Barebone theme - no hover effects defined, completely static */

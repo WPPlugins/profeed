@@ -5,6 +5,7 @@ if (!defined('ABSPATH')) {
 }
 require_once __DIR__ . '/flip_cards.php';
 require_once __DIR__ . '/typography.php';
+require_once __DIR__ . '/post_limit.php';
 
 function profeedwp_server_render_enabled()
 {
@@ -42,7 +43,7 @@ function profeedwp_feed_render_options($opening_tag)
 		'show-text' => 'true', 'show-like-count' => 'false', 'show-comment-count' => 'false',
 		'show-only-with-images' => 'false', 'theme' => 'default', 'layout' => 'grid',
 		'text-truncation-type' => 'words', 'text-truncation-limit' => 30, 'text-truncation-limit-no-image' => 80,
-		'list-media-left' => 'false', 'list-media-left-cover' => 'false',
+		'list-media-left' => 'false', 'list-media-left-cover' => 'false', 'compact-cards' => 'false',
 		'font-size' => '', 'font-size-slug' => '',
 	);
 	$settings = array_merge($defaults, $settings);
@@ -52,13 +53,13 @@ function profeedwp_feed_render_options($opening_tag)
 	foreach (array('show-like-count', 'show-comment-count', 'show-only-with-images') as $key) {
 		$settings[$key] = $premium && $settings[$key] === 'true';
 	}
-	foreach (array('list-media-left', 'list-media-left-cover') as $key) {
+	foreach (array('list-media-left', 'list-media-left-cover', 'compact-cards') as $key) {
 		$settings[$key] = $settings[$key] === 'true';
 	}
 	foreach (array('posts-to-show' => 6, 'text-truncation-limit' => 30, 'text-truncation-limit-no-image' => 80) as $key => $default) {
 		$settings[$key] = (int) $settings[$key] ?: $default;
 	}
-	$settings['posts-to-show'] = max(1, min($settings['posts-to-show'], $premium ? 99 : 6));
+	$settings['posts-to-show'] = max(1, min($settings['posts-to-show'], profeedwp_get_post_limit()));
 	if (!$premium && !in_array($settings['layout'], array('grid', 'list'), true)) {
 		$settings['layout'] = 'grid';
 	}
@@ -83,7 +84,7 @@ function profeedwp_feed_runtime_wrapper($tag, $options)
 		$style = preg_replace('/(--columns(?:-sm|-lg)?:\s*)([0-9]+)px\b/', '$1$2', $match[2]);
 		if (!$premium) {
 			$properties = array_filter(explode(';', $style), function ($property) {
-				return !preg_match('/^\s*--lf-(?:background-color|text-color|hover-background-color|hover-text-color|border-radius|image-border-radius|font-size-base|font-size-text-with-image|font-size-text-no-image)\s*:/', $property);
+				return !preg_match('/^\s*--lf-(?:background-color|text-color|hover-background-color|hover-text-color|border-radius|image-border-radius|custom-border-width|font-size-base|font-size-text-with-image|font-size-text-no-image)\s*:/', $property);
 			});
 			$style = implode(';', $properties);
 		}
@@ -240,7 +241,12 @@ function profeedwp_render_post_text($text, $has_media, $options)
 {
 	$text = preg_replace('/^\s+|\s+$/u', '', profeedwp_render_string($text));
 	$limit = $options[$has_media ? 'text-truncation-limit' : 'text-truncation-limit-no-image'];
-	if ($options['text-truncation-type'] === 'words') {
+	if ($options['text-truncation-type'] === 'words' && $options['compact-cards']) {
+		preg_match_all('/\S+/u', $text, $words, PREG_OFFSET_CAPTURE);
+		if (isset($words[0][$limit])) {
+			$text = preg_replace('/\s+$/u', '', substr($text, 0, $words[0][$limit][1])) . '...';
+		}
+	} elseif ($options['text-truncation-type'] === 'words') {
 		$words = explode(' ', $text);
 		if (count($words) > $limit) {
 			$text = implode(' ', array_slice($words, 0, $limit)) . '...';
@@ -299,6 +305,14 @@ function profeedwp_render_social_header($post, $show_linkedin_logo = true)
 	return $html . '</div>' . ($show_linkedin_logo ? profeedwp_render_linkedin_logo() : '') . '</div>';
 }
 
+function profeedwp_render_engagement_icon($type)
+{
+	$path = $type === 'like'
+		? 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z'
+		: 'M5 18.5V22l4.3-3H18a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v10a3 3 0 0 0 2 2.5Z';
+	return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' . $path . '"></path></svg>';
+}
+
 function profeedwp_render_post($post, $options)
 {
 	if (profeedwp_is_flip_theme($options['theme'])) { return profeedwp_render_flip_card($post, $options['show-linkedin-logo']); }
@@ -328,7 +342,9 @@ function profeedwp_render_post($post, $options)
 		foreach (array('like' => array('engagement_likes', 'likes', __('Likes', 'profeed')), 'comment' => array('engagement_comments', 'comments_count', __('Comments', 'profeed'))) as $type => $fields) {
 			if ($options['show-' . $type . '-count']) {
 				$count = isset($post[$fields[0]]) ? $post[$fields[0]] : (isset($post[$fields[1]]) ? $post[$fields[1]] : '-');
-				$html .= '<span class="profeedwp-feed-post-' . $type . 's" title="' . esc_attr($fields[2]) . '">' . esc_html($fields[2]) . ' <span class="profeedwp-count">' . esc_html(profeedwp_render_string($count)) . '</span></span>';
+				$html .= '<span class="profeedwp-feed-post-' . $type . 's">' . profeedwp_render_engagement_icon($type)
+					. '<span class="profeedwp-visually-hidden">' . esc_html($fields[2]) . ' </span>'
+					. '<span class="profeedwp-count">' . esc_html(profeedwp_render_string($count)) . '</span></span>';
 			}
 		}
 		$html .= '</div>';

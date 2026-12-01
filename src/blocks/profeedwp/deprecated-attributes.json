@@ -1,0 +1,145 @@
+{
+  "attributes": {
+    "companyUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "postsToShow": {
+      "type": "number",
+      "default": 5
+    },
+    "showImages": {
+      "type": "boolean",
+      "default": true
+    },
+    "showDate": {
+      "type": "boolean",
+      "default": true
+    },
+    "showText": {
+      "type": "boolean",
+      "default": true
+    },
+    "showLinkedInLogo": {
+      "type": "boolean"
+    },
+    "showOnlyWithImages": {
+      "type": "boolean",
+      "default": false
+    },
+    "textTruncationType": {
+      "type": "string",
+      "default": "words"
+    },
+    "textTruncationLimit": {
+      "type": "number",
+      "default": 30
+    },
+    "textTruncationLimitNoImage": {
+      "type": "number",
+      "default": 80
+    },
+    "layout": {
+      "type": "string",
+      "default": "grid"
+    },
+    "columns": {
+      "type": "number",
+      "default": 3
+    },
+    "columnsSm": {
+      "type": "number",
+      "default": 1
+    },
+    "columnsLg": {
+      "type": "number",
+      "default": 3
+    },
+    "refreshInterval": {
+      "type": "number",
+      "default": 3600
+    },
+    "theme": {
+      "type": "string",
+      "default": "default"
+    },
+    "customCardBackgroundColor": {
+      "type": "string"
+    },
+    "customCardBackgroundGradient": {
+      "type": "string"
+    },
+    "customTextColor": {
+      "type": "string"
+    },
+    "customHoverBackgroundColor": {
+      "type": "string"
+    },
+    "customHoverTextColor": {
+      "type": "string"
+    },
+    "customBorderRadius": {
+      "type": "number"
+    },
+    "imageAspectRatio": {
+      "type": "string",
+      "default": "3/2"
+    },
+    "gridGap": {
+      "type": "number",
+      "default": 20
+    },
+    "carouselShowScrollbar": {
+      "type": "boolean",
+      "default": true
+    },
+    "carouselShowArrows": {
+      "type": "boolean",
+      "default": false
+    },
+    "carouselDraggable": {
+      "type": "boolean",
+      "default": true
+    },
+    "carouselHideOverflow": {
+      "type": "boolean",
+      "default": true
+    },
+    "showLikeCount": {
+      "type": "boolean",
+      "default": false
+    },
+    "showCommentCount": {
+      "type": "boolean",
+      "default": false
+    },
+    "listMediaLeft": {
+      "type": "boolean",
+      "default": false
+    },
+    "listMediaLeftCover": {
+      "type": "boolean",
+      "default": false
+    },
+    "customFontSize": {
+      "type": [
+        "number",
+        "string"
+      ]
+    },
+    "fontSizeSlug": {
+      "type": "string"
+    }
+  },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  }
+}

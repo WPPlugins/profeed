@@ -1,0 +1,99 @@
+// Responsive columns follow the feed's available width, including editor sidebars.
+.profeedwp-feed[data-columns-mode='responsive'] {
+  --lf-responsive-card-limit: 280px;
+
+  @media (max-width: 767px) {
+    --lf-responsive-card-limit: 420px;
+  }
+
+  .profeedwp-feed-posts.profeedwp-feed-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), max-content)) !important;
+    justify-content: center;
+
+    > .profeedwp-feed-post-link {
+      box-sizing: border-box;
+      width: var(--lf-responsive-card-limit) !important;
+      max-width: 100% !important;
+      min-width: 0;
+    }
+  }
+
+  .profeedwp-feed-carousel,
+  .profeedwp-carousel-arrows {
+    box-sizing: border-box;
+    inline-size: min(100%, var(--lf-carousel-track-width, 100%));
+    margin-inline: auto;
+  }
+
+  .profeedwp-feed-carousel {
+    &.swiper > .swiper-wrapper > .swiper-slide,
+    &.profeedwp-editor-carousel > :is(.profeedwp-editor-slide, .profeedwp-flip-card) {
+      box-sizing: border-box;
+      width: var(--lf-carousel-card-width, min(var(--lf-responsive-card-limit), 100%)) !important;
+      flex: 0 0 auto !important;
+      min-width: 0;
+      max-width: none;
+    }
+  }
+
+  .profeedwp-feed-carousel.profeedwp-editor-carousel {
+    gap: var(--lf-grid-gap, 20px) !important;
+    border-inline-width: 0;
+    padding-inline: 0 !important;
+
+    > * { margin-inline: 0; }
+  }
+}
+
+// Scope the compact card design to new Social and Default feeds.
+.profeedwp-feed[data-compact-cards='true']:is(
+  .profeedwp-feed--social,
+  .profeedwp-feed--default,
+  :not([class*='profeedwp-feed--'])
+) {
+  .profeedwp-feed-post {
+    --lf-excerpt-font-size: clamp(14px, 0.875em, 16px);
+  }
+
+  .profeedwp-feed-post-text {
+    font-size: var(--lf-excerpt-font-size);
+    overflow-wrap: anywhere;
+
+    .profeedwp-first-paragraph { font-size: inherit; }
+  }
+
+  .profeedwp-feed-post-meta {
+    font-size: calc(var(--lf-excerpt-font-size) * 0.85);
+
+    .profeedwp-feed-post-date { font-size: inherit; }
+  }
+
+  .profeedwp-feed-grid { grid-auto-rows: 1fr; }
+
+  :is(.profeedwp-feed-grid, .profeedwp-feed-carousel) {
+    .profeedwp-feed-post-link {
+      display: flex !important;
+      height: auto;
+    }
+
+    .profeedwp-feed-post {
+      box-sizing: border-box;
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .profeedwp-feed-post-image { flex-shrink: 0; }
+  }
+
+  &.profeedwp-feed--social {
+    :is(.profeedwp-feed-grid, .profeedwp-feed-carousel) {
+      // Keep the image and footer together when excerpts have different heights.
+      .profeedwp-feed-post-image,
+      .profeedwp-feed-post--no-image .profeedwp-feed-post-meta {
+        margin-block-start: auto;
+      }
+    }
+  }
+}

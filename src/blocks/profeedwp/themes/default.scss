@@ -49,10 +49,4 @@
     min-height: var(--lf-card-min-height, 300px);
   }
 
-  // In list layout, allow natural heights (no forced min-height or aspect ratio)
-  .profeedwp-feed-list .profeedwp-feed-post {
-    height: auto;
-    min-height: auto;
-    aspect-ratio: unset;
-  }
 }

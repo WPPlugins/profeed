@@ -2,9 +2,12 @@ import { useEffect, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { createFlipCard, enhanceFlipCards, selectFlipPosts } from '../flip-cards';
 import { shouldShowLinkedInLogo } from '../linkedin-logo';
-import EditorCarouselArrows from './EditorCarouselArrows';
+import EditorCarouselNavigation from './EditorCarouselNavigation';
+import { observeResponsiveCarousel } from '../carousel';
 
-export default function FlipPostsPreview({ posts, theme, count, layout, showLinkedInLogo, showArrows }) {
+export default function FlipPostsPreview({
+  posts, theme, count, layout, showLinkedInLogo, navigationMode, responsive, gridGap, showScrollbar,
+}) {
   const root = useRef(null);
   const activeLayout = theme === 'fan' ? 'fan' : layout;
   useEffect(() => {
@@ -20,7 +23,9 @@ export default function FlipPostsPreview({ posts, theme, count, layout, showLink
     const showLogo = shouldShowLinkedInLogo(showLinkedInLogo, theme);
     element.replaceChildren(...selected.map(post => createFlipCard(post, element.ownerDocument, labels, showLogo)));
     // The preview uses native scrolling; the public carousel receives Swiper enhancement.
-    element.classList.toggle('profeedwp-editor-carousel', activeLayout === 'carousel');
+    const stopResizing = responsive && activeLayout === 'carousel'
+      ? observeResponsiveCarousel(element, gridGap, () => selected.length)
+      : undefined;
     if (!selected.length)
       element.append(element.ownerDocument.createTextNode(__('No LinkedIn posts with images found.', 'profeed')));
     const preventNavigation = event => {
@@ -30,9 +35,19 @@ export default function FlipPostsPreview({ posts, theme, count, layout, showLink
     const cleanup = enhanceFlipCards(element, theme);
     return () => {
       cleanup();
+      stopResizing?.();
       element.removeEventListener('click', preventNavigation);
     };
-  }, [posts, theme, count, activeLayout, showLinkedInLogo]);
-  const track = <div ref={root} className={`profeedwp-feed-posts profeedwp-feed-${activeLayout}`} />;
-  return showArrows && activeLayout === 'carousel' ? <>{track}<EditorCarouselArrows trackRef={root} /></> : track;
+  }, [posts, theme, count, activeLayout, showLinkedInLogo, responsive, gridGap]);
+  const carousel = activeLayout === 'carousel';
+  const track = (
+    <div
+      ref={root}
+      className={`profeedwp-feed-posts profeedwp-feed-${activeLayout}${carousel ? ' profeedwp-editor-carousel' : ''}`}
+      style={carousel ? { scrollbarWidth: showScrollbar ? 'thin' : 'none' } : undefined}
+    />
+  );
+  return carousel && navigationMode && navigationMode !== 'none'
+    ? <>{track}<EditorCarouselNavigation trackRef={root} mode={navigationMode} /></>
+    : track;
 }

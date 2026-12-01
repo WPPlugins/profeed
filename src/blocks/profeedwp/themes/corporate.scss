@@ -44,7 +44,7 @@
   // Individual post styling
   .profeedwp-feed-post {
     background: var(--lf-background-color);
-    border: var(--lf-border-width) solid var(--lf-border-light);
+    border: var(--lf-custom-border-width, var(--lf-border-width)) solid var(--lf-border-light);
     border-radius: var(--lf-border-radius);
     box-shadow: var(--lf-shadow-subtle);
     transition: all var(--lf-transition-normal);
@@ -211,11 +211,6 @@
     min-height: var(--lf-card-min-height, 300px);
   }
 
-  &.profeedwp-feed-list .profeedwp-feed-post {
-    height: auto;
-    min-height: auto;
-    aspect-ratio: unset;
-  }
 }
 
 // Shimmer animation for loading states
@@ -226,4 +221,4 @@
   100% {
     background-position: 200% 0;
   }
-} 
+}

@@ -21,6 +21,7 @@ function profeedwp_pattern_feed($theme, $columns = null)
 	);
 	if (null !== $columns) {
 		$attributes['columns'] = $columns;
+		$attributes['columnsMode'] = 'manual';
 	}
 	$metadata = json_decode(file_get_contents(dirname(__DIR__) . '/src/blocks/profeedwp/block.json'), true);
 	$defaults = array();
@@ -37,6 +38,7 @@ function profeedwp_pattern_feed($theme, $columns = null)
 		'show-images' => $feed['showImages'],
 		'show-date' => $feed['showDate'],
 		'show-text' => $feed['showText'],
+		'show-linkedin-logo' => true,
 		'show-like-count' => $is_premium && $feed['showLikeCount'],
 		'show-comment-count' => $is_premium && $feed['showCommentCount'],
 		'show-only-with-images' => $is_premium && $feed['showOnlyWithImages'],
@@ -44,6 +46,8 @@ function profeedwp_pattern_feed($theme, $columns = null)
 		'text-truncation-limit' => $feed['textTruncationLimit'],
 		'text-truncation-limit-no-image' => $feed['textTruncationLimitNoImage'],
 		'layout' => $feed['layout'],
+		'compact-cards' => 'true',
+		'columns-mode' => 'responsive' === $feed['columnsMode'] ? 'responsive' : null,
 		'columns' => $feed['columns'],
 		'columns-sm' => $feed['columnsSm'],
 		'columns-lg' => $feed['columnsLg'],
@@ -67,6 +71,9 @@ function profeedwp_pattern_feed($theme, $columns = null)
 	);
 	$html = '<div class="wp-block-profeedwp-profeedwp alignwide profeedwp-feed profeedwp-feed--' . esc_attr($theme) . '"';
 	foreach ($data as $name => $value) {
+		if (null === $value) {
+			continue;
+		}
 		$value = is_bool($value) ? ($value ? 'true' : 'false') : $value;
 		$html .= ' data-' . $name . '="' . esc_attr($value) . '"';
 	}

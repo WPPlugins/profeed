@@ -30,7 +30,7 @@
 
   .profeedwp-feed-post {
     background: #ffffff;
-    border: var(--lf-border-width) solid var(--lf-border-color);
+    border: var(--lf-custom-border-width, var(--lf-border-width)) solid var(--lf-border-color);
     border-radius: var(--lf-border-radius);
     overflow: hidden;
     box-shadow: var(--lf-shadow-light);
@@ -144,13 +144,6 @@
   // Aspect ratio cards: ensure decent min-height like LinkedIn cards
   &[style*="--lf-aspect-ratio"] .profeedwp-feed-post {
     min-height: var(--lf-card-min-height, 300px);
-  }
-
-  // In list layout, disable fixed min-height
-  &.profeedwp-feed-list .profeedwp-feed-post {
-    min-height: auto;
-    height: auto;
-    aspect-ratio: unset;
   }
 }
 

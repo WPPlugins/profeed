@@ -17,7 +17,7 @@ return array(
 			'company',
 			'showcase'
 		),
-		'version' => '1.6.21',
+		'version' => '1.7.0',
 		'textdomain' => 'profeed',
 		'attributes' => array(
 			'companyUrl' => array(
@@ -53,15 +53,27 @@ return array(
 			),
 			'textTruncationLimit' => array(
 				'type' => 'number',
-				'default' => 30
+				'default' => 15
 			),
 			'textTruncationLimitNoImage' => array(
 				'type' => 'number',
-				'default' => 80
+				'default' => 40
 			),
 			'layout' => array(
 				'type' => 'string',
 				'default' => 'grid'
+			),
+			'compactCards' => array(
+				'type' => 'boolean',
+				'default' => true
+			),
+			'columnsMode' => array(
+				'type' => 'string',
+				'default' => 'responsive',
+				'enum' => array(
+					'responsive',
+					'manual'
+				)
 			),
 			'columns' => array(
 				'type' => 'number',
@@ -81,7 +93,7 @@ return array(
 			),
 			'theme' => array(
 				'type' => 'string',
-				'default' => 'default'
+				'default' => 'social'
 			),
 			'customCardBackgroundColor' => array(
 				'type' => 'string'
@@ -101,9 +113,12 @@ return array(
 			'customBorderRadius' => array(
 				'type' => 'number'
 			),
+			'customBorderWidth' => array(
+				'type' => 'number'
+			),
 			'imageAspectRatio' => array(
 				'type' => 'string',
-				'default' => '3/2'
+				'default' => '5/4'
 			),
 			'gridGap' => array(
 				'type' => 'number',
@@ -111,11 +126,16 @@ return array(
 			),
 			'carouselShowScrollbar' => array(
 				'type' => 'boolean',
-				'default' => true
-			),
-			'carouselShowArrows' => array(
-				'type' => 'boolean',
 				'default' => false
+			),
+			'carouselNavigation' => array(
+				'type' => 'string',
+				'default' => 'dots',
+				'enum' => array(
+					'dots',
+					'arrows',
+					'none'
+				)
 			),
 			'carouselDraggable' => array(
 				'type' => 'boolean',

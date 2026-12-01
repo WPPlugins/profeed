@@ -24,12 +24,121 @@ import { __ } from "@wordpress/i18n";
 import React from "react";
 
 import ThemePreview, { allThemes, freeThemes, getThemeName, ProThemeDialog } from "./components/ThemePreview";
-import EditorCarouselArrows from "./components/EditorCarouselArrows";
+import EditorCarouselNavigation from "./components/EditorCarouselNavigation";
 import FlipPostsPreview from "./components/FlipPostsPreview";
 import { isFlipTheme } from "./flip-cards";
 import { linkedInPath, shouldShowLinkedInLogo, usesFooterLinkedInLogo } from "./linkedin-logo";
 import { getFeedErrorMessage as publicFeedErrorMessage } from "./feed-errors";
 import { getFontSizeStyles } from "./typography";
+import { getCarouselNavigation, observeResponsiveCarousel } from "./carousel";
+import { outlinePaths } from "./icons";
+import { truncatePostText } from "./post-text";
+
+function EngagementCount({ type, label, count }) {
+  return (
+    <span className={`profeedwp-feed-post-${type === "heart" ? "likes" : "comments"}`}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d={outlinePaths[type]} />
+      </svg>
+      <span className="profeedwp-visually-hidden">{label} </span>
+      <span className="profeedwp-count">{count}</span>
+    </span>
+  );
+}
+
+function CarouselOrPosts({
+  layout,
+  carouselShowScrollbar,
+  navigationMode,
+  responsive,
+  carouselHideOverflow,
+  columns,
+  columnsSm,
+  columnsLg,
+  gridGap,
+  classNamePrefix,
+  children,
+}) {
+  const containerRef = useRef(null);
+  const isCarousel = layout === "carousel";
+
+  // For editor, just show a simple scrollable layout for carousel
+  const className = `${classNamePrefix}${isCarousel ? " profeedwp-editor-carousel" : ""}`;
+  const style = isCarousel
+    ? {
+        display: "flex",
+        overflowX: "auto",
+        overflowY: carouselHideOverflow ? "hidden" : "visible",
+        gap: 0,
+        padding: "10px 0",
+        scrollbarWidth: carouselShowScrollbar ? "thin" : "none",
+        msOverflowStyle: carouselShowScrollbar ? "auto" : "none",
+        // Ensure CSS variables are available for editor sizing
+        ["--lf-grid-gap"]: `${gridGap}px`,
+        ["--columns-sm"]: String(columnsSm || 1),
+        ["--columns"]: String(columns || columnsSm || 1),
+        ["--columns-lg"]: String(columnsLg || columns || columnsSm || 1),
+      }
+    : undefined;
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || !isCarousel) return;
+    if (responsive) return observeResponsiveCarousel(el, gridGap, () => el.childElementCount);
+
+    const compute = () => {
+      const containerWidth = el.clientWidth || 0;
+      const gapPx = gridGap;
+      const currentCols =
+        containerWidth >= 1024
+          ? columnsLg || columns || columnsSm || 1
+          : containerWidth >= 768
+            ? columns || columnsSm || 1
+            : columnsSm || 1;
+      const cols = Math.max(1, parseInt(currentCols, 10) || 1);
+      // Compute slide width based on container and gaps
+      const baseSlideWidth = Math.max(
+        120,
+        (containerWidth - (cols - 1) * gapPx) / cols,
+      );
+      // Reserve ~15% of one slide for the peek
+      const peekPx = Math.round(baseSlideWidth * 0.15);
+      const slideWidth = Math.max(120, baseSlideWidth - peekPx / cols);
+      el.style.setProperty("--editor-slide-width", `${slideWidth}px`);
+      el.style.setProperty("--editor-peek", `${peekPx}px`);
+      el.style.paddingRight = `${peekPx}px`;
+    };
+
+    compute();
+
+    let ro;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => compute());
+      ro.observe(el);
+    }
+    window.addEventListener("resize", compute);
+
+    return () => {
+      window.removeEventListener("resize", compute);
+      if (ro) ro.disconnect();
+    };
+  }, [columnsSm, columns, columnsLg, gridGap, isCarousel, responsive, React.Children.count(children)]);
+
+  const track = (
+    <div ref={containerRef} className={className} style={style}>
+      {isCarousel
+        ? React.Children.map(children, (child, index) => (
+            <div key={index} className="profeedwp-editor-slide">
+              {child}
+            </div>
+          ))
+        : children}
+    </div>
+  );
+  return navigationMode !== "none"
+    ? <>{track}<EditorCarouselNavigation trackRef={containerRef} mode={navigationMode} /></>
+    : track;
+}
 
 const FREE_REFRESH_INTERVAL_SECONDS = 43200;
 const FALLBACK_FEED_SMART_URL =
@@ -106,6 +215,8 @@ export default function Edit(props) {
     textTruncationLimit,
     textTruncationLimitNoImage,
     layout,
+    compactCards,
+    columnsMode,
     columns,
     columnsSm,
     columnsLg,
@@ -117,12 +228,13 @@ export default function Edit(props) {
     customHoverBackgroundColor,
     customHoverTextColor,
     customBorderRadius,
+    customBorderWidth,
     customFontSize,
     fontSizeSlug,
     imageAspectRatio,
     gridGap,
     carouselShowScrollbar,
-    carouselShowArrows,
+    carouselNavigation,
     carouselDraggable,
     carouselHideOverflow,
     listMediaLeft,
@@ -135,18 +247,19 @@ export default function Edit(props) {
       ? theme || "default"
       : "default";
   const usesFlipCards = isFlipTheme(effectiveTheme);
-  const effectiveShowLinkedInLogo = shouldShowLinkedInLogo(showLinkedInLogo, effectiveTheme);
+  const effectiveShowLinkedInLogo = shouldShowLinkedInLogo(showLinkedInLogo ?? (compactCards ? true : undefined), effectiveTheme);
   const showFooterLogo = effectiveShowLinkedInLogo && usesFooterLinkedInLogo(effectiveTheme);
   const isFan = effectiveTheme === "fan";
   const effectiveLayout =
     isPremiumPackage || freeLayouts.includes(layout || "grid")
       ? layout || "grid"
       : "grid";
-  const showCarouselArrows = isPremiumPackage && !isFan && effectiveLayout === "carousel" && carouselShowArrows;
-  const effectivePostsToShow = Math.min(
-    postsToShow || 6,
-    isPremiumPackage ? 99 : 6,
-  );
+  const supportsResponsiveColumns = !isFan && ["grid", "carousel"].includes(effectiveLayout);
+  const usesResponsiveColumns = supportsResponsiveColumns && columnsMode === "responsive";
+  const navigationMode = isPremiumPackage && !isFan && effectiveLayout === "carousel"
+    ? getCarouselNavigation(carouselNavigation) : "none";
+  const postLimit = clientSettings.postLimit ?? (isPremiumPackage ? 99 : 5);
+  const effectivePostsToShow = Math.min(postsToShow || 6, postLimit);
   const effectiveRefreshInterval = isPremiumPackage
     ? Math.max(300, refreshInterval || 3600)
     : FREE_REFRESH_INTERVAL_SECONDS;
@@ -176,6 +289,9 @@ export default function Edit(props) {
       ...(isPremiumPackage && customBorderRadius !== undefined && {
         "--lf-border-radius": `${customBorderRadius}px`,
         "--lf-image-border-radius": `${customBorderRadius}px`,
+      }),
+      ...(isPremiumPackage && customBorderWidth != null && {
+        "--lf-custom-border-width": `${customBorderWidth}px`,
       }),
       ...(effectiveImageAspectRatio &&
         effectiveImageAspectRatio !== "auto" && {
@@ -499,25 +615,8 @@ export default function Edit(props) {
   const truncateText = (text, hasImage = false) => {
     if (!text) return "";
 
-    // Trim whitespace to avoid empty lines
-    const cleanText = text.trim();
-    if (!cleanText) return "";
-
     const limit = hasImage ? textTruncationLimit : textTruncationLimitNoImage;
-    let finalText = cleanText;
-
-    // Apply truncation if needed
-    if (textTruncationType === "words") {
-      const words = cleanText.split(" ");
-      if (words.length > limit) {
-        finalText = `${words.slice(0, limit).join(" ")}...`;
-      }
-    } else {
-      // characters
-      if (cleanText.length > limit) {
-        finalText = `${cleanText.substring(0, limit)}...`;
-      }
-    }
+    const finalText = truncatePostText(text, limit, textTruncationType, compactCards);
 
     // Split by line breaks to find first paragraph
     const lines = finalText.split("\n");
@@ -577,8 +676,8 @@ export default function Edit(props) {
       nextAttributes.theme = "default";
     }
 
-    if ((postsToShow || 0) > 6) {
-      nextAttributes.postsToShow = 6;
+    if ((postsToShow || 0) > postLimit) {
+      nextAttributes.postsToShow = postLimit;
     }
 
     if (refreshInterval !== FREE_REFRESH_INTERVAL_SECONDS) {
@@ -594,6 +693,7 @@ export default function Edit(props) {
     if (customHoverBackgroundColor) nextAttributes.customHoverBackgroundColor = undefined;
     if (customHoverTextColor) nextAttributes.customHoverTextColor = undefined;
     if (customBorderRadius !== undefined) nextAttributes.customBorderRadius = undefined;
+    if (customBorderWidth !== undefined) nextAttributes.customBorderWidth = undefined;
     if (customFontSize !== undefined) nextAttributes.customFontSize = undefined;
     if (fontSizeSlug) nextAttributes.fontSizeSlug = undefined;
 
@@ -605,6 +705,7 @@ export default function Edit(props) {
     layout,
     theme,
     postsToShow,
+    postLimit,
     refreshInterval,
     showLikeCount,
     showCommentCount,
@@ -615,100 +716,12 @@ export default function Edit(props) {
     customHoverBackgroundColor,
     customHoverTextColor,
     customBorderRadius,
+    customBorderWidth,
     customFontSize,
     fontSizeSlug,
     setAttributes,
   ]);
 
-  const CarouselOrPosts = ({
-    layout,
-    carouselShowScrollbar,
-    showArrows,
-    carouselHideOverflow,
-    columns,
-    columnsSm,
-    columnsLg,
-    gridGap,
-    classNamePrefix,
-    children,
-  }) => {
-    const containerRef = useRef(null);
-    const isCarousel = layout === "carousel";
-
-    // For editor, just show a simple scrollable layout for carousel
-    const className = `${classNamePrefix}${isCarousel ? " profeedwp-editor-carousel" : ""}`;
-    const style = isCarousel
-      ? {
-          display: "flex",
-          overflowX: "auto",
-          overflowY: carouselHideOverflow ? "hidden" : "visible",
-          gap: 0,
-          padding: "10px 0",
-          scrollbarWidth: carouselShowScrollbar ? "thin" : "none",
-          msOverflowStyle: carouselShowScrollbar ? "auto" : "none",
-          // Ensure CSS variables are available for editor sizing
-          ["--lf-grid-gap"]: `${gridGap || 20}px`,
-          ["--columns-sm"]: String(columnsSm || 1),
-          ["--columns"]: String(columns || columnsSm || 1),
-          ["--columns-lg"]: String(columnsLg || columns || columnsSm || 1),
-        }
-      : undefined;
-
-    useEffect(() => {
-      const el = containerRef.current;
-      if (!el || !isCarousel) return;
-
-      const compute = () => {
-        const containerWidth = el.clientWidth || 0;
-        const gapPx = Number(gridGap) || 20;
-        const currentCols =
-          containerWidth >= 1024
-            ? columnsLg || columns || columnsSm || 1
-            : containerWidth >= 768
-              ? columns || columnsSm || 1
-              : columnsSm || 1;
-        const cols = Math.max(1, parseInt(currentCols, 10) || 1);
-        // Compute slide width based on container and gaps
-        const baseSlideWidth = Math.max(
-          120,
-          (containerWidth - (cols - 1) * gapPx) / cols,
-        );
-        // Reserve ~15% of one slide for the peek
-        const peekPx = Math.round(baseSlideWidth * 0.15);
-        const slideWidth = Math.max(120, baseSlideWidth - peekPx / cols);
-        el.style.setProperty("--editor-slide-width", `${slideWidth}px`);
-        el.style.setProperty("--editor-peek", `${peekPx}px`);
-        el.style.paddingRight = `${peekPx}px`;
-      };
-
-      compute();
-
-      let ro;
-      if (typeof ResizeObserver !== "undefined") {
-        ro = new ResizeObserver(() => compute());
-        ro.observe(el);
-      }
-      window.addEventListener("resize", compute);
-
-      return () => {
-        window.removeEventListener("resize", compute);
-        if (ro) ro.disconnect();
-      };
-    }, [columnsSm, columns, columnsLg, gridGap, isCarousel]);
-
-    const track = (
-      <div ref={containerRef} className={className} style={style}>
-        {isCarousel
-          ? React.Children.map(children, (child, index) => (
-              <div key={index} className="profeedwp-editor-slide">
-                {child}
-              </div>
-            ))
-          : children}
-      </div>
-    );
-    return showArrows ? <>{track}<EditorCarouselArrows trackRef={containerRef} /></> : track;
-  };
 
   return (
     <div>
@@ -747,16 +760,23 @@ export default function Edit(props) {
           </Button>
           <RangeControl
             label={__("Posts to Show", "profeed")}
-            value={isFan ? Math.min(postsToShow || 5, 6) : postsToShow}
-            onChange={(value) => setAttributes({ postsToShow: value })}
+            value={isFan ? Math.min(postsToShow || 5, 6) : effectivePostsToShow}
+            onChange={(value) => setAttributes({ postsToShow: Math.min(value ?? 5, isFan ? 6 : postLimit) })}
             min={1}
-            max={isFan ? 6 : isPremiumPackage ? 99 : 6}
+            max={isFan ? 6 : postLimit}
             help={
               isFan ? __("Fan shows up to six posts with images.", "profeed") : isPremiumPackage
                 ? __("Number of posts to display", "profeed")
-                : __("Free feeds can show up to 6 posts.", "profeed")
+                : postLimit === 6
+                  ? __("This site keeps its original Free limit of 6 posts per feed.", "profeed")
+                  : __("Free feeds can show up to 5 posts.", "profeed")
             }
           />
+          {showProMarketing && (
+            <Button href={proFeaturesUrl} target="_blank" rel="noopener noreferrer" variant="link">
+              {__("Upgrade to Pro to show up to 99 posts", "profeed")}
+            </Button>
+          )}
           {isPremiumPackage ? (
             <RangeControl
               label={__("Refresh Interval (seconds)", "profeed")}
@@ -775,50 +795,6 @@ export default function Edit(props) {
               )}
             </p>
           )}
-        </PanelBody>
-        <PanelBody title={__("Theme", "profeed")} initialOpen={false}>
-          <div style={{ marginBottom: "16px" }}>
-            <label
-              style={{
-                display: "block",
-                marginBottom: "8px",
-                fontWeight: "500",
-              }}
-            >
-              {__("Choose Theme", "profeed")}
-            </label>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: "8px",
-              }}
-            >
-              {themeTiles.map((themeOption) => (
-                <ThemePreview
-                  key={themeOption}
-                  theme={themeOption}
-                  isSelected={effectiveTheme === themeOption}
-                  isProPreview={!isPremiumPackage && !freeThemes.includes(themeOption)}
-                  onClick={(event) => {
-                    if (!isPremiumPackage && !freeThemes.includes(themeOption)) {
-                      event.currentTarget.focus({ preventScroll: true });
-                      setPreviewTheme(themeOption);
-                    } else {
-                      setAttributes({ theme: themeOption });
-                    }
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-
-          <SelectControl
-            label={__("Theme", "profeed")}
-            value={effectiveTheme}
-            options={themeOptions}
-            onChange={(value) => setAttributes({ theme: value })}
-          />
         </PanelBody>
         <PanelBody
           title={__("Display Settings", "profeed")}
@@ -908,13 +884,215 @@ export default function Edit(props) {
           )}
           </>}
           {usesFlipCards && !isFan && <p>{__("Hover to read; move away to return to the image. On touchscreens, tap to read and tap outside to close.", "profeed")}</p>}
-          {!isFan && <SelectControl
+        </PanelBody>
+        {isPremiumPackage && (
+        !usesFlipCards && <PanelBody title={__("Text Settings", "profeed")} initialOpen={false}>
+          <>
+          <SelectControl
+            label={__("Text Truncation Type", "profeed")}
+            value={textTruncationType}
+            options={[
+              { label: __("Words", "profeed"), value: "words" },
+              { label: __("Characters", "profeed"), value: "characters" },
+            ]}
+            onChange={(value) => setAttributes({ textTruncationType: value })}
+            help={__("Choose how to limit the text length", "profeed")}
+          />
+          <RangeControl
+            label={__("Text Limit (Cards with Images)", "profeed")}
+            value={textTruncationLimit}
+            onChange={(value) => setAttributes({ textTruncationLimit: value })}
+            min={10}
+            max={textTruncationType === "words" ? 200 : 1000}
+            step={textTruncationType === "words" ? 5 : 50}
+            help={textTruncationType === "words"
+              ? __("Maximum words for cards with images (less space available)", "profeed")
+              : __("Maximum characters for cards with images (less space available)", "profeed")}
+          />
+          <RangeControl
+            label={__("Text Limit (Text-Only Cards)", "profeed")}
+            value={textTruncationLimitNoImage}
+            onChange={(value) =>
+              setAttributes({ textTruncationLimitNoImage: value })
+            }
+            min={10}
+            max={textTruncationType === "words" ? 200 : 1000}
+            step={textTruncationType === "words" ? 5 : 50}
+            help={textTruncationType === "words"
+              ? __("Maximum words for text-only cards (more space available)", "profeed")
+              : __("Maximum characters for text-only cards (more space available)", "profeed")}
+          />
+          </>
+        </PanelBody>
+        )}
+
+        {!isFan && <PanelBody
+          title={
+            layout === "carousel"
+              ? __("Grid Settings (Controls Visible Cards)", "profeed")
+              : __("Grid Settings", "profeed")
+          }
+          initialOpen={false}
+        >
+          {supportsResponsiveColumns && (
+            <SelectControl
+              label={__("Columns", "profeed")}
+              value={columnsMode}
+              options={[
+                { label: __("Responsive", "profeed"), value: "responsive" },
+                { label: __("Manual", "profeed"), value: "manual" },
+              ]}
+              onChange={(value) => setAttributes({ columnsMode: value })}
+            />
+          )}
+          {!usesResponsiveColumns && <>
+            <RangeControl
+              label={__("Columns (Mobile)", "profeed")}
+              value={columnsSm}
+              onChange={(value) => setAttributes({ columnsSm: value })}
+              min={1}
+              max={3}
+            />
+            <RangeControl
+              label={__("Columns (Tablet)", "profeed")}
+              value={columns}
+              onChange={(value) => setAttributes({ columns: value })}
+              min={1}
+              max={4}
+            />
+            <RangeControl
+              label={__("Columns (Desktop)", "profeed")}
+              value={columnsLg}
+              onChange={(value) => setAttributes({ columnsLg: value })}
+              min={1}
+              max={6}
+            />
+          </>}
+        </PanelBody>}
+
+        {!isFan && isPremiumPackage && layout === "carousel" && (
+          <PanelBody
+            title={__("Carousel Settings", "profeed")}
+            initialOpen={false}
+          >
+            <ToggleControl
+              label={__("Show Scrollbar", "profeed")}
+              checked={carouselShowScrollbar}
+              onChange={(value) =>
+                setAttributes({ carouselShowScrollbar: value })
+              }
+              help={__(
+                "Toggle horizontal scrollbar visibility for the carousel",
+                "profeed",
+              )}
+            />
+            <SelectControl
+              label={__("Navigation", "profeed")}
+              value={navigationMode}
+              options={[
+                { label: __("Dots", "profeed"), value: "dots" },
+                { label: __("Arrows", "profeed"), value: "arrows" },
+                { label: __("None", "profeed"), value: "none" },
+              ]}
+              onChange={(value) => setAttributes({ carouselNavigation: value })}
+            />
+            <ToggleControl
+              label={__("Enable Drag to Scroll", "profeed")}
+              checked={carouselDraggable}
+              onChange={(value) => setAttributes({ carouselDraggable: value })}
+              help={__(
+                "Allow dragging with mouse/touch to scroll the carousel",
+                "profeed",
+              )}
+            />
+            <ToggleControl
+              label={__("Hide Overflow", "profeed")}
+              checked={carouselHideOverflow}
+              onChange={(value) =>
+                setAttributes({ carouselHideOverflow: value })
+              }
+              help={__(
+                "Hide cards that extend beyond the carousel container to prevent overlap with other content",
+                "profeed",
+              )}
+            />
+          </PanelBody>
+        )}
+
+        {showProMarketing && (
+          <PanelBody title={__("ProFeed Pro", "profeed")} initialOpen={false}>
+            <p style={{ marginTop: 0 }}>
+              {proUpgradeText}
+            </p>
+            <Button
+              variant="secondary"
+              href={proFeaturesUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {__("View Pro features", "profeed")}
+            </Button>
+          </PanelBody>
+        )}
+      </InspectorControls>
+      <InspectorControls group="styles">
+        <PanelBody className="profeedwp-theme-panel" title={__("Theme", "profeed")} initialOpen={true}>
+          <div style={{ marginBottom: "16px" }}>
+            <label
+              style={{
+                display: "block",
+                marginBottom: "8px",
+                fontWeight: "500",
+              }}
+            >
+              {__("Choose Theme", "profeed")}
+            </label>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1fr 1fr",
+                gap: "8px",
+              }}
+            >
+              {themeTiles.map((themeOption) => (
+                <ThemePreview
+                  key={themeOption}
+                  theme={themeOption}
+                  isSelected={effectiveTheme === themeOption}
+                  isProPreview={!isPremiumPackage && !freeThemes.includes(themeOption)}
+                  onClick={(event) => {
+                    if (!isPremiumPackage && !freeThemes.includes(themeOption)) {
+                      event.currentTarget.focus({ preventScroll: true });
+                      setPreviewTheme(themeOption);
+                    } else {
+                      setAttributes({ theme: themeOption });
+                    }
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+
+          <SelectControl
+            label={__("Theme", "profeed")}
+            value={effectiveTheme}
+            options={themeOptions}
+            onChange={(value) => setAttributes({ theme: value })}
+          />
+        </PanelBody>
+        <PanelBody className="profeedwp-container-panel" title={__("Container", "profeed")} initialOpen={false}>
+          <p>{__("Padding and margin around the entire feed.", "profeed")}</p>
+        </PanelBody>
+        {!isFan && (
+        <PanelBody title={__("Card Layout", "profeed")} initialOpen={false}>
+          <SelectControl
             label={__("Image Aspect Ratio", "profeed")}
             value={effectiveImageAspectRatio}
             options={[
               { label: __("Auto (Original)", "profeed"), value: "auto" },
               { label: __("Square (1:1)", "profeed"), value: "1" },
               { label: __("Portrait (4:5)", "profeed"), value: "4/5" },
+              { label: __("Landscape (5:4)", "profeed"), value: "5/4" },
               { label: __("Classic (4:3)", "profeed"), value: "4/3" },
               { label: __("Widescreen (16:9)", "profeed"), value: "16/9" },
               { label: __("Photo (3:2)", "profeed"), value: "3/2" },
@@ -922,10 +1100,21 @@ export default function Edit(props) {
             ]}
             onChange={(value) => setAttributes({ imageAspectRatio: value })}
             help={__("Choose the aspect ratio for post images", "profeed")}
-          />}
+          />
+          {isPremiumPackage && (
+            <RangeControl
+              label={__("Grid Gap", "profeed")}
+              value={gridGap}
+              onChange={(value) => setAttributes({ gridGap: value })}
+              min={0}
+              max={60}
+              help={__("Space between cards in pixels", "profeed")}
+            />
+          )}
         </PanelBody>
+        )}
         {isPremiumPackage && (
-        <PanelBody title={__("Design", "profeed")} initialOpen={false}>
+        <PanelBody title={__("Card Styles", "profeed")} initialOpen={false}>
           <>
           <RangeControl
             label={__("Border Radius", "profeed")}
@@ -934,6 +1123,15 @@ export default function Edit(props) {
             min={0}
             max={50}
             help={__("Card corner roundness in pixels", "profeed")}
+          />
+          <RangeControl
+            label={__("Border Width", "profeed")}
+            value={customBorderWidth}
+            onChange={(value) => setAttributes({ customBorderWidth: value })}
+            min={0}
+            max={10}
+            allowReset
+            help={__("Card border thickness in pixels", "profeed")}
           />
           <div style={{ marginBottom: "16px" }}>
             <label
@@ -1113,7 +1311,10 @@ export default function Edit(props) {
             customTextColor ||
             customHoverBackgroundColor ||
             customHoverTextColor ||
-            customBorderRadius !== undefined) && (
+            customBorderRadius !== undefined ||
+            customBorderWidth !== undefined ||
+            customFontSize !== undefined ||
+            fontSizeSlug) && (
             <div
               style={{
                 marginTop: "16px",
@@ -1122,15 +1323,6 @@ export default function Edit(props) {
                 borderRadius: "4px",
               }}
             >
-              <p
-                style={{
-                  margin: "0 0 8px 0",
-                  fontSize: "12px",
-                  fontWeight: "500",
-                }}
-              >
-                {__("Custom colors override theme defaults", "profeed")}
-              </p>
               <button
                 onClick={() =>
                   setAttributes({
@@ -1140,6 +1332,9 @@ export default function Edit(props) {
                     customHoverBackgroundColor: undefined,
                     customHoverTextColor: undefined,
                     customBorderRadius: undefined,
+                    customBorderWidth: undefined,
+                    customFontSize: undefined,
+                    fontSizeSlug: undefined,
                   })
                 }
                 style={{
@@ -1158,161 +1353,6 @@ export default function Edit(props) {
           </>
         </PanelBody>
         )}
-        {isPremiumPackage && (
-        !usesFlipCards && <PanelBody title={__("Text Settings", "profeed")} initialOpen={false}>
-          <>
-          <SelectControl
-            label={__("Text Truncation Type", "profeed")}
-            value={textTruncationType}
-            options={[
-              { label: __("Words", "profeed"), value: "words" },
-              { label: __("Characters", "profeed"), value: "characters" },
-            ]}
-            onChange={(value) => setAttributes({ textTruncationType: value })}
-            help={__("Choose how to limit the text length", "profeed")}
-          />
-          <RangeControl
-            label={__("Text Limit (Cards with Images)", "profeed")}
-            value={textTruncationLimit}
-            onChange={(value) => setAttributes({ textTruncationLimit: value })}
-            min={10}
-            max={textTruncationType === "words" ? 200 : 1000}
-            step={textTruncationType === "words" ? 5 : 50}
-            help={textTruncationType === "words"
-              ? __("Maximum words for cards with images (less space available)", "profeed")
-              : __("Maximum characters for cards with images (less space available)", "profeed")}
-          />
-          <RangeControl
-            label={__("Text Limit (Text-Only Cards)", "profeed")}
-            value={textTruncationLimitNoImage}
-            onChange={(value) =>
-              setAttributes({ textTruncationLimitNoImage: value })
-            }
-            min={10}
-            max={textTruncationType === "words" ? 200 : 1000}
-            step={textTruncationType === "words" ? 5 : 50}
-            help={textTruncationType === "words"
-              ? __("Maximum words for text-only cards (more space available)", "profeed")
-              : __("Maximum characters for text-only cards (more space available)", "profeed")}
-          />
-          </>
-        </PanelBody>
-        )}
-
-        {!isFan && <PanelBody
-          title={
-            layout === "carousel"
-              ? __("Grid Settings (Controls Visible Cards)", "profeed")
-              : __("Grid Settings", "profeed")
-          }
-          initialOpen={false}
-        >
-          {isPremiumPackage && (
-            <RangeControl
-              label={__("Grid Gap", "profeed")}
-              value={gridGap}
-              onChange={(value) => setAttributes({ gridGap: value })}
-              min={0}
-              max={60}
-              help={
-                layout === "carousel"
-                  ? __(
-                      "Space between carousel cards in pixels. Note: Editor preview may show wider spacing than the actual carousel.",
-                      "profeed",
-                    )
-                  : __("Space between grid items in pixels", "profeed")
-              }
-            />
-          )}
-          <RangeControl
-            label={__("Columns (Mobile)", "profeed")}
-            value={columnsSm}
-            onChange={(value) => setAttributes({ columnsSm: value })}
-            min={1}
-            max={3}
-          />
-          <RangeControl
-            label={__("Columns (Tablet)", "profeed")}
-            value={columns}
-            onChange={(value) => setAttributes({ columns: value })}
-            min={1}
-            max={4}
-          />
-          <RangeControl
-            label={__("Columns (Desktop)", "profeed")}
-            value={columnsLg}
-            onChange={(value) => setAttributes({ columnsLg: value })}
-            min={1}
-            max={6}
-          />
-        </PanelBody>}
-
-        {!isFan && isPremiumPackage && layout === "carousel" && (
-          <PanelBody
-            title={__("Carousel Settings", "profeed")}
-            initialOpen={false}
-          >
-            <ToggleControl
-              label={__("Show Scrollbar", "profeed")}
-              checked={carouselShowScrollbar}
-              onChange={(value) =>
-                setAttributes({ carouselShowScrollbar: value })
-              }
-              help={__(
-                "Toggle horizontal scrollbar visibility for the carousel",
-                "profeed",
-              )}
-            />
-            <ToggleControl
-              label={__("Show navigation arrows", "profeed")}
-              checked={!!carouselShowArrows}
-              onChange={(value) => setAttributes({ carouselShowArrows: value })}
-              help={__("Add previous and next buttons below the carousel.", "profeed")}
-            />
-            <ToggleControl
-              label={__("Enable Drag to Scroll", "profeed")}
-              checked={carouselDraggable}
-              onChange={(value) => setAttributes({ carouselDraggable: value })}
-              help={__(
-                "Allow dragging with mouse/touch to scroll the carousel",
-                "profeed",
-              )}
-            />
-            <ToggleControl
-              label={__("Hide Overflow", "profeed")}
-              checked={carouselHideOverflow}
-              onChange={(value) =>
-                setAttributes({ carouselHideOverflow: value })
-              }
-              help={__(
-                "Hide cards that extend beyond the carousel container to prevent overlap with other content",
-                "profeed",
-              )}
-            />
-            <p style={{ fontSize: "12px", color: "#666", marginTop: "16px" }}>
-              {__(
-                "Use the Grid Settings above to control how many cards are visible at different screen sizes.",
-                "profeed",
-              )}
-            </p>
-          </PanelBody>
-        )}
-
-        {showProMarketing && (
-          <PanelBody title={__("ProFeed Pro", "profeed")} initialOpen={false}>
-            <p style={{ marginTop: 0 }}>
-              {proUpgradeText}
-            </p>
-            <Button
-              variant="secondary"
-              href={proFeaturesUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {__("View Pro features", "profeed")}
-            </Button>
-          </PanelBody>
-        )}
       </InspectorControls>
       {!isPremiumPackage && previewTheme && (
         <ProThemeDialog
@@ -1325,6 +1365,8 @@ export default function Edit(props) {
       <div
         {...blockProps}
         data-theme={effectiveTheme}
+        data-compact-cards={compactCards ? "true" : undefined}
+        data-columns-mode={usesResponsiveColumns ? "responsive" : undefined}
         style={{
           ...(blockProps.style || {}),
           "--columns-sm": columnsSm,
@@ -1439,13 +1481,24 @@ export default function Edit(props) {
         )}
 
         {!loading && !scraping && posts.length > 0 && usesFlipCards && (
-          <FlipPostsPreview posts={posts} theme={effectiveTheme} count={effectivePostsToShow} layout={effectiveLayout} showLinkedInLogo={effectiveShowLinkedInLogo} showArrows={showCarouselArrows} />
+          <FlipPostsPreview
+            posts={posts}
+            theme={effectiveTheme}
+            count={effectivePostsToShow}
+            layout={effectiveLayout}
+            showLinkedInLogo={effectiveShowLinkedInLogo}
+            navigationMode={navigationMode}
+            responsive={usesResponsiveColumns}
+            gridGap={effectiveGridGap}
+            showScrollbar={carouselShowScrollbar}
+          />
         )}
         {!loading && !scraping && posts.length > 0 && !usesFlipCards && (
           <CarouselOrPosts
             layout={effectiveLayout}
             carouselShowScrollbar={carouselShowScrollbar}
-            showArrows={showCarouselArrows}
+            navigationMode={navigationMode}
+            responsive={usesResponsiveColumns}
             carouselHideOverflow={carouselHideOverflow}
             columns={columns}
             columnsSm={columnsSm}
@@ -1497,20 +1550,10 @@ export default function Edit(props) {
                       </div>
                     )}
                     {showLikeCount && (
-                      <span className="profeedwp-feed-post-likes" title={__("Likes", "profeed")}>
-                        👍
-                        <span className="profeedwp-count">
-                          {post.engagement_likes ?? post.likes ?? "-"}
-                        </span>
-                      </span>
+                      <EngagementCount type="heart" label={__("Likes", "profeed")} count={post.engagement_likes ?? post.likes ?? "-"} />
                     )}
                     {showCommentCount && (
-                      <span className="profeedwp-feed-post-comments" title={__("Comments", "profeed")}>
-                        💬
-                        <span className="profeedwp-count">
-                          {post.engagement_comments ?? post.comments_count ?? "-"}
-                        </span>
-                      </span>
+                      <EngagementCount type="comment" label={__("Comments", "profeed")} count={post.engagement_comments ?? post.comments_count ?? "-"} />
                     )}
                   </div>
                 );

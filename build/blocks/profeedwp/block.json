@@ -14,7 +14,7 @@
     "company",
     "showcase"
   ],
-  "version": "1.6.21",
+  "version": "1.7.0",
   "textdomain": "profeed",
   "attributes": {
     "companyUrl": {
@@ -50,15 +50,27 @@
     },
     "textTruncationLimit": {
       "type": "number",
-      "default": 30
+      "default": 15
     },
     "textTruncationLimitNoImage": {
       "type": "number",
-      "default": 80
+      "default": 40
     },
     "layout": {
       "type": "string",
       "default": "grid"
+    },
+    "compactCards": {
+      "type": "boolean",
+      "default": true
+    },
+    "columnsMode": {
+      "type": "string",
+      "default": "responsive",
+      "enum": [
+        "responsive",
+        "manual"
+      ]
     },
     "columns": {
       "type": "number",
@@ -78,7 +90,7 @@
     },
     "theme": {
       "type": "string",
-      "default": "default"
+      "default": "social"
     },
     "customCardBackgroundColor": {
       "type": "string"
@@ -98,9 +110,12 @@
     "customBorderRadius": {
       "type": "number"
     },
+    "customBorderWidth": {
+      "type": "number"
+    },
     "imageAspectRatio": {
       "type": "string",
-      "default": "3/2"
+      "default": "5/4"
     },
     "gridGap": {
       "type": "number",
@@ -108,11 +123,16 @@
     },
     "carouselShowScrollbar": {
       "type": "boolean",
-      "default": true
-    },
-    "carouselShowArrows": {
-      "type": "boolean",
       "default": false
+    },
+    "carouselNavigation": {
+      "type": "string",
+      "default": "dots",
+      "enum": [
+        "dots",
+        "arrows",
+        "none"
+      ]
     },
     "carouselDraggable": {
       "type": "boolean",

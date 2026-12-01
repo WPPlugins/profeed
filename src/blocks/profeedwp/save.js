@@ -1,10 +1,11 @@
 // Save
 import { useBlockProps } from '@wordpress/block-editor';
 import { getFontSizeStyles } from './typography';
+import { getCarouselNavigation } from './carousel';
 
 const FREE_REFRESH_INTERVAL_SECONDS = 43200;
 
-function createSave(columnCssUnit = '', legacyFontSize = false) {
+function createSave(columnCssUnit = '', legacyFontSize = false, legacy = false) {
   return function save({ attributes }) {
     const {
       companyUrl,
@@ -21,6 +22,8 @@ function createSave(columnCssUnit = '', legacyFontSize = false) {
       textTruncationLimitNoImage,
       layout,
       columns,
+      columnsMode,
+      compactCards,
       columnsSm,
       columnsLg,
       refreshInterval,
@@ -31,12 +34,14 @@ function createSave(columnCssUnit = '', legacyFontSize = false) {
       customHoverBackgroundColor,
       customHoverTextColor,
       customBorderRadius,
+      customBorderWidth,
       customFontSize,
       fontSizeSlug,
       imageAspectRatio,
       gridGap,
       carouselShowScrollbar,
       carouselShowArrows,
+      carouselNavigation,
       carouselDraggable,
       carouselHideOverflow,
       listMediaLeft,
@@ -50,6 +55,7 @@ function createSave(columnCssUnit = '', legacyFontSize = false) {
     const freeThemes = ['default', 'minimal', 'barebone', 'social'];
     const getColumnCssValue = value => (columnCssUnit ? `${value}${columnCssUnit}` : value);
 
+    // Keep previously saved six-post markup valid. The editor and renderers enforce the site's limit.
     const effectivePostsToShow = Math.min(postsToShow || 6, isPremiumPackage ? 99 : 6);
     const effectiveLayout =
       isPremiumPackage || freeLayouts.includes(layout || 'grid') ? layout || 'grid' : 'grid';
@@ -61,6 +67,7 @@ function createSave(columnCssUnit = '', legacyFontSize = false) {
       ? Math.max(300, refreshInterval || 3600)
       : FREE_REFRESH_INTERVAL_SECONDS;
     const effectiveImageAspectRatio = imageAspectRatio || 'auto';
+    const hasCarousel = isPremiumPackage && effectiveLayout === 'carousel' && effectiveTheme !== 'fan';
 
     const blockProps = useBlockProps.save({
       className: `profeedwp-feed${effectiveTheme && effectiveTheme !== 'default' ? ` profeedwp-feed--${effectiveTheme}` : ''}`,
@@ -74,7 +81,7 @@ function createSave(columnCssUnit = '', legacyFontSize = false) {
         data-show-images={showImages}
         data-show-date={showDate}
         data-show-text={showText}
-        data-show-linkedin-logo={showLinkedInLogo}
+        data-show-linkedin-logo={showLinkedInLogo ?? (!legacy && compactCards ? true : undefined)}
         data-show-like-count={effectiveShowLikeCount}
         data-show-comment-count={effectiveShowCommentCount}
         data-show-only-with-images={isPremiumPackage && showOnlyWithImages}
@@ -82,6 +89,8 @@ function createSave(columnCssUnit = '', legacyFontSize = false) {
         data-text-truncation-limit={textTruncationLimit}
         data-text-truncation-limit-no-image={textTruncationLimitNoImage}
         data-layout={effectiveLayout}
+        data-compact-cards={!legacy && compactCards ? 'true' : undefined}
+        data-columns-mode={!legacy && columnsMode === 'responsive' ? 'responsive' : undefined}
         data-columns={columns}
         data-columns-sm={columnsSm}
         data-columns-lg={columnsLg}
@@ -98,7 +107,8 @@ function createSave(columnCssUnit = '', legacyFontSize = false) {
         data-font-size-slug={isPremiumPackage ? fontSizeSlug || '' : ''}
         data-grid-gap={isPremiumPackage && gridGap !== undefined ? gridGap : 20}
         data-carousel-show-scrollbar={isPremiumPackage && carouselShowScrollbar}
-        data-carousel-show-arrows={isPremiumPackage && effectiveLayout === 'carousel' && effectiveTheme !== 'fan' && carouselShowArrows ? 'true' : undefined}
+        data-carousel-show-arrows={legacy && hasCarousel && carouselShowArrows ? 'true' : undefined}
+        data-carousel-navigation={!legacy && hasCarousel ? getCarouselNavigation(carouselNavigation) : undefined}
         data-carousel-draggable={isPremiumPackage && carouselDraggable}
         data-carousel-hide-overflow={isPremiumPackage && carouselHideOverflow}
         data-list-media-left={!!listMediaLeft}
@@ -128,6 +138,9 @@ function createSave(columnCssUnit = '', legacyFontSize = false) {
               '--lf-border-radius': `${customBorderRadius}px`,
               '--lf-image-border-radius': `${customBorderRadius}px`,
             }),
+          ...(!legacy && isPremiumPackage && customBorderWidth != null && {
+            '--lf-custom-border-width': `${customBorderWidth}px`,
+          }),
           ...(effectiveImageAspectRatio &&
             effectiveImageAspectRatio !== 'auto' && {
               '--lf-aspect-ratio': effectiveImageAspectRatio,
@@ -157,7 +170,8 @@ function createSave(columnCssUnit = '', legacyFontSize = false) {
   };
 }
 
-export const saveWithLegacyFontSizes = createSave('', true);
-export const saveWithPxColumnVariables = createSave('px', true);
+export const saveBeforeCompactCards = createSave('', false, true);
+export const saveWithLegacyFontSizes = createSave('', true, true);
+export const saveWithPxColumnVariables = createSave('px', true, true);
 
 export default createSave();

@@ -7,24 +7,28 @@ import './style.scss';
 
 // Internal dependencies
 import Edit from './edit';
-import save, { saveWithLegacyFontSizes, saveWithPxColumnVariables } from './save';
+import save, { saveBeforeCompactCards, saveWithLegacyFontSizes, saveWithPxColumnVariables } from './save';
 import metadata from './block.json';
+import legacyMetadata from './deprecated-attributes.json';
+
+// The old schema supplies saved defaults that may be absent from block comments.
+function migrateBeforeCompactCards({ carouselShowArrows, ...attributes }) {
+  return {
+    ...attributes,
+    compactCards: false,
+    columnsMode: 'manual',
+    carouselNavigation: carouselShowArrows ? 'arrows' : 'none',
+  };
+}
 
 registerBlockType(metadata.name, {
   ...metadata,
   ...window.profeedwpSettings?.blockMetadata,
   edit: Edit,
   save,
-  deprecated: [
-    {
-      attributes: metadata.attributes,
-      supports: metadata.supports,
-      save: saveWithLegacyFontSizes,
-    },
-    {
-      attributes: metadata.attributes,
-      supports: metadata.supports,
-      save: saveWithPxColumnVariables,
-    },
-  ],
+  deprecated: [saveBeforeCompactCards, saveWithLegacyFontSizes, saveWithPxColumnVariables].map(legacySave => ({
+    ...legacyMetadata,
+    save: legacySave,
+    migrate: migrateBeforeCompactCards,
+  })),
 });

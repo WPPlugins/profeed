@@ -28,17 +28,10 @@
     
     // Remove default backgrounds and borders for clean gallery look
     background: none;
-    border: none;
+    border: var(--lf-custom-border-width, 0px) solid var(--lf-border-color);
     box-shadow: none;
   }
 
-  // In list layout, unset aspect ratio and allow natural heights
-  &.profeedwp-feed-list .profeedwp-feed-post {
-    aspect-ratio: unset;
-    height: auto;
-    min-height: auto;
-  }
-  
   .profeedwp-feed-post-image {
     position: absolute;
     top: 0;
@@ -249,4 +242,4 @@
     .profeedwp-feed-post-date { font-size: 0.8em; }
     .profeedwp-feed-post-date { font-size: 0.8em; }
   }
-} 
+}

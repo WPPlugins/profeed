@@ -67,12 +67,6 @@
     min-height: var(--lf-card-min-height, 300px);
   }
 
-  &.profeedwp-feed-list .profeedwp-feed-post {
-    height: auto;
-    min-height: auto;
-    aspect-ratio: unset;
-  }
-
   // Hover effects
   .profeedwp-feed-post-link:hover {
     transform: translateY(-10px);
@@ -86,4 +80,4 @@
       // transform: translateY(-10px);
     }
   }
-} 
+}

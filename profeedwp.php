@@ -5,7 +5,7 @@
  * Description:       Display posts from LinkedIn Company and Showcase Pages in a customizable feed.
  * Requires at least: 5.8
  * Requires PHP:      7.0
- * Version:           1.6.22
+ * Version:           1.7.0
  * Author:            ProFeed Team
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -275,7 +275,7 @@ if ( !function_exists( 'profeedwp_fs' ) ) {
 }
 // Define plugin constants
 if ( !defined( 'PROFEEDWP_VERSION' ) ) {
-    define( 'PROFEEDWP_VERSION', '1.6.22' );
+    define( 'PROFEEDWP_VERSION', '1.7.0' );
 }
 if ( !function_exists( 'profeedwp_get_active_package_conflicts' ) ) {
     function profeedwp_get_active_package_conflicts(  $current_file  ) {
@@ -574,18 +574,26 @@ if ( !function_exists( 'profeedwp_plugin_info_sections' ) ) {
     function profeedwp_plugin_info_sections() {
         return array(
             'description' => '<p>ProFeedWP lets you display posts from a LinkedIn Company or Showcase Page on any WordPress site with a Gutenberg block or shortcode. LinkedIn School Pages are not supported yet.</p>
-<p>The free package includes one LinkedIn page feed, up to 6 posts, grid/list layouts, block and shortcode support, local caching, four themes, image aspect ratio, and automatic refresh about every 12 hours.</p>
+<p>New Free sites can show up to 5 posts per feed. Sites that fetched a feed before this change keep their original 6-post limit. Pro supports up to 99 posts per feed.</p>
 <h3>Features</h3>
 <ul>
-<li>One LinkedIn Company or Showcase feed with up to 6 posts</li>
+<li>One LinkedIn Company or Showcase feed with up to 5 posts on new Free sites</li>
 <li>Responsive Gutenberg block</li>
 <li>Shortcode support for Classic Editor and popular page builders</li>
 <li>Grid and list layouts</li>
 <li>Default, Minimal, Barebone, and Social themes</li>
 <li>Basic styling controls for images, dates, text, columns, and image aspect ratio</li>
+<li>Automatic feed refresh about every 12 hours</li>
 <li>Local feed caching through WordPress transients</li>
 </ul>',
-            'changelog'   => '<h4>1.6.22</h4><ul><li>Add Dutch, French, German, Italian, Spanish, and Swedish translations and expand translation coverage in the editor and feeds.</li></ul><h4>1.6.21</h4>
+            'changelog'   => '<h4>1.7.0</h4>
+<ul>
+<li>New blocks start with the Social theme, compact cards, shorter excerpts and responsive columns.</li>
+<li>Pro carousels support arrows, dots or no navigation. Card design controls live in the WordPress Styles tab.</li>
+<li>Improve card heights, image placement, text wrapping and footer alignment in the editor and on published pages.</li>
+<li>New Free sites can show up to five posts per feed. Sites that already fetched a feed keep their original six-post limit. Pro supports up to 99 posts per feed.</li>
+</ul>
+<h4>1.6.22</h4><ul><li>Add Dutch, French, German, Italian, Spanish, and Swedish translations and expand translation coverage in the editor and feeds.</li></ul><h4>1.6.21</h4>
 <ul>
 <li>Preview Pro themes in the Free block editor without changing your active theme.</li>
 <li>Add optional navigation arrows to the Pro Carousel layout.</li>
@@ -787,6 +795,7 @@ if ( !function_exists( 'profeedwp_get_client_settings' ) ) {
             ) : array() ),
             'version'             => PROFEEDWP_VERSION,
             'isPremiumPackage'    => profeedwp_is_premium_package(),
+            'postLimit'           => profeedwp_get_post_limit(),
             'serverRenderEnabled' => profeedwp_server_render_enabled(),
             'flipLabels'          => array(
                 'imageAlt' => __( 'LinkedIn post', 'profeed' ),
@@ -812,6 +821,7 @@ if ( !function_exists( 'profeedwp_get_client_settings' ) ) {
             'carouselLabels'      => array(
                 'previous' => __( 'Previous post', 'profeed' ),
                 'next'     => __( 'Next post', 'profeed' ),
+                'position' => __( 'Go to carousel position %1$d of %2$d', 'profeed' ),
             ),
             'showProMarketing'    => profeedwp_should_show_pro_marketing(),
             'proFeaturesUrl'      => PROFEEDWP_PRO_FEATURES_URL,

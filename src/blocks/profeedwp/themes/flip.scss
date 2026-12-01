@@ -28,6 +28,8 @@
   }
 
   .profeedwp-flip-face {
+    box-sizing: border-box;
+    border: var(--lf-custom-border-width, 0px) solid var(--lf-border-color);
     border-radius: inherit;
   }
 
